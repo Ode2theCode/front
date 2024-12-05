@@ -15,10 +15,9 @@
   
   .welcome-section {
     flex: 1;
+
     background-color: #112D32;
     color: #f4f4f9;
-    background-color: #2b3147;
-    color: #fefefe;
     padding: 2rem;
     display: flex;
     flex-direction: column;
@@ -152,6 +151,7 @@
     line-height: 50px;
     max-width: 480px;
     min-height: 40px;
+    width: 100%; 
     padding: 0 20px;
     text-align: center;
     transition: background-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out, color 0.2s ease-in-out;

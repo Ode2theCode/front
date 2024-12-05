@@ -15,6 +15,13 @@ interface verifyEmailProps  {
 }
 
 
+interface resetConfirmEmail {
+    email: string,
+}
+interface resetPassword {
+    password: string,
+}
+
 
 
 class UserSerive {
@@ -41,6 +48,23 @@ class UserSerive {
             },
         });  
     }
+
+    resetConfirmPassword(email:resetConfirmEmail){
+        const controller = new AbortController();
+        return apiClient.post('authentication/password-reset/', email, {signal: controller.signal});
+    }
+    resetPassword(password:resetPassword, param1:string, param2:string){
+        const controller = new AbortController();
+        return apiClient.post(`/password-reset-confirm/${param1}/${param2}`, password, {signal: controller.signal});
+    }
+    
+
+
+    fetchAllGroups(userToken:string) {
+        return apiClient.get('scheduling/all-groups/', {headers:{
+            Authorization: `Bearer ${userToken}` ,
+        },});
+      }
 
 
 }
