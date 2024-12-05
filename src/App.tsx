@@ -7,6 +7,8 @@ import AboutUs from './AboutUs/AboutUs';
 import Profile from './Profile/Profile';
 import GroupProfile from './GroupProfile/GroupProfile';
 import CreatGroup from './CreatGroup/CreatGroup';
+import LandingPage from './LandingPage/LandingPage';
+import GroupMembers from './GroupMembers/GroupMembers'
 
 
 
@@ -14,7 +16,8 @@ function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<LoginPage />} />
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignUpPage />} />
         <Route path="/reset-password" element={<ForgotPassword />} />
         <Route path="/success" element={<Profile />} />
@@ -22,6 +25,7 @@ function App() {
         <Route path="/Profile" element={<Profile/>}/>
         <Route path={`/GroupProfile/:Title`} element={<GroupProfile/>}/>
         <Route path="/CreateGroup" element={<CreatGroup/>}/>
+        <Route path="/group-members" element={<GroupMembers/>}/>
       </Routes>
     </Router>
   );
