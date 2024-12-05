@@ -49,6 +49,24 @@ const SignUpPage = () => {
 
   const addUser = (user: FormData) => {
     setLoading(true);
+    const confirmPassword = document.querySelector('#confirm-password') as HTMLInputElement;
+    if (user.password != confirmPassword.value) {
+        const errorMsg = "password dont match";
+        setError(errorMsg);
+        setLoading(false);
+        toast.error(`${errorMsg}`, {
+          position: "top-center",
+          autoClose: 2000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+          // transition: {Bounce},
+          });
+          return;
+    }
     userService
       .createUser(user)
       .then((res) => {
@@ -68,7 +86,6 @@ const SignUpPage = () => {
         setShowVerifyEmail(true);
       })
       .catch((err) => {
-        setError(err.message);
         const errorMsg = err.response.data['non_field_errors'][0] || 'An error occurred';
         setError(errorMsg);
         setLoading(false);
@@ -180,7 +197,7 @@ const SignUpPage = () => {
 
           <div className="input-group">
             <label htmlFor="password">Confirm Password</label>
-            <input {...register("password")} type="password" id="confirm-password" placeholder="Password" />
+            <input type="password" id="confirm-password" placeholder="Password" />
             <i className="fa fa-lock icon"></i>
             {errors.password && <Alert severity="error" sx={{ fontSize: "12px" }}>{errors.password.message}</Alert>}
           </div>

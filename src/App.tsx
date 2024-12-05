@@ -9,6 +9,7 @@ import GroupProfile from './GroupProfile/GroupProfile';
 import CreatGroup from './CreatGroup/CreatGroup';
 import LandingPage from './LandingPage/LandingPage';
 import GroupMembers from './GroupMembers/GroupMembers'
+import GroupsPage from './Groups/GroupsPage';
 
 
 
@@ -26,6 +27,9 @@ function App() {
         <Route path={`/GroupProfile/:Title`} element={<GroupProfile/>}/>
         <Route path="/CreateGroup" element={<CreatGroup/>}/>
         <Route path="/group-members" element={<GroupMembers/>}/>
+        <Route path="/Groups" element={<GroupsPage/>}/>
+
+        
       </Routes>
     </Router>
   );
