@@ -1,0 +1,295 @@
+import { useEffect, useState } from "react";
+import styles from "./Profile.module.scss";
+import userService from "../services/user-service";
+import locationService from "../services/location-service";
+import apiClient from "../services/api-client";
+import Popup from "reactjs-popup";
+import { Button } from "@mui/material";
+import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
+
+interface UserProp {
+  username: string;
+  email: string;
+  neighborhood: string;
+  level: string;
+  date_joined: string;
+  city: string;
+  profile_image: string;
+}
+
+interface LocationProps {
+  neighborhoods: string;
+}
+
+
+
+function Profile() {
+
+
+
+    const [locations, setLocations] = useState<LocationProps[]>([]);
+    const [Error, SetError] = useState("");
+    const [user, SetUser] = useState<UserProp | null>(null);
+    const [BtnText, setBtnText] = useState("Edit Your Profile");
+    const [Disable, SetDisable] = useState(true);
+
+    const [UserenglishLevel, setUserEnglishLevel] = useState("");
+    const [UserLocation, setUserLocation] = useState("");
+
+    const [userimageUrl, setUserimageUrl] = useState("");
+    const [userimagefile, setUserimagefile] = useState<File | null>(null);
+    const[Showpass,SetShowpass]=useState(false);
+    const[ShowNewPass,SetShowNewPass]=useState(false);
+    const[ShowConfirmpass,SetShowConfirmpass]=useState(false);
+
+    const[PassPopupOpen,SetPassPopupOpen]=useState(false)
+
+    const[Pass,SetPass]=useState("");
+    const[NewPass,SetNewpass]=useState("");
+    const[ConfirmPass,SetConfirmPass]=useState("");    
+  
+    const HandelImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        setUserimagefile(file);
+        setUserimageUrl(URL.createObjectURL(file)); 
+      }
+    };
+  
+    const HandelImageUpload = () => {
+      if (!userimagefile) {
+        SetError("Please select an image before uploading.");
+        return;
+      }
+  
+      const userToken = localStorage.getItem("Token") ?? "";
+      const formData = new FormData();
+      formData.append("profile_image", userimagefile);
+      formData.append("userToken", userToken);
+  
+      apiClient
+        .patch("/authentication/users/update/", formData, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+            Authorization: `Bearer ${userToken}`,
+          },
+        })
+        .then((res) => {
+          SetUser((prevUser) =>
+            prevUser
+              ? {
+                  ...prevUser,
+                  profile_image: res.data.profile_image,
+                }
+              : null
+          );
+          setUserimageUrl(res.data.profile_image); 
+          setUserimagefile(null);
+        })
+        .catch((err) => {
+          console.log(err.message);
+          SetError("Upload Failed. Please try again.");
+        });
+    };
+
+
+
+    const GetUserInfo = () => {
+        userService
+        .UserProfileInfo(localStorage.getItem("Token") ?? "")
+        .then((res) => {
+            //console.log(res.data)
+            SetUser(res.data);
+            setUserEnglishLevel(res.data.level);
+            setUserLocation(res.data.neighborhood);
+            setUserimageUrl(res.data.profile_image);
+        })
+        .catch((err) => {
+            console.log(err.message);
+        });
+    };
+
+
+    useEffect(() => {
+        GetUserInfo();
+        locationService
+        .Getneighborhoods()
+        .then((res) => setLocations(res.data))
+        .catch((err) => {
+            console.log(err.message);
+        });
+    
+    }, []);  
+  
+    const UpdateUser = (newLoc: string, Englevel: string, userToken: string) => {
+        const UpdatedUser = {
+        neighborhood: newLoc,
+        level: Englevel,
+        };
+        apiClient
+        .patch("/authentication/users/update/", UpdatedUser, {
+            headers: {
+            Authorization: `Bearer ${userToken}`,
+            },
+        })
+        .then((res) => {
+            //console.log(res.data)
+            SetUser((prevUser) =>
+            prevUser
+                ? {
+                    ...prevUser,
+                    neighborhood: res.data.neighborhood,
+                    level: res.data.level,
+                    profile_image: res.data.profile_image,
+                }
+                : null
+            );
+            setUserEnglishLevel(res.data.level);
+            setUserLocation(res.data.neighborhood);
+
+            SetDisable(true);
+            setBtnText("Edit Your Profile");
+        })
+        .catch((err) => {
+            console.log(err.message);
+        });
+    };
+
+
+
+    return (
+      <>
+        <ToastContainer position="bottom-right" newestOnTop={true} role="alert" limit={4}/>
+        <div className={styles.Font}>
+          <div className={styles.profileCard}>
+              <img className={styles.Profile} src={userimageUrl || user?.profile_image} />
+              <div style={{height:"8px"}}></div>
+              <div>
+              <label htmlFor="fileInput" style={{cursor:"pointer"}}  className="custom-file-upload">Change Profile Image</label>
+              <input type="file" id="fileInput" accept="image/*" style={{ display: "none"}} onChange={HandelImageChange}/>
+              <div style={{height:"12px"}}/>
+                  <div>
+                      <button onClick={HandelImageUpload} style={{borderRadius: "15px",boxShadow: "0 0 6px #2b3147",fontWeight: "bold"}} className={styles.btn}>Upload</button>
+                  </div>
+              
+              </div>
+
+          <div className={styles.formGroup}>
+              <label className={styles.label} htmlFor="email">Email</label>
+              <input type="email" id="email" value={user?.email} readOnly className={styles.input}   disabled/>
+          </div>
+
+          <div className={styles.formGroup}>
+              <label className={styles.label} htmlFor="username">Username</label>
+              <input type="text" id="username" value={user?.username} className={styles.input} disabled/>
+          </div>
+
+          <div className={styles.formGroup}>
+              <label className={styles.label} htmlFor="english-level">English Level</label>
+              <select id="english-level" value={UserenglishLevel} onChange={(e) => setUserEnglishLevel(e.target.value)} className={styles.input} disabled={Disable}>
+              <option value="A1">A1</option>
+              <option value="A2">A2</option>
+              <option value="B1">B1</option>
+              <option value="B2">B2</option>
+              <option value="C1">C1</option>
+              <option value="C2">C2</option>
+              </select>
+          </div>
+
+          <div className={styles.formGroup}>
+              <label className={styles.label} htmlFor="location">Location</label>
+              <select id="location" value={UserLocation} onChange={(e) => setUserLocation(e.target.value)} className={styles.input} disabled={Disable}>
+              <option key={0} value={""}></option>
+              {locations.map((location) => (
+                <option  value={location.neighborhoods}>
+                  {Object.values(location)}
+                  </option>
+              ))}
+              </select>
+          </div>
+          <button
+              onClick={() => {
+              if (BtnText === "Save Changes") {
+                UpdateUser(
+                  UserLocation,
+                  UserenglishLevel,
+                  localStorage.getItem("Token") ?? ""
+                );
+              }
+              SetDisable((prevState) => !prevState);
+              setBtnText(BtnText === "Edit Your Profile" ? "Save Changes" : "Edit Your Profile");
+            }}
+            style={{borderRadius: "15px",marginTop: "12px",boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width:"150px"}}
+            className={styles.btn}
+            > {BtnText}</button>
+          <div>
+              <span onClick={()=>SetPassPopupOpen(true)} className={styles.ResetPass}>Change Password</span>
+              <Popup contentStyle={{ width: '500px',height:"500px" }} position="center center" onClose={()=>SetPassPopupOpen(false)} open={PassPopupOpen} >
+                <Button style={{color:"black"}} onClick={()=>SetPassPopupOpen(false)}>Close</Button>
+                <h1 style={{fontSize:"25px" ,marginTop:"20px",display:"flex",justifyContent:"space-evenly"}}>Change Password</h1>
+                <div style={{ marginTop: "20px", position: "relative" }}>
+                      <label style={{marginTop:"40px",fontWeight:"bold",fontSize:"16px"}} className={styles.label} htmlFor="oldpass">Current Password</label>
+                      <input onChange={e=>SetPass(e.target.value)} type={Showpass?"text":"password"} id="oldpass" className={styles.input}/>
+                      <svg onClick={()=>SetShowpass(prev=>!prev)} className={styles.Eye}>
+                          {Showpass?<RemoveRedEyeIcon className={styles.Eye}></RemoveRedEyeIcon>:<VisibilityOffIcon  className={styles.Eye}></VisibilityOffIcon>}
+                      </svg>
+                </div>
+                <div  style={{ marginTop: "20px", position: "relative" }}>
+                      <label style={{marginTop:"20px",fontWeight:"bold",fontSize:"16px"}} className={styles.label} htmlFor="NewPass">New Password</label>
+                      <input onChange={e=>SetNewpass(e.target.value)} type={ShowNewPass?"text":"password"} id="NewPass" className={styles.input}/>
+                      <svg  onClick={()=>SetShowNewPass(prev=>!prev)} className={styles.Eye} >
+                      {ShowNewPass?<RemoveRedEyeIcon className={styles.Eye}></RemoveRedEyeIcon>:<VisibilityOffIcon  className={styles.Eye}></VisibilityOffIcon>}
+                      </svg>
+
+                      
+                </div>
+                <div style={{ marginTop: "20px", position: "relative" }}>
+                      <label style={{marginTop:"20px",fontWeight:"bold",fontSize:"16px"}} className={styles.label} htmlFor="ConfirmPass">Confirm Password</label>
+                      <input onChange={e=>SetConfirmPass(e.target.value)} type={ShowConfirmpass?"text":"password"} id="ConfirmPass" className={styles.input}/>
+                      <svg onClick={()=>SetShowConfirmpass(prev=>!prev)}  className={styles.Eye} >
+                      {ShowConfirmpass?<RemoveRedEyeIcon className={styles.Eye}></RemoveRedEyeIcon>:<VisibilityOffIcon  className={styles.Eye}></VisibilityOffIcon>}
+                      </svg>
+                </div>
+                <div>
+                      <button className={styles.btn} style={{borderRadius: "15px",boxShadow: "0 0 6px #2b3147",width:"150px",fontWeight: "bold",marginLeft:"170px",marginTop:"35px"}}
+                      onClick={()=>{
+                        if(NewPass!=ConfirmPass)
+                        {
+                          toast.error("your new password and confirm password are not the same")
+                        }
+                        else if (NewPass.length<8)
+                        {
+                          toast.error("password must be at least 8 characters")
+                        }
+                        else
+                        {
+                            const UpdatedPass={
+                              old_password:Pass,
+                              new_password:NewPass
+                            }
+                            apiClient.patch('/authentication/change-password/',UpdatedPass,
+                              {
+                                headers: {
+                                  Authorization: `Bearer ${localStorage.getItem("Token")}`,
+                                },
+                              }).then(()=>{SetPassPopupOpen(false),toast.success("password changed successfully")})
+                              .catch(err=>{
+                                toast.error(err.message)
+                              })
+                        }
+                      }}
+                        >Change Password</button>
+                </div>
+              </Popup>
+          </div>
+          </div>
+        </div>
+      </>
+    );
+    }
+
+    export default Profile;
