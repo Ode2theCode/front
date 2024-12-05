@@ -1,0 +1,114 @@
+
+.TextDiv {
+    background-color: white;
+    text-align: center;
+    width:'34%';
+    right:160;
+    position:"absolute";
+    top:68;
+    line-height: 2;
+}
+
+
+
+@keyframes borderColorChange {
+    0% { border-color:#6b8f93; }
+    50% { border-color: #b3bebe; }
+    100% { border-color: #b3bebe; }
+  }
+
+.TextImage
+{
+    @apply flex justify-evenly items-center mr-20 w-[90vw]  !important;
+    border: 3px solid #6b8f93 ;
+    box-shadow: 0 0 6px #6b8f93;
+    border-radius: 35px;
+    animation: borderColorChange 3s infinite;
+    margin-left:auto;
+    margin-top: 100px;
+}
+
+
+.item__row {
+    @apply flex flex-row justify-evenly items-start mt-14 !important;
+}
+
+
+.GeneralTxt
+{  
+    background-color: "#ffff";
+    text-align:center;
+    line-height: 2;
+    width: 35%, 
+}
+
+.Topic
+{
+    font-weight: bold;
+    font-size:36px;
+}
+
+.Body
+{
+    font-size:x-large;
+    line-height: 1.5  ;
+}
+
+.img {
+    width: 600px;
+    height: 600PX;
+    margin: 50px;
+    border-radius:40px;
+}
+
+.Topic2
+{
+    flex: auto;
+    margin-top: 120px;
+    font-weight: bold;
+    font-size: xx-large;
+    text-align: center;
+    margin: 20;
+}
+
+
+.WhyUsContents
+{
+    line-height: 1.6;
+    flex-direction: column;
+    justify-content: start;
+    align-items: center;
+    display: flex;
+    height: 250;
+    
+}
+
+.WhyUsParagraphs
+{
+    width:390px;
+    text-align:center; 
+    font-size:larger;
+}
+
+.WhyUsTopics
+{
+    font-size:25px;
+    font-weight: bolder;
+}
+
+
+.Footer
+{
+    background-color:#2f374b ;
+    height: 55px;
+    line-height:50px;
+    bottom: 0px;
+    width: 100%;
+    margin-top: 80px;
+}
+
+
+.Font
+{
+    font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif
+}
