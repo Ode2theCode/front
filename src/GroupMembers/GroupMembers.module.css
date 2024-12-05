@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.GroupMembersFull{
+    @apply  h-2/3 w-1/5  m-10 bg-[rgb(43,49,71)] rounded-3xl
+}
+.GroupMembers{
+    @apply  h-2/3 w-1/5  m-10 bg-[rgb(43,49,71)] rounded-3xl
+}
+
+.button{
+    @apply bg-[rgb(235,175,141)] hover:bg-[rgb(198,111,92)] text-black font-bold py-2 px-4 rounded-full m-2 
+}
+.buttons{
+    @apply flex flex-row 
+}
+
+.list{
+    @apply flex flex-col  
+     
+}
+
+.ListItem{
+    @apply   m-2  rounded-full h-14 flex flex-row text-white font-bold text-base
+}
+
+.HandleButton{
+    @apply bg-[rgb(235,175,141)] hover:bg-[rgb(198,111,92)] text-black font-bold py-2 px-4 rounded-full h-9 text-[10px] w-1/4 m-2 text-center
+}
+
+.UserName {
+    @apply w-1/2 m-2 flex flex-col
+}
+
+.profile{
+    @apply w-1/4 m-2
+}
+
+.level{
+    @apply text-xs text-gray-300
+}
+
+.confirmModal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .confirmModalContent {
+    background: rgb(43,49,71);
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+    @apply text-white
+  }
+  
+  .confirmModalButtons button {
+    @apply bg-[rgb(235,175,141)] hover:bg-[rgb(198,111,92)] text-black font-bold py-2 px-4 rounded-full m-2 
+  }
+
+  .fullUserListModal {
+    top: 0;
+    left: 0;
+    width: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  
+  
+  
