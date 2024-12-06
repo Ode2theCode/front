@@ -196,51 +196,53 @@ function GroupProfile() {
     <div>
       <div className={styles.Font}>
         <div className={styles.profileCard}>
-          
-        <IconButton  onClick={()=>setprofilePopupOpen(true)} style={{position:"absolute",marginLeft:"-65px",backgroundColor:"white",width:"35px",height:"35px",marginTop:"5px",border: "1px solid #b92d2c"}} aria-label="delete" size="large" >
-            <DeleteIcon style={{color:"#b92d2c"}} />
-        </IconButton>
-        <Popup contentStyle={{position:"absolute",top:"10%",marginLeft:"1220px",width:"300px"}} open={profilePopupOpen} onClose={()=>setprofilePopupOpen(false)} >
-           <button type="button" style={{lineHeight:"45px",marginLeft:"260px",display:"flex" }}  className="btn-close" aria-label="Close" onClick={() =>{ setprofilePopupOpen(false)}}></button>
-           <h1 style={{fontSize:"16px",alignItems:"flex-start",lineHeight:"21px"}}>Are you sure you want to delete your profile image?</h1>
-           <div style={{justifyContent:"space-evenly",display:"flex"}}>
-                <button className={styles.button2} onClick={()=>{setProfileFile(null);setProfileUrl("");
-                const userToken=localStorage.getItem("Token")??"";
-                setprofilePopupOpen(false);
-                const formData=new FormData();
-                formData.append("image", "");
-                formData.append("level",level);     
-                apiClient
-                  .patch(`/groups/${Title}/update/`, formData, {
-                    headers: {
-                      "Content-Type": "multipart/form-data",
-                      Authorization: `Bearer ${userToken}`,
-                    },
-                  })
-                .then(res=>{
-                    setGroup((prevGroup) =>
-                        prevGroup
-                            ? {
-                                ...prevGroup,
-                                image:res.data.image,
-          
-                            }
-                            : null
-                        );
-                        setProfileUrl(res.data.image)
-                        setProfileFile(null);
-                        setRerender(prev=>!prev);
-                      })
-                      .catch((err) => {
-                          console.log(err.message);
-                          setError(err.message);
-                        });
-                        }}
-                  style={{alignItems:"flex-start",width:"140px",height:"40px"}}>Yes</button>
-                <button className={styles.button1} onClick={()=>setprofilePopupOpen(false)} style={{alignItems:"flex-end",width:"140px",height:"40px",fontWeight:"normal"}}>No</button>
-           </div>
-        </Popup>
-          <img className={styles.Profile} src={ProfileUrl || group?.image} />
+        <div>
+              
+              <IconButton  onClick={()=>setprofilePopupOpen(true)} style={{position:"absolute",marginLeft:"-65px",backgroundColor:"white",width:"35px",height:"35px",marginTop:"5px",border: "1px solid #b92d2c"}} aria-label="delete" size="large" >
+                  <DeleteIcon style={{color:"#b92d2c"}} />
+              </IconButton>
+              <Popup contentStyle={{position:"absolute",top:"10%",marginLeft:"1220px",width:"300px"}} open={profilePopupOpen} onClose={()=>setprofilePopupOpen(false)} >
+                <button type="button" style={{lineHeight:"45px",marginLeft:"260px",display:"flex" }}  className="btn-close" aria-label="Close" onClick={() =>{ setprofilePopupOpen(false)}}></button>
+                <h1 style={{fontSize:"16px",alignItems:"flex-start",lineHeight:"21px"}}>Are you sure you want to delete your profile image?</h1>
+                <div style={{justifyContent:"space-evenly",display:"flex"}}>
+                      <button className={styles.button2} onClick={()=>{setProfileFile(null);setProfileUrl("");
+                      const userToken=localStorage.getItem("Token")??"";
+                      setprofilePopupOpen(false);
+                      const formData=new FormData();
+                      formData.append("image", "");
+                      formData.append("level",level);     
+                      apiClient
+                        .patch(`/groups/${Title}/update/`, formData, {
+                          headers: {
+                            "Content-Type": "multipart/form-data",
+                            Authorization: `Bearer ${userToken}`,
+                          },
+                        })
+                      .then(res=>{
+                          setGroup((prevGroup) =>
+                              prevGroup
+                                  ? {
+                                      ...prevGroup,
+                                      image:res.data.image,
+                
+                                  }
+                                  : null
+                              );
+                              setProfileUrl(res.data.image)
+                              setProfileFile(null);
+                              setRerender(prev=>!prev);
+                            })
+                            .catch((err) => {
+                                console.log(err.message);
+                                setError(err.message);
+                              });
+                              }}
+                        style={{alignItems:"flex-start",width:"140px",height:"40px"}}>Yes</button>
+                      <button className={styles.button1} onClick={()=>setprofilePopupOpen(false)} style={{alignItems:"flex-end",width:"140px",height:"40px",fontWeight:"normal"}}>No</button>
+                </div>
+              </Popup>
+                <img className={styles.Profile} src={ProfileUrl || group?.image} />
+          </div>
           <div style={{ height: "8px" }}></div>
           <div>
             <label style={{cursor:"pointer"}} htmlFor="fileInput" className="custom-file-upload" >Change Profile Image</label>
