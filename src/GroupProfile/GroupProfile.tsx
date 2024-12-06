@@ -27,7 +27,7 @@ interface LocationProps {
 
 function GroupProfile() {
   const{Title}=useParams();
-  console.log(Title);
+  //console.log(Title);
   
   const [Locations, setLocations] = useState<LocationProps[]>([]);
 
@@ -191,12 +191,13 @@ function GroupProfile() {
       });
   };
 
+  
   return (
     <div>
       <div className={styles.Font}>
         <div className={styles.profileCard}>
           
-        <IconButton  onClick={()=>setprofilePopupOpen(true)} style={{position:"absolute",marginLeft:"15px",backgroundColor:"white",width:"35px",height:"35px",marginTop:"5px",border: "1px solid #b92d2c"}} aria-label="delete" size="large" >
+        <IconButton  onClick={()=>setprofilePopupOpen(true)} style={{position:"absolute",marginLeft:"-65px",backgroundColor:"white",width:"35px",height:"35px",marginTop:"5px",border: "1px solid #b92d2c"}} aria-label="delete" size="large" >
             <DeleteIcon style={{color:"#b92d2c"}} />
         </IconButton>
         <Popup contentStyle={{position:"absolute",top:"10%",marginLeft:"1220px",width:"300px"}} open={profilePopupOpen} onClose={()=>setprofilePopupOpen(false)} >
