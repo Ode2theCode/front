@@ -6,6 +6,9 @@ import { Alert, Button } from '@mui/material';
 import locationService from '../services/location-service';
 import apiClient from '../services/api-client';
 import { useNavigate } from 'react-router-dom';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
 
 interface locationProp
 {
@@ -34,6 +37,7 @@ function CreatGroup() {
     
     }, []);  
     
+
     
     const CreatGroup=()=>{
         const newGroup={
@@ -55,26 +59,37 @@ function CreatGroup() {
                 if (err.response.data["meeting_url"] && Array.isArray(err.response.data["meeting_url"]))
                 {
                     setURLError(err.response.data["meeting_url"]?.[0]);
+                    
+                    toast.error(URLError)
                     setNameError("");
                 }
                 else{
-                    setNameError(err.response.data.toString());
+                    
+                    
                     setURLError("");
+                    if (Title!="")
+                    {
+                        setNameError(err.response.data.toString());
+                        toast.error(NameError)
+                    }
+                    else{
+                        toast.error("Name field may not be blanck.")
+                    }
                 }
             }
          });
     }
 
   return (
+    
     <div>
+        <ToastContainer  position="bottom-right" newestOnTop={true} role="alert" limit={4}/>
         <button className={styles.btn} style={{width:"120px"}} onClick={()=>setPopupOpen(true)}>Create Group </button>
         <Popup contentStyle={{ width: '500px' }} position="center center" open={popupopen} onClose={() => setPopupOpen(false)}>
             <Button onClick={() =>{ setPopupOpen(false)}}>Close</Button>
             <div className={styles.formGroup}>
                 <label htmlFor='Name' className={styles.label}>Group Name</label>
-                <input value={Title} onChange={(e)=>setTitle(e.target.value)} id="Name" className={styles.input}></input>
-                {NameError && <Alert severity="error" style={{ fontSize: "12px",width:"400px" }}>{NameError}</Alert>}
-                
+                <input value={Title} onChange={(e)=>setTitle(e.target.value)} id="Name" className={styles.input}></input>            
                 
             </div>
             <div className={styles.formGroup}>
@@ -104,7 +119,7 @@ function CreatGroup() {
             <div className={styles.formGroup}>
                 <label htmlFor='Link' className={styles.label}>Enter the link of your online meet</label>
                 <input value={Link} onChange={e=>setLink(e.target.value)}  id="Link" className={styles.input}></input>
-                {URLError && <Alert severity="error" sx={{ fontSize: "12px",width:"400px" }}>{URLError}</Alert>}
+
                 
             </div>
             <div>

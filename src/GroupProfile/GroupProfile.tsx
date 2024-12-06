@@ -27,7 +27,7 @@ interface LocationProps {
 
 function GroupProfile() {
   const{Title}=useParams();
-  console.log(Title);
+  //console.log(Title);
   
   const [Locations, setLocations] = useState<LocationProps[]>([]);
 
@@ -191,6 +191,7 @@ function GroupProfile() {
       });
   };
 
+  
   return (
     <div>
       <div className={styles.Font}>
