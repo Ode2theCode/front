@@ -60,10 +60,11 @@ class UserSerive {
     
 
 
-    fetchAllGroups(userToken:string) {
+    fetchAllGroups(userToken:string,params: Record<string, any>) {
         return apiClient.get('scheduling/all-groups/', {headers:{
             Authorization: `Bearer ${userToken}` ,
-        },});
+        },
+        params,});
       }
 
     fetchAllSuggestionsGroups(userToken:string) {
@@ -74,11 +75,11 @@ class UserSerive {
         });
     }
 
-    fetchMyGroups(userToken: string) {
+    fetchMyGroups(userToken: string,params: Record<string, any>) {
         return apiClient.get('/scheduling/', {
           headers: {
             Authorization: `Bearer ${userToken}`,
-          },
+          },params,
         });
       }
     
