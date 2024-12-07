@@ -1,0 +1,20 @@
+// Dashboard.tsx
+import React from 'react';
+import GroupsPage from '../Groups/GroupsPage';
+import Profile from '../Profile/Profile';
+import './merge.css'; // We'll create this CSS file next
+
+const Dashboard: React.FC = () => {
+  return (
+    <div className="dashboard-container">
+      <div className="groups-section">
+        <GroupsPage />
+      </div>
+      <div className="profile-section">
+        <Profile />
+      </div>
+    </div>
+  );
+};
+
+export default Dashboard;

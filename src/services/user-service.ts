@@ -66,7 +66,22 @@ class UserSerive {
         },});
       }
 
+    fetchAllSuggestionsGroups(userToken:string) {
+        return apiClient.get('/scheduling/suggestions/', {
+            headers:{
+                Authorization: `Bearer ${userToken}` ,
+            },
+        });
+    }
 
+    fetchMyGroups(userToken: string) {
+        return apiClient.get('/scheduling/', {
+          headers: {
+            Authorization: `Bearer ${userToken}`,
+          },
+        });
+      }
+    
 }
 
 
