@@ -10,6 +10,7 @@ import CreatGroup from './CreatGroup/CreatGroup';
 import LandingPage from './LandingPage/LandingPage';
 import GroupMembers from './GroupMembers/GroupMembers'
 import GroupsPage from './Groups/GroupsPage';
+import MergedPage from './merge/mergedpage';
 
 
 
@@ -28,6 +29,7 @@ function App() {
         <Route path="/CreateGroup" element={<CreatGroup/>}/>
         <Route path="/group-members" element={<GroupMembers/>}/>
         <Route path="/Groups" element={<GroupsPage/>}/>
+        <Route path="/merge" element={<MergedPage/>}/>
 
         
       </Routes>

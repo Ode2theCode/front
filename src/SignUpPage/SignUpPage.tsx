@@ -23,9 +23,9 @@ interface verifyEmailProps  {
   otp: string,
 }
 const schema = z.object({
-  username: z.string().min(8, { message: "username must be at least 8 characters" }),
+  username: z.string().min(3, { message: "username must be at least 3 characters" }),
   email: z.string().email({ message: "please enter a valid e-mail" }),
-  password: z.string().min(12, { message: "password must be at least 12 characters for safety" }),
+  password: z.string().min(8, { message: "password must be at least 8 characters for safety" }),
 });
 
 type FormData = z.infer<typeof schema>;

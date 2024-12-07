@@ -1,8 +1,10 @@
+// GroupsPage.tsx
 import React, { useState, useEffect } from 'react';
 import Group from '../Group/Group';
 import './GroupsPage.css';
 import SearchIcon from '@mui/icons-material/Search';
-import UserService from '../services/user-service'; // Import UserService
+import UserService from '../services/user-service'; // Ensure correct path
+import userService from '../services/user-service';
 
 // Define the group structure based on the API response
 interface GroupType {
@@ -19,7 +21,10 @@ interface GroupType {
 }
 
 const GroupsPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'allGroups' | 'myGroups' | 'suggestions' | 'sentRequests'>('allGroups');
+  // Define the possible tabs
+  type Tab = 'allGroups' | 'myGroups' | 'suggestions' | 'sentRequests';
+
+  const [activeTab, setActiveTab] = useState<Tab>('allGroups');
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [groups, setGroups] = useState<GroupType[]>([]); // State to store fetched groups
   const [loading, setLoading] = useState<boolean>(true); // State to track loading status
@@ -30,31 +35,48 @@ const GroupsPage: React.FC = () => {
       try {
         setLoading(true);
         setError(null);
-  
+
         // Retrieve token from localStorage
         const userToken = localStorage.getItem('token');
         console.log("Token from localStorage:", userToken); // Debugging
-  
+
         if (!userToken) {
           setError('User is not authenticated. Please log in.');
           setLoading(false);
           return;
         }
-  
-        // Fetch groups using the token
-        const response = await UserService.fetchAllGroups(userToken);
+
+        let response;
+        switch (activeTab) {
+          case 'allGroups':
+            response = await UserService.fetchAllGroups(userToken);
+            break;
+          case 'suggestions':
+            response = await UserService.fetchAllSuggestionsGroups(userToken);
+            break;
+          case 'myGroups' :
+            response = await userService.fetchMyGroups(userToken);
+            break;
+          default:
+            response = await UserService.fetchAllGroups(userToken);
+        }
+
         console.log("Groups Response:", response.data); // Debugging
-        setGroups(response.data.results); // Set the fetched groups
+
+        // Adjust based on your API's response structure
+        // If the suggestions API returns data in a different format, handle it accordingly
+        setGroups(response.data.results || response.data); // Assuming response.data.results contains the groups
         setLoading(false);
-      } catch (err) {
+      } catch (err: any) {
         console.error("Error fetching groups:", err); // Debugging
-        setError('Failed to fetch groups. Please try again later.');
+        // Handle different error structures if necessary
+        setError(err.response?.data?.message || 'Failed to fetch groups. Please try again later.');
         setLoading(false);
       }
     };
-  
+
     fetchGroups();
-  }, []);
+  }, [activeTab]); // Re-run when activeTab changes
 
   // Filter groups based on the search term
   const filteredGroups = groups.filter((group) =>
@@ -126,4 +148,3 @@ const GroupsPage: React.FC = () => {
 };
 
 export default GroupsPage;
-

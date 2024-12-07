@@ -1,0 +1,41 @@
+/* Dashboard.css */
+
+/* Reset default margins and paddings */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+}
+
+.dashboard-container {
+  display: flex;
+  height: 100vh; /* Full viewport height */
+  width: 100vw;  /* Full viewport width */
+}
+
+/* Groups section takes up remaining space */
+.groups-section {
+  flex: 1;
+  overflow-y: auto; /* Scroll if content overflows */
+  padding: 20px;    /* Optional: Adjust padding as needed */
+}
+
+/* Profile section has fixed width and no extra space */
+.profile-section {
+  width: 300px;                 /* Fixed width */
+  position: sticky;             /* Makes it sticky on scroll */
+  top: 0;                       /* Sticks to the top */
+  height: 100vh;                /* Full viewport height */
+  overflow-y: auto;             /* Scroll if content overflows */
+  background-color: #f9f9f9;    /* Background color */
+  /* Optional: Remove border or set to none */
+  border-left: none;
+  /* Optional: Remove box shadow if present */
+  box-shadow: none;
+  padding: 20px;                /* Optional: Adjust padding as needed */
+}
