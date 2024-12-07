@@ -5,6 +5,9 @@ import './GroupsPage.css';
 import SearchIcon from '@mui/icons-material/Search';
 import UserService from '../services/user-service'; // Ensure correct path
 import { debounce } from 'lodash';
+import {
+  CircularProgress,
+} from "@mui/material";
 
 // Define the group structure based on the API response
 interface GroupType {
@@ -155,6 +158,7 @@ const GroupsPage: React.FC = () => {
                   console.log("Level selected:", e.target.value); // Debugging
                 }}
               >
+                
                 <option value="">All Levels</option>
                 <option value="A1">A1</option>
                 <option value="A2">A2</option>
@@ -164,6 +168,7 @@ const GroupsPage: React.FC = () => {
                 <option value="C2">C2</option>
               </select>
             </div>
+            
           )}
         </div>
       </div>
@@ -191,7 +196,7 @@ const GroupsPage: React.FC = () => {
         <button className="create-group-button">Create Group</button>
       </div>
       <div className="group-list">
-        {loading && <p>Loading groups...</p>}
+        {loading && <p className="circular_progress"><CircularProgress className="Circular" /></p>}
         {error && <p className="error">{error}</p>}
         {!loading && !error && filteredGroups.length === 0 && <p>No groups found.</p>}
         {!loading &&
