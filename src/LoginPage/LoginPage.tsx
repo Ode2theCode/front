@@ -65,7 +65,7 @@ const LoginPage: React.FC = () => {
           theme: "light",
         });
         setLoading(false);
-        navigate("/success");
+        navigate("/dashboard");
       })
       .catch((err) => {
         const errorMsg = err.response?.data?.detail || "An error occurred";

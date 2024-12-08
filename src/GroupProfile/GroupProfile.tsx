@@ -63,7 +63,7 @@ function GroupProfile() {
           setError("Please select an image before uploading.")
           return;
       }
-      const userToken=localStorage.getItem("Token")??"";
+      const userToken=localStorage.getItem("token")??"";
       const formData=new FormData()
       formData.append("image", ProfileFile);
       formData.append("level",level)      
@@ -115,7 +115,7 @@ function GroupProfile() {
 
       const GetUserInfo = () => {
         userService
-        .UserProfileInfo(localStorage.getItem("Token") ?? "")
+        .UserProfileInfo(localStorage.getItem("token") ?? "")
         .then((res) => {
 
             setLocalusername(res.data.username);
@@ -157,7 +157,7 @@ function GroupProfile() {
     apiClient
       .patch(`/groups/${Title}/update/`, Updated, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("Token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       })
       .then((res) => {
@@ -206,7 +206,7 @@ function GroupProfile() {
                 <h1 style={{fontSize:"16px",alignItems:"flex-start",lineHeight:"21px"}}>Are you sure you want to delete your profile image?</h1>
                 <div style={{justifyContent:"space-evenly",display:"flex"}}>
                       <button className={styles.button2} onClick={()=>{setProfileFile(null);setProfileUrl("");
-                      const userToken=localStorage.getItem("Token")??"";
+                      const userToken=localStorage.getItem("token")??"";
                       setprofilePopupOpen(false);
                       const formData=new FormData();
                       formData.append("image", "");
