@@ -1,23 +1,117 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
+import { useParams } from "react-router-dom"; // Import useParams
 import { Link } from "react-router-dom";
-//import ResetPasswordGif from "/home/saba/Git/Front-End/ode2dcode/src/gift/R.gif";
-// import Header from "/home/saba/Git/Front-End/ode2dcode/src/components/header.tsx";
+import ResetPasswordGif from "../gif/R.gif";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import Header from "../components/header";
+import userService from "../services/user-service";
 
-const ResetPasswordPage: React.FC = () => {
+const schema = z.object({
+  password: z.string().min(12, { message: "Password must be at least 12 characters for safety" }),
+});
+
+type FormData = z.infer<typeof schema>;
+
+const ForgotPassword: React.FC = () => {
+  const { param1, param2 } = useParams<{ param1: string; param2: string }>(); // Extract uidb64 and token from the URL
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<FormData>({ resolver: zodResolver(schema) });
+
+  const [error, setError] = useState("");
+
+  // Log uidb64 and token to the console
+  useEffect(() => {
+    console.log("UIDB64:", param1);
+    console.log("Token:", param2);
+  }, [param1, param2]);
+
+  const onSubmit = (data: FormData) => {
+    const newPassword = (document.querySelector("#newPassword") as HTMLInputElement).value;
+    const confirmPassword = (document.querySelector("#confirmPassword") as HTMLInputElement).value;
+
+    if (newPassword !== confirmPassword) {
+      const errorMsg = "Passwords do not match";
+      setError(errorMsg);
+      toast.error(`${errorMsg}`, {
+        position: "top-center",
+        autoClose: 2000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
+      return;
+    }
+    userService
+    .resetPassword({password:newPassword}, param1 || "default", param2 || "default")
+    .then((res)=>{    
+      console.log("Password reset successfully");
+      toast.success("Password reset successfully!", {
+        position: "top-center",
+        autoClose: 2000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });})
+    
+      .catch((err)=> {
+        const errorMsg = err.response?.data?.detail || "failed to reset password";
+      toast.error(errorMsg, {
+        position: "top-center",
+        autoClose: 2000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
+    });
+
+  };
+
   return (
-    <div style={{ height: "100vh", width: "100vw", fontFamily: "Arial, sans-serif", backgroundColor: "#f4f4f9", overflow: "hidden" }}>
-      {/* <Header /> */}
+    <div
+      style={{
+        height: "100vh",
+        width: "100vw",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontFamily: "Arial, sans-serif",
+        backgroundColor: "#f4f4f9",
+        overflow: "hidden",
+      }}
+    >
+      <Header />
+      <ToastContainer />
       <div
         style={{
           display: "flex",
           alignItems: "center",
-          justifyContent: "space-between", 
-          height: "100%", 
-          marginTop: "80px", 
-          padding: "0 50px", 
+          justifyContent: "space-between",
+          width: "80%",
+          maxWidth: "1200px",
+          padding: "1rem",
+          backgroundColor: "#ffffff",
+          boxShadow: "0px 4px 10px rgba(0, 0, 0, 0.1)",
+          borderRadius: "10px",
         }}
       >
-        <div style={{ flex: 1,marginTop: "-7rem", display: "flex", justifyContent: "flex-start" }}>
+        <div style={{ flex: 1, display: "flex", justifyContent: "center" }}>
           <img src={ResetPasswordGif} alt="Reset Password" style={{ maxWidth: "100%", height: "auto" }} />
         </div>
 
@@ -26,17 +120,18 @@ const ResetPasswordPage: React.FC = () => {
             flex: 1,
             display: "flex",
             flexDirection: "column",
-            alignItems: "flex-end",
+            alignItems: "center",
             padding: "2rem",
-            paddingRight: "10rem", 
-            marginTop: "-7rem",
           }}
         >
           <h2
             style={{
               fontSize: "2.3rem",
               color: "#112D32",
-              marginBottom: "13rem",
+              marginBottom: "2rem",
+              marginTop: "-4rem",
+              borderBottom: "5px solid #112D32",
+              paddingBottom: "0.5rem",
             }}
           >
             Reset Password
@@ -47,14 +142,13 @@ const ResetPasswordPage: React.FC = () => {
               maxWidth: "300px",
               display: "flex",
               flexDirection: "column",
-              marginTop: "-6rem",
-              alignItems: "flex-end", 
             }}
+            onSubmit={handleSubmit(onSubmit)}
           >
             <div
               style={{
                 position: "relative",
-                marginBottom: "2.5rem",
+                marginBottom: "1.5rem",
                 width: "100%",
               }}
             >
@@ -63,35 +157,34 @@ const ResetPasswordPage: React.FC = () => {
                 style={{
                   fontSize: "1.2rem",
                   color: "#112D32",
-                  marginBottom: "0.1rem",
+                  marginTop: "2rem",
+                  marginBottom: "0.5rem",
                   display: "block",
-                  textAlign: "left",
                 }}
               >
-                New Password
+                {/* New Password */}
               </label>
               <input
+                {...register("password")}
                 type="password"
                 id="newPassword"
                 placeholder="New Password"
                 style={{
-                  marginBottom:"1.5rem",
                   width: "100%",
-                  padding: "0.5rem 0",
-                  border: "none",
-                  borderBottom: "2px solid #112D32",
-                  fontSize: "0.9rem",
-                  backgroundColor: "transparent",
-                  outline: "none",
-                  textAlign: "left",
-                  color: "black",
+                  padding: "0.5rem",
+                  border: "1px solid #ccc",
+                  borderRadius: "5px",
+                  fontSize: "1rem",
                 }}
               />
+              {errors.password && (
+                <span style={{ color: "red", fontSize: "0.9rem" }}>{errors.password.message}</span>
+              )}
             </div>
             <div
               style={{
                 position: "relative",
-                marginBottom: "2.5rem",
+                marginBottom: "1.5rem",
                 width: "100%",
               }}
             >
@@ -100,12 +193,11 @@ const ResetPasswordPage: React.FC = () => {
                 style={{
                   fontSize: "1.2rem",
                   color: "#112D32",
-                  marginBottom: "0.1rem",
+                  marginBottom: "0.5rem",
                   display: "block",
-                  textAlign: "left",
                 }}
               >
-                Confirm New Password
+                {/* Confirm New Password */}
               </label>
               <input
                 type="password"
@@ -113,43 +205,34 @@ const ResetPasswordPage: React.FC = () => {
                 placeholder="Confirm New Password"
                 style={{
                   width: "100%",
-                  padding: "0.5rem 0",
-                  border: "none",
-                  borderBottom: "2px solid #112D32",
-                  fontSize: "0.9rem",
-                  backgroundColor: "transparent",
-                  outline: "none",
-                  textAlign: "left",
-                  color: "black",
+                  padding: "0.5rem",
+                  border: "1px solid #ccc",
+                  borderRadius: "5px",
+                  fontSize: "1rem",
                 }}
               />
             </div>
-          </form>
-          <p
-            style={{
-              fontSize: "0.9rem",
-              color: "#112D32",
-              marginTop: "-1.4rem",
-              textAlign: "left",
-            }}
-          >
-            Remembered your password?{" "}
-            <Link
-              to="/login"
+            <button
+              type="submit"
               style={{
-                color: "#112D32",
+                width: "100%",
+                padding: "0.75rem",
+                backgroundColor: "#112D32",
+                color: "#ffffff",
+                border: "none",
+                borderRadius: "5px",
+                fontSize: "1rem",
                 fontWeight: "bold",
-                textDecoration: "none",
-                
+                cursor: "pointer",
               }}
             >
-              Login
-            </Link>
-          </p>
+              Reset Password
+            </button>
+          </form>
         </div>
       </div>
     </div>
   );
 };
 
-export default ResetPasswordPage;
+export default ForgotPassword;

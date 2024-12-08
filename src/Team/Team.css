@@ -1,0 +1,16 @@
+.team-page {
+  padding: 32px;
+  text-align: center;
+}
+
+.team-title {
+  font-size: 2.5rem; /* Slightly larger title */
+  margin-bottom: 8%;
+  color: #333;
+}
+
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(550px, 1fr)); /* Adjust for larger cards */
+  gap: 32px; /* Increase gap between cards */
+}

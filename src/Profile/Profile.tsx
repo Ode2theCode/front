@@ -4,11 +4,12 @@ import userService from "../services/user-service";
 import locationService from "../services/location-service";
 import apiClient from "../services/api-client";
 import Popup from "reactjs-popup";
-import { Button } from "@mui/material";
+import { Button, IconButton } from "@mui/material";
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import DeleteIcon from '@mui/icons-material/Delete';
 
 
 interface UserProp {
@@ -51,6 +52,8 @@ function Profile() {
     const[Pass,SetPass]=useState("");
     const[NewPass,SetNewpass]=useState("");
     const[ConfirmPass,SetConfirmPass]=useState("");    
+    const[profilePopupOpen,setprofilePopupOpen]=useState(false)
+    const[render,Setrender]=useState(false);
   
     const HandelImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
@@ -66,7 +69,7 @@ function Profile() {
         return;
       }
   
-      const userToken = localStorage.getItem("Token") ?? "";
+      const userToken = localStorage.getItem("token") ?? "";
       const formData = new FormData();
       formData.append("profile_image", userimagefile);
       formData.append("userToken", userToken);
@@ -89,6 +92,7 @@ function Profile() {
           );
           setUserimageUrl(res.data.profile_image); 
           setUserimagefile(null);
+          Setrender(prev=>!prev)
         })
         .catch((err) => {
           console.log(err.message);
@@ -100,7 +104,7 @@ function Profile() {
 
     const GetUserInfo = () => {
         userService
-        .UserProfileInfo(localStorage.getItem("Token") ?? "")
+        .UserProfileInfo(localStorage.getItem("token") ?? "")
         .then((res) => {
             //console.log(res.data)
             SetUser(res.data);
@@ -123,7 +127,7 @@ function Profile() {
             console.log(err.message);
         });
     
-    }, []);  
+    }, [render]);  
   
     const UpdateUser = (newLoc: string, Englevel: string, userToken: string) => {
         const UpdatedUser = {
@@ -166,6 +170,47 @@ function Profile() {
         <ToastContainer position="bottom-right" newestOnTop={true} role="alert" limit={4}/>
         <div className={styles.Font}>
           <div className={styles.profileCard}>
+          <IconButton onClick={()=>setprofilePopupOpen(true)} style={{position:"absolute",marginLeft:"-65px",backgroundColor:"white",width:"35px",height:"35px",marginTop:"5px",border: "1px solid #b92d2c"}} aria-label="delete" size="large" >
+                  <DeleteIcon style={{color:"#b92d2c"}} />
+              </IconButton>
+              <Popup contentStyle={{position:"absolute",top:"10%",marginLeft:"1220px",width:"300px"}} open={profilePopupOpen} onClose={()=>setprofilePopupOpen(false)} >
+                <button type="button" style={{lineHeight:"45px",marginLeft:"260px",display:"flex" }}  className="btn-close" aria-label="Close" onClick={() =>{ setprofilePopupOpen(false)}}></button>
+                <h1 style={{fontSize:"16px",alignItems:"flex-start",lineHeight:"21px"}}>Are you sure you want to delete your profile image?</h1>
+                <div style={{justifyContent:"space-evenly",display:"flex"}}>
+                      <button className={styles.button2} onClick={()=>{setUserimagefile(null);setUserimageUrl("");
+                      const userToken=localStorage.getItem("token")??"";
+                      setprofilePopupOpen(false);
+                      const formData=new FormData();
+                      formData.append("profile_image", "");
+                      apiClient
+                        .patch("/authentication/users/update/", formData, {
+                          headers: {
+                            "Content-Type": "multipart/form-data",
+                            Authorization: `Bearer ${userToken}`,
+                          },
+                        })
+                      .then(res=>{
+                          SetUser((prevuser) =>
+                              prevuser
+                                  ? {
+                                      ...prevuser,
+                                      profile_image:res.data.profile_image,
+                
+                                  }
+                                  : null
+                              );
+                              setUserimageUrl(res.data.profile_image)
+                              setUserimagefile(null);
+                            })
+                            .catch((err) => {
+                                console.log(err.message);
+                                SetError(err.message);
+                              });
+                              }}
+                        style={{alignItems:"flex-start",width:"140px",height:"40px"}}>Yes</button>
+                      <button className={styles.button1} onClick={()=>setprofilePopupOpen(false)} style={{alignItems:"flex-end",width:"140px",height:"40px",fontWeight:"normal"}}>No</button>
+                </div>
+              </Popup>
               <img className={styles.Profile} src={userimageUrl || user?.profile_image} />
               <div style={{height:"8px"}}></div>
               <div>
@@ -217,7 +262,7 @@ function Profile() {
                 UpdateUser(
                   UserLocation,
                   UserenglishLevel,
-                  localStorage.getItem("Token") ?? ""
+                  localStorage.getItem("token") ?? ""
                 );
               }
               SetDisable((prevState) => !prevState);
@@ -233,14 +278,14 @@ function Profile() {
                 <h1 style={{fontSize:"25px" ,marginTop:"20px",display:"flex",justifyContent:"space-evenly"}}>Change Password</h1>
                 <div style={{ marginTop: "20px", position: "relative" }}>
                       <label style={{marginTop:"40px",fontWeight:"bold",fontSize:"16px"}} className={styles.label} htmlFor="oldpass">Current Password</label>
-                      <input onChange={e=>SetPass(e.target.value)} type={Showpass?"text":"password"} id="oldpass" className={styles.input}/>
+                      <input onChange={e=>SetPass(e.target.value)} type={Showpass?"text":"password"} id="oldpass" className={styles.input1}/>
                       <svg onClick={()=>SetShowpass(prev=>!prev)} className={styles.Eye}>
                           {Showpass?<RemoveRedEyeIcon className={styles.Eye}></RemoveRedEyeIcon>:<VisibilityOffIcon  className={styles.Eye}></VisibilityOffIcon>}
                       </svg>
                 </div>
                 <div  style={{ marginTop: "20px", position: "relative" }}>
                       <label style={{marginTop:"20px",fontWeight:"bold",fontSize:"16px"}} className={styles.label} htmlFor="NewPass">New Password</label>
-                      <input onChange={e=>SetNewpass(e.target.value)} type={ShowNewPass?"text":"password"} id="NewPass" className={styles.input}/>
+                      <input onChange={e=>SetNewpass(e.target.value)} type={ShowNewPass?"text":"password"} id="NewPass" className={styles.input1}/>
                       <svg  onClick={()=>SetShowNewPass(prev=>!prev)} className={styles.Eye} >
                       {ShowNewPass?<RemoveRedEyeIcon className={styles.Eye}></RemoveRedEyeIcon>:<VisibilityOffIcon  className={styles.Eye}></VisibilityOffIcon>}
                       </svg>
@@ -249,7 +294,7 @@ function Profile() {
                 </div>
                 <div style={{ marginTop: "20px", position: "relative" }}>
                       <label style={{marginTop:"20px",fontWeight:"bold",fontSize:"16px"}} className={styles.label} htmlFor="ConfirmPass">Confirm Password</label>
-                      <input onChange={e=>SetConfirmPass(e.target.value)} type={ShowConfirmpass?"text":"password"} id="ConfirmPass" className={styles.input}/>
+                      <input onChange={e=>SetConfirmPass(e.target.value)} type={ShowConfirmpass?"text":"password"} id="ConfirmPass" className={styles.input1}/>
                       <svg onClick={()=>SetShowConfirmpass(prev=>!prev)}  className={styles.Eye} >
                       {ShowConfirmpass?<RemoveRedEyeIcon className={styles.Eye}></RemoveRedEyeIcon>:<VisibilityOffIcon  className={styles.Eye}></VisibilityOffIcon>}
                       </svg>
@@ -274,7 +319,7 @@ function Profile() {
                             apiClient.patch('/authentication/change-password/',UpdatedPass,
                               {
                                 headers: {
-                                  Authorization: `Bearer ${localStorage.getItem("Token")}`,
+                                  Authorization: `Bearer ${localStorage.getItem("token")}`,
                                 },
                               }).then(()=>{SetPassPopupOpen(false),toast.success("password changed successfully")})
                               .catch(err=>{
