@@ -2,11 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-.GroupMembersFull{
-    @apply  h-2/3 w-1/5  m-10 bg-[rgb(43,49,71)] rounded-3xl
-}
+
 .GroupMembers{
-    @apply  h-2/3 w-1/5  m-10 bg-[rgb(43,49,71)] rounded-3xl
+    @apply   w-1/5  m-10 bg-[rgb(43,49,71)] rounded-3xl
 }
 
 .button{
@@ -17,28 +15,49 @@
 }
 
 .list{
-    @apply flex flex-col  
+    @apply flex flex-col  list-none pl-0 pr-0
      
 }
 
 .ListItem{
-    @apply   m-2  rounded-full h-14 flex flex-row text-white font-bold text-base
+    @apply   m-4  rounded-full h-14 flex flex-row text-white font-bold text-base align-middle justify-between w-11/12 
 }
 
-.HandleButton{
-    @apply bg-[rgb(235,175,141)] hover:bg-[rgb(198,111,92)] text-black font-bold py-2 px-4 rounded-full h-9 text-[10px] w-1/4 m-2 text-center
+.line{
+    color : white;
 }
+
+.userInfo{
+    @apply flex flex-row   w-5/6 
+}
+
+.HandleButtonContainer{
+   @apply flex flex-col  h-full
+}
+
+.HandleButton {
+    @apply bg-[rgb(235,175,141)] hover:bg-[rgb(198,111,92)] text-black font-bold py-2 px-4 rounded-full h-6 text-sm w-20 m-1  flex items-center justify-center text-center;
+  }
+
+.paginateButtons{
+    @apply flex flex-row ml-2 
+}
+  
 
 .UserName {
-    @apply w-1/2 m-2 flex flex-col
+    @apply w-1/2 flex flex-col 
 }
 
 .profile{
-    @apply w-1/4 m-2
+    @apply  mb-2 mr-2  w-11 h-11
+}
+
+.image{
+    @apply rounded-full   
 }
 
 .level{
-    @apply text-xs text-gray-300
+    @apply text-xs text-gray-400 
 }
 
 .confirmModal {
@@ -65,15 +84,6 @@
     @apply bg-[rgb(235,175,141)] hover:bg-[rgb(198,111,92)] text-black font-bold py-2 px-4 rounded-full m-2 
   }
 
-  .fullUserListModal {
-    top: 0;
-    left: 0;
-    width: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
 
   
   

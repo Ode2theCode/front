@@ -1,185 +1,397 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import styles from "./GroupMembers.module.css";
+import axios from "axios";
+
 
 interface User {
   username: string;
-  
-}
-
-interface Group {
-  name: string;
-  owner_username: string;
-  private: boolean;
-  members: User[];
-  requestedUsers: User[];
+  profile_image: string;
+  level: string;
 }
 
 const GroupDetails: React.FC = () => {
-  const [group, setGroup] = useState<Group>({
-    name: "Group A",
-    owner_username: "owner123",
-    private: false,
-    members: [
-      { username: "user1" },
-      { username: "user2" },
-      { username: "user3" },
-      { username: "user4" },
-      { username: "user5" },
-      { username: "user6" },
-      { username: "user1" },
-      { username: "user2" },
-      { username: "user3" },
-      { username: "user4" },
-      { username: "user5" },
-      { username: "user6" },
-    ],
-    requestedUsers: [
-      { username: "user7" },
-      { username: "user8" },
-      { username: "user9" },
-      { username: "user10" },
-      { username: "user11" },
-      { username: "user12" },
-    ],
-  });
+  const userToken = localStorage.getItem("Token") ?? "";
 
-  const [loggedInUser, setLoggedInUser] = useState<User>({
-    username: "owner123",
-  });
+  const [loggedInUser, setLoggedInUser] = useState("");
+
+  const [requested, setRequested] = useState<User[]>([]);
+
+  const [members, setMembers] = useState<User[]>([]);
+
+  const [owner_username, setOwner_username] = useState("");
+
+  useEffect(() => {
+    axios
+      .get("https://freediscussion.liara.run/groups/group1/members/", {
+        headers: {
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then((res) => {setMembers(res.data.results)
+    setMembersCount(res.data.count) });
+
+    axios
+      .get("https://freediscussion.liara.run/groups/group1/pending/", {
+        headers: {
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then((res) => {
+        setRequested(res.data.results);
+        setRequestedCount(res.data.count);
+      });
+
+    axios
+      .get("https://freediscussion.liara.run/authentication/users/retrieve/", {
+        headers: {
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then((res) => setLoggedInUser(res.data.username));
+
+    axios
+      .get("https://freediscussion.liara.run/groups/group1/", {
+        headers: {
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then((res) => setOwner_username(res.data.owner_username));
+  }, []);
+  
 
   const [ShowList, setShowList] = useState(true);
-  const [showConfirmModal, setShowConfirmModal] = useState(false); // To show/hide the confirmation modal
-  const [selectedAction, setSelectedAction] = useState<"kick" | "accept" | null>(null); // Store selected action (kick or accept)
-  const [selectedUser, setSelectedUser] = useState<User | null>(null); // Store the user selected for action
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [selectedAction, setSelectedAction] = useState<
+    "kick" | "accept" | "decline" | null
+  >(null);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
   const showMembers = () => {
     setShowList(true);
-    
-  }
+    axios
+      .get("https://freediscussion.liara.run/groups/group1/members/", {
+        headers: {
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then((res) => {setMembers(res.data.results)
+    setMembersCount(res.data.count) });
+    setCurrentPageUrl(
+      "https://freediscussion.liara.run/groups/group1/members/"
+    );
+    setSelectedPaginate(null);
+  };
   const showRequested = () => {
     setShowList(false);
-    
-  }
+    axios
+      .get("https://freediscussion.liara.run/groups/group1/pending/", {
+        headers: {
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then((res) => {
+        setRequested(res.data.results);
+        setRequestedCount(res.data.count);
+      });
+    setCurrentPageUrl(
+      "https://freediscussion.liara.run/groups/group1/pending/"
+    );
+    setSelectedPaginate(null);
+  };
 
-  const MembersCount = group.members.length;
-  const RequestedCount = group.requestedUsers.length;
+  const [MembersCount, setMembersCount] = useState(0);
+  const [RequestedCount, setRequestedCount] = useState(0);
 
-  const [maxUsers, setMaxUser] = useState(5)
-  const [showFullUserListModal, setShowFullUserListModal] = useState(false)
+  const [selectedPaginate, setSelectedPaginate] = useState<
+    "next" | "previous" | null
+  >(null);
 
-  const showAllButtonClicked = () => {
-    setMaxUser(1000)
-    setShowFullUserListModal(true)
-  }
+  const [currentPageUrl, setCurrentPageUrl] = useState(
+    "https://freediscussion.liara.run/groups/group1/members/"
+  );
 
-  const closeButtonClicked = () => {
-    setMaxUser(5)
-    setShowFullUserListModal(false)
-  }
+  
+
+  const next = () => {
+    axios
+      .get(currentPageUrl, {
+        headers: {
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then((res) => {
+        setCurrentPageUrl(res.data.next);
+        return axios.get(res.data.next, {
+          headers: {
+            Authorization: `Bearer ${userToken}`,
+          },
+        });
+      })
+      .then((res) => {
+        if (ShowList) {
+          setMembers(res.data.results);
+        } else {
+          setRequested(res.data.results);
+        }
+      });
+  };
+
+  const previous = () => {
+    axios
+      .get(currentPageUrl, {
+        headers: {
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then((res) => {
+        setCurrentPageUrl(res.data.previous);
+        return axios.get(res.data.previous, {
+          headers: {
+            Authorization: `Bearer ${userToken}`,
+          },
+        });
+      })
+      .then((res) => {
+        if (ShowList) {
+          setMembers(res.data.results);
+        } else {
+          setRequested(res.data.results);
+        }
+      });
+  };
+
+  useEffect(() => {
+    if (selectedPaginate === "next") {
+      next();
+    } else if (selectedPaginate === "previous") {
+      previous();
+    }
+  }, [selectedPaginate]);
+
+
+  const paginateButtons = (direction: "next" | "previous") => {
+    setSelectedPaginate(direction);
+  };
 
   const acceptRequest = (user: User) => {
-    setGroup((prevGroup) => ({
-      ...prevGroup,
-      requestedUsers: prevGroup.requestedUsers.filter(
-        (u) => u.username !== user.username
-      ),
-      members: [...prevGroup.members, user],
-    }));
+    axios
+      .post(
+        "https://freediscussion.liara.run/groups/group1/accept/",
+        { username: user.username },
+        {
+          headers: {
+            Authorization: `Bearer ${userToken}`,
+          },
+        }
+      )
+      .then(() =>
+        axios
+          .get("https://freediscussion.liara.run/groups/group1/pending/", {
+            headers: {
+              Authorization: `Bearer ${userToken}`,
+            },
+          })
+          .then((res) => setRequested(res.data.results))
+      )
+      .catch((error) => {
+        console.error("Error accepting user:", error);
+      });
+    axios
+      .get("https://freediscussion.liara.run/groups/group1/members/", {
+        headers: {
+          Authorization: `Bearer ${userToken}`,
+        },
+      })
+      .then((res) => setMembers(res.data.results));
+  };
+
+  const declineRequest = (user: User) => {
+    axios
+      .post(
+        "https://freediscussion.liara.run/groups/group1/decline/",
+        { username: user.username },
+        {
+          headers: {
+            Authorization: `Bearer ${userToken}`,
+          },
+        }
+      )
+      .then(() =>
+        axios
+          .get("https://freediscussion.liara.run/groups/group1/pending/", {
+            headers: {
+              Authorization: `Bearer ${userToken}`,
+            },
+          })
+          .then((res) => setRequested(res.data.results))
+      )
+      .catch((error) => {
+        console.error("Error declining user:", error);
+      });
   };
 
   const kickUser = (user: User) => {
-    setGroup((prevGroup) => ({
-      ...prevGroup,
-      members: prevGroup.members.filter((u) => u.username !== user.username),
-    }));
+    axios
+      .post(
+        "https://freediscussion.liara.run/groups/group1/kick/",
+        { username: user.username },
+        {
+          headers: {
+            Authorization: `Bearer ${userToken}`,
+          },
+        }
+      )
+      .then(() =>
+        axios
+          .get("https://freediscussion.liara.run/groups/group1/members/", {
+            headers: {
+              Authorization: `Bearer ${userToken}`,
+            },
+          })
+          .then((res) => setMembers(res.data.results))
+      )
+      .catch((error) => {
+        console.error("Error kicking user:", error);
+      });
   };
 
   const handleAction = () => {
+    console.log(selectedAction)
     if (selectedAction === "kick" && selectedUser) {
       kickUser(selectedUser);
     } else if (selectedAction === "accept" && selectedUser) {
       acceptRequest(selectedUser);
+    } else if (selectedAction === "decline" && selectedUser) {
+      declineRequest(selectedUser);
     }
-    setShowConfirmModal(false); // Close the modal after action
-    setSelectedAction(null); // Reset action state
-    setSelectedUser(null); // Reset user state
+
+    setShowConfirmModal(false);
+    setSelectedAction(null);
+    setSelectedUser(null); 
   };
 
   const renderList = () => {
     if (ShowList) {
+      if(MembersCount === 0){
+        return(<div className={styles.noUser}>no users found</div>)
+      }
       return (
         <ul className={styles.list}>
-          {group.members.slice(0, maxUsers).map((member) => (
+          {members.map((member) => (
             <li key={member.username} className={styles.ListItem}>
-              <div className={styles.profile}>profile</div>
-              <div className={styles.UserName}>
-                <p>{member.username}</p>
-                <p className={styles.level}>Level</p>
+              <div className={styles.userInfo}>
+                <div className={styles.profile}>
+                  <img className={styles.image} src={member.profile_image} />
+                </div>
+                <div className={styles.UserName}>
+                  <div>{member.username}</div>
+                  <div className={styles.level}>{member.level}</div>
+                </div>
               </div>
-              <div className={styles.HandleButton}>
-                <button onClick={() => { 
-                  setSelectedUser(member);
-                  setSelectedAction("kick");
-                  setShowConfirmModal(true);
-                }}>
-                  Kick
-                </button>
-              </div>
+              {member.username !== owner_username ? (
+                <div className={styles.HandleButton}>
+                  <button
+                    onClick={() => {
+                      setSelectedUser(member);
+                      setSelectedAction("kick");
+                      console.log(selectedAction);
+                      setShowConfirmModal(true);
+                    }}
+                  >
+                    Kick
+                  </button>
+                </div>
+              ) : (
+                <div className={styles.HandleButton}>
+                  owner
+                </div>
+              )}
+              
             </li>
+            
           ))}
-            {group.members.length > maxUsers ? (
-          <div className={styles.HandleButton}>
-            <button onClick={() => showAllButtonClicked()}>
-              Show All
+          <div className={styles.paginateButtons}>
+            <button
+              className={styles.HandleButton}
+              onClick={() => {
+                paginateButtons("previous")
+              }}
+            >
+              previous
+            </button>
+            <button
+              className={styles.HandleButton}
+              onClick={() => {
+                paginateButtons("next")
+              }}
+            >
+              next
             </button>
           </div>
-        ) : (
-          <div className={styles.HandleButton}>
-            <button onClick={() => closeButtonClicked()}>
-              close
-            </button>
-          </div>
-
-        )
-        }
         </ul>
       );
     } else {
+      if(RequestedCount === 0){
+        return(<div className={styles.noUser}>no users found</div>)
+      }
+      if(RequestedCount === 0){
+        return(<div>no members found</div>)
+      }
       return (
         <ul className={styles.list}>
-          {group.requestedUsers.slice(0, maxUsers).map((user) => (
+          {requested.map((user) => (
             <li key={user.username} className={styles.ListItem}>
-              <div className={styles.profile}>profile</div>
-              <div className={styles.UserName}>
-                <p>{user.username}</p>
-                <p className={styles.level}>Level</p>
+              <div className={styles.userInfo}>
+                <div className={styles.profile}>
+                  <img className={styles.image} src={user.profile_image} />
+                </div>
+                <div className={styles.UserName}>
+                  <div>{user.username}</div>
+                  <div className={styles.level}>{user.level}</div>
+                </div>
               </div>
-              <div className={styles.HandleButton}>
-                <button onClick={() => { 
-                  setSelectedUser(user);
-                  setSelectedAction("accept");
-                  setShowConfirmModal(true);
-                }}>
+              <div className={styles.HandleButtonContainer}>
+                <button
+                  className={styles.HandleButton}
+                  onClick={() => {
+                    setSelectedUser(user);
+                    setSelectedAction("accept");
+                    setShowConfirmModal(true);
+                  }}
+                >
                   Accept
+                </button>
+                <button
+                  className={styles.HandleButton}
+                  onClick={() => {
+                    setSelectedUser(user);
+                    setSelectedAction("decline");
+                    setShowConfirmModal(true);
+                  }}
+                >
+                  Decline
                 </button>
               </div>
             </li>
           ))}
-          {group.requestedUsers.length > maxUsers ? (
-          <div className={styles.HandleButton}>
-            <button onClick={() => showAllButtonClicked()}>
-              Show All
+          <div className={styles.paginateButtons}>
+            <button
+              className={styles.HandleButton}
+              onClick={() => {
+                paginateButtons("previous")
+              }}
+            >
+              previous
+            </button>
+            <button
+              className={styles.HandleButton}
+              onClick={() => {
+                paginateButtons("next")
+              }}
+            >
+              next
             </button>
           </div>
-        ) : (
-          <div className={styles.HandleButton}>
-            <button onClick={() => closeButtonClicked()}>
-              close
-            </button>
-          </div>
-
-        )
-        }
         </ul>
       );
     }
@@ -187,7 +399,7 @@ const GroupDetails: React.FC = () => {
 
   return (
     <div className={styles.GroupMembers}>
-      {loggedInUser.username === group.owner_username ? (
+      {loggedInUser === owner_username ? (
         <div>
           <div className={styles.buttons}>
             <button onClick={showMembers} className={styles.button}>
@@ -201,32 +413,30 @@ const GroupDetails: React.FC = () => {
         </div>
       ) : (
         <div>
+          {(MembersCount === 0) && "no user found"}
           <button className={styles.button}>{MembersCount + " "}Members</button>
           <ul className={styles.list}>
-            {group.members.slice(0, maxUsers).map((member) => (
+            {members.map((member) => (
               <li className={styles.ListItem} key={member.username}>
-                <div className={styles.profile}>profile</div>
-                <div className={styles.UserName}>
-                  <p>{member.username}</p>
-                  <p className={styles.level}>level</p>
+                <div className={styles.userInfo}>
+                  <div className={styles.profile}>
+                    <img className={styles.image} src={member.profile_image} />
+                  </div>
+                  <div className={styles.UserName}>
+                    <div>{member.username}</div>
+                    <div className={styles.level}>{member.level}</div>
+                  </div>
                 </div>
               </li>
             ))}
-            {group.members.length > maxUsers ? (
-          <div className={styles.HandleButton}>
-            <button onClick={() => showAllButtonClicked()}>
-              Show All
-            </button>
-          </div>
-        ) : (
-          <div className={styles.HandleButton}>
-            <button onClick={() => closeButtonClicked()}>
-              close
-            </button>
-          </div>
-
-        )
-        }
+            <div className={styles.paginateButtons}>
+              <button className={styles.HandleButton} onClick={() => {
+                paginateButtons("previous")
+              }} >previous</button>
+              <button className={styles.HandleButton} onClick={() => {
+                paginateButtons("next")
+              }}>next</button>
+            </div>
           </ul>
         </div>
       )}
@@ -238,8 +448,13 @@ const GroupDetails: React.FC = () => {
             <p>
               {selectedAction === "kick"
                 ? `Are you sure you want to kick ${selectedUser.username} out of this group?`
-                : `Are you sure you want to accept ${selectedUser.username}'s request to join this group?`}
+                : selectedAction === "accept"
+                ? `Are you sure you want to accept ${selectedUser.username}'s request to join this group?`
+                : selectedAction === "decline"
+                ? `Are you sure you want to decline ${selectedUser.username}'s request to join this group?`
+                : null}
             </p>
+
             <div className={styles.confirmModalButtons}>
               <button onClick={handleAction}>Yes</button>
               <button onClick={() => setShowConfirmModal(false)}>No</button>
@@ -247,8 +462,6 @@ const GroupDetails: React.FC = () => {
           </div>
         </div>
       )}
-
-      
     </div>
   );
 };
