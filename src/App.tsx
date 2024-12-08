@@ -1,4 +1,4 @@
-import './App.css'
+import "./App.css";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import LoginPage from "./LoginPage/LoginPage";
 import SignUpPage from "./SignUpPage/SignUpPage";
@@ -10,8 +10,9 @@ import GroupMembers from './GroupMembers/GroupMembers'
 import MergedPage from './merge/mergedpage';
 
 
-
 function App() {
+  
+
   return (
     <Router>
       <Routes>
@@ -23,11 +24,9 @@ function App() {
         <Route path="/AboutUs" element={<AboutUs Heading='About us'/>}/>
         <Route path={`/GroupProfile/:Title`} element={<GroupProfile/>}/>
         <Route path="/group-members" element={<GroupMembers/>}/>
-
-        
       </Routes>
     </Router>
   );
-};
+}
 
-export default App
+export default App;
