@@ -4,10 +4,9 @@ import LoginPage from "./LoginPage/LoginPage";
 import SignUpPage from "./SignUpPage/SignUpPage";
 import ForgotPassword from './ForgotPassword/ForgotPassword';
 import AboutUs from './AboutUs/AboutUs';
-import GroupProfile from './GroupProfile/GroupProfile';
 import LandingPage from './LandingPage/LandingPage';
-import GroupMembers from './GroupMembers/GroupMembers'
 import MergedPage from './merge/mergedpage';
+import MainGroupWindow from "./MainGroupWindow/MainGroupWindow";
 
 
 function App() {
@@ -22,8 +21,7 @@ function App() {
         <Route path="/reset-password" element={<ForgotPassword />} />
         <Route path="/dashboard" element={<MergedPage />} />
         <Route path="/AboutUs" element={<AboutUs Heading='About us'/>}/>
-        <Route path={`/GroupProfile/:Title`} element={<GroupProfile/>}/>
-        <Route path="/group-members" element={<GroupMembers/>}/>
+        <Route path="/main-group-window/:Title" element={<MainGroupWindow/>}/>
       </Routes>
     </Router>
   );

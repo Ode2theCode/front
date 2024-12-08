@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import styles from "./GroupMembers.module.css";
 import axios from "axios";
+import { useParams } from "react-router-dom";
 
 
 interface User {
@@ -19,10 +20,11 @@ const GroupDetails: React.FC = () => {
   const [members, setMembers] = useState<User[]>([]);
 
   const [owner_username, setOwner_username] = useState("");
+  const{Title}=useParams();
 
   useEffect(() => {
     axios
-      .get("https://freediscussion.liara.run/groups/group1/members/", {
+      .get(`https://freediscussion.liara.run/groups/${Title}/members/`, {
         headers: {
           Authorization: `Bearer ${userToken}`,
         },
@@ -31,7 +33,7 @@ const GroupDetails: React.FC = () => {
     setMembersCount(res.data.count) });
 
     axios
-      .get("https://freediscussion.liara.run/groups/group1/pending/", {
+      .get(`https://freediscussion.liara.run/groups/${Title}/pending/`, {
         headers: {
           Authorization: `Bearer ${userToken}`,
         },
@@ -50,7 +52,7 @@ const GroupDetails: React.FC = () => {
       .then((res) => setLoggedInUser(res.data.username));
 
     axios
-      .get("https://freediscussion.liara.run/groups/group1/", {
+      .get(`https://freediscussion.liara.run/groups/${Title}/`, {
         headers: {
           Authorization: `Bearer ${userToken}`,
         },
@@ -69,7 +71,7 @@ const GroupDetails: React.FC = () => {
   const showMembers = () => {
     setShowList(true);
     axios
-      .get("https://freediscussion.liara.run/groups/group1/members/", {
+      .get(`https://freediscussion.liara.run/groups/${Title}/members/`, {
         headers: {
           Authorization: `Bearer ${userToken}`,
         },
@@ -77,14 +79,14 @@ const GroupDetails: React.FC = () => {
       .then((res) => {setMembers(res.data.results)
     setMembersCount(res.data.count) });
     setCurrentPageUrl(
-      "https://freediscussion.liara.run/groups/group1/members/"
+      `https://freediscussion.liara.run/groups/${Title}/members/`
     );
     setSelectedPaginate(null);
   };
   const showRequested = () => {
     setShowList(false);
     axios
-      .get("https://freediscussion.liara.run/groups/group1/pending/", {
+      .get(`https://freediscussion.liara.run/groups/${Title}/pending/`, {
         headers: {
           Authorization: `Bearer ${userToken}`,
         },
@@ -94,7 +96,7 @@ const GroupDetails: React.FC = () => {
         setRequestedCount(res.data.count);
       });
     setCurrentPageUrl(
-      "https://freediscussion.liara.run/groups/group1/pending/"
+      `https://freediscussion.liara.run/groups/${Title}/pending/`
     );
     setSelectedPaginate(null);
   };
@@ -107,7 +109,7 @@ const GroupDetails: React.FC = () => {
   >(null);
 
   const [currentPageUrl, setCurrentPageUrl] = useState(
-    "https://freediscussion.liara.run/groups/group1/members/"
+    `https://freediscussion.liara.run/groups/${Title}/members/`
   );
 
   
@@ -176,7 +178,7 @@ const GroupDetails: React.FC = () => {
   const acceptRequest = (user: User) => {
     axios
       .post(
-        "https://freediscussion.liara.run/groups/group1/accept/",
+        `https://freediscussion.liara.run/groups/${Title}/accept/`,
         { username: user.username },
         {
           headers: {
@@ -186,29 +188,32 @@ const GroupDetails: React.FC = () => {
       )
       .then(() =>
         axios
-          .get("https://freediscussion.liara.run/groups/group1/pending/", {
+          .get(`https://freediscussion.liara.run/groups/${Title}/pending/`, {
             headers: {
               Authorization: `Bearer ${userToken}`,
             },
           })
-          .then((res) => setRequested(res.data.results))
+          .then((res) => {setRequested(res.data.results);
+            setRequestedCount(res.data.count)})
       )
       .catch((error) => {
         console.error("Error accepting user:", error);
       });
     axios
-      .get("https://freediscussion.liara.run/groups/group1/members/", {
+      .get(`https://freediscussion.liara.run/groups/${Title}/members/`, {
         headers: {
           Authorization: `Bearer ${userToken}`,
         },
       })
-      .then((res) => setMembers(res.data.results));
+      .then((res) => {setMembers(res.data.results)
+        setMembersCount(res.data.count)
+      });
   };
 
   const declineRequest = (user: User) => {
     axios
       .post(
-        "https://freediscussion.liara.run/groups/group1/decline/",
+        `https://freediscussion.liara.run/groups/${Title}/decline/`,
         { username: user.username },
         {
           headers: {
@@ -218,12 +223,13 @@ const GroupDetails: React.FC = () => {
       )
       .then(() =>
         axios
-          .get("https://freediscussion.liara.run/groups/group1/pending/", {
+          .get(`https://freediscussion.liara.run/groups/${Title}/pending/`, {
             headers: {
               Authorization: `Bearer ${userToken}`,
             },
           })
-          .then((res) => setRequested(res.data.results))
+          .then((res) => {setRequested(res.data.results)
+            setRequestedCount(res.data.count)})
       )
       .catch((error) => {
         console.error("Error declining user:", error);
@@ -233,7 +239,7 @@ const GroupDetails: React.FC = () => {
   const kickUser = (user: User) => {
     axios
       .post(
-        "https://freediscussion.liara.run/groups/group1/kick/",
+        `https://freediscussion.liara.run/groups/${Title}/kick/`,
         { username: user.username },
         {
           headers: {
@@ -243,12 +249,14 @@ const GroupDetails: React.FC = () => {
       )
       .then(() =>
         axios
-          .get("https://freediscussion.liara.run/groups/group1/members/", {
+          .get(`https://freediscussion.liara.run/groups/${Title}/members/`, {
             headers: {
               Authorization: `Bearer ${userToken}`,
             },
           })
-          .then((res) => setMembers(res.data.results))
+          .then((res) => {setMembers(res.data.results)
+            setMembersCount(res.data.count)
+          })
       )
       .catch((error) => {
         console.error("Error kicking user:", error);

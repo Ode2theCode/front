@@ -4,7 +4,11 @@
 
 
 .GroupMembers{
-    @apply   w-1/5  m-10 bg-[rgb(43,49,71)] rounded-3xl
+    @apply   m-10 bg-white rounded-3xl;
+    width: 300px;
+    border-radius: 11px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    
 }
 
 .button{
@@ -20,7 +24,7 @@
 }
 
 .ListItem{
-    @apply   m-4  rounded-full h-14 flex flex-row text-white font-bold text-base align-middle justify-between w-11/12 
+    @apply   m-4  rounded-full h-14 flex flex-row text-black font-bold text-base align-middle justify-between w-11/12 
 }
 
 .line{
