@@ -5,6 +5,7 @@ import './GroupsPage.css';
 import SearchIcon from '@mui/icons-material/Search';
 import UserService from '../services/user-service'; // Ensure correct path
 import { debounce } from 'lodash';
+import CreatGroup from '../CreatGroup/CreatGroup';
 
 // Define the group structure based on the API response
 interface GroupType {
@@ -188,7 +189,7 @@ const GroupsPage: React.FC = () => {
             Suggestions
           </button>
         </div>
-        <button className="create-group-button">Create Group</button>
+        <CreatGroup></CreatGroup>
       </div>
       <div className="group-list">
         {loading && <p>Loading groups...</p>}

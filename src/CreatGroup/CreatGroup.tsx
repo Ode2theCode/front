@@ -50,7 +50,7 @@ function CreatGroup() {
 
         apiClient.post("/groups/create/",newGroup,{
             headers:{
-                Authorization: `Bearer ${localStorage.getItem("Token")}`,
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
             }
         })
          .then(res=>{console.log(res.data),setURLError(""),setNameError(""), navigate(`/GroupProfile/${Title}`);})
