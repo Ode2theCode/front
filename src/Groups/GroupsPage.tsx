@@ -1,15 +1,11 @@
-// GroupsPage.tsx
 import React, { useState, useEffect, useCallback } from 'react';
 import Group from '../Group/Group';
 import './GroupsPage.css';
 import SearchIcon from '@mui/icons-material/Search';
 import UserService from '../services/user-service'; // Ensure correct path
 import { debounce } from 'lodash';
-import {
-  CircularProgress,
-} from "@mui/material";
+import { CircularProgress } from '@mui/material';
 
-// Define the group structure based on the API response
 interface GroupType {
   id: number;
   title: string;
@@ -23,7 +19,6 @@ interface GroupType {
   member_count: string;
 }
 
-// Define the possible tabs
 type Tab = 'allGroups' | 'myGroups' | 'suggestions';
 
 const GroupsPage: React.FC = () => {
@@ -33,23 +28,20 @@ const GroupsPage: React.FC = () => {
   const [groups, setGroups] = useState<GroupType[]>([]); // State to store fetched groups
   const [loading, setLoading] = useState<boolean>(true); // State to track loading status
   const [error, setError] = useState<string | null>(null); // State to track errors
+  const [sortField, setSortField] = useState<string>('title'); // Default sort by name
+  const [sortOrder, setSortOrder] = useState<string>('asc'); // Default sort order: ascending
 
-  // Debounce the search input to prevent excessive API calls
   const debouncedSearchTerm = useCallback(
     debounce((value: string) => {
       setSearchTerm(value);
-      console.log("Debounced Search Term:", value); // Debugging
     }, 300),
     []
   );
 
-  // Handler for changing tabs
   const handleTabChange = (tab: Tab) => {
-    console.log("Tab changed from", activeTab, "to", tab); // Debugging
     setActiveTab(tab);
     if (tab !== 'allGroups' && tab !== 'myGroups') {
-      setLevel(''); // Reset level if the new tab doesn't support it
-      console.log("Level reset due to tab change"); // Debugging
+      setLevel('');
     }
   };
 
@@ -59,14 +51,10 @@ const GroupsPage: React.FC = () => {
         setLoading(true);
         setError(null);
 
-        // Retrieve token from localStorage
         const userToken = localStorage.getItem('token');
-        console.log("Token from localStorage:", userToken); // Debugging
-
         if (!userToken) {
           setError('User is not authenticated. Please log in.');
           setLoading(false);
-          console.warn("User token missing.");
           return;
         }
 
@@ -75,21 +63,13 @@ const GroupsPage: React.FC = () => {
           ordering: '-member_count',
         };
 
-        // Conditionally add search term if your API supports it
         if (searchTerm.trim()) {
           params.search = searchTerm.trim();
-          console.log("Added search term to params:", params.search); // Debugging
         }
 
-        // Conditionally add level only for tabs that support it
         if ((activeTab === 'allGroups' || activeTab === 'myGroups') && level) {
-          params.level = level; // Ensure this matches backend expectations
-          console.log("Added level to params:", params.level); // Debugging
-        } else if ((activeTab === 'allGroups' || activeTab === 'myGroups') && !level) {
-          console.log("Level filter not applied (all levels)"); // Debugging
+          params.level = level;
         }
-
-        console.log("Constructed API Request Params:", params); // Debugging
 
         switch (activeTab) {
           case 'allGroups':
@@ -105,9 +85,6 @@ const GroupsPage: React.FC = () => {
             throw new Error('Unknown tab selected.');
         }
 
-        console.log("API Response Data:", response.data); // Debugging
-
-        // Adjust based on your API's response structure
         if (response.data.results) {
           setGroups(response.data.results);
         } else {
@@ -116,18 +93,28 @@ const GroupsPage: React.FC = () => {
 
         setLoading(false);
       } catch (err: any) {
-        console.error("Error fetching groups:", err); // Debugging
-        // Handle different error structures if necessary
         setError(err.response?.data?.message || 'Failed to fetch groups. Please try again later.');
         setLoading(false);
       }
     };
 
     fetchGroups();
-  }, [activeTab, level, searchTerm]); // Dependencies
+  }, [activeTab, level, searchTerm]);
 
-  // Since searchTerm and level are handled via API, no need for frontend filtering
-  const filteredGroups = groups;
+  // Sort groups based on selected field and order
+  const sortedGroups = [...groups].sort((a, b) => {
+    const fieldA = a[sortField as keyof GroupType];
+    const fieldB = b[sortField as keyof GroupType];
+
+    if (fieldA && fieldB) {
+      if (sortOrder === 'asc') {
+        return fieldA.toString().localeCompare(fieldB.toString());
+      } else {
+        return fieldB.toString().localeCompare(fieldA.toString());
+      }
+    }
+    return 0;
+  });
 
   return (
     <div className="groups-page">
@@ -139,26 +126,18 @@ const GroupsPage: React.FC = () => {
               type="text"
               className="search-bar"
               placeholder="Search"
-              onChange={(e) => {
-                debouncedSearchTerm(e.target.value);
-                console.log("Search input changed to:", e.target.value); // Debugging
-              }}
+              onChange={(e) => debouncedSearchTerm(e.target.value)}
             />
           </div>
 
-          {/* Conditionally render level filter only if the active tab supports it */}
           {(activeTab === 'allGroups' || activeTab === 'myGroups') && (
             <div className="level-filter">
               <label htmlFor="level-select">Level:</label>
               <select
                 id="level-select"
                 value={level}
-                onChange={(e) => {
-                  setLevel(e.target.value);
-                  console.log("Level selected:", e.target.value); // Debugging
-                }}
+                onChange={(e) => setLevel(e.target.value)}
               >
-                
                 <option value="">All Levels</option>
                 <option value="A1">A1</option>
                 <option value="A2">A2</option>
@@ -168,10 +147,33 @@ const GroupsPage: React.FC = () => {
                 <option value="C2">C2</option>
               </select>
             </div>
-            
           )}
+
+          {/* Sorting Options */}
+          <div className="name-sort">
+            <label htmlFor="sort-field" className='sort-name-label'>Sort</label>
+            <select
+              id="sort-field"
+              value={sortField}
+              onChange={(e) => setSortField(e.target.value)}
+            >
+              <option value="title">Name</option>
+              <option value="level">Level</option>
+            </select>
+
+            <label htmlFor="level-sort">Order:</label>
+            <select
+              id="sort-order"
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value)}
+            >
+              <option value="asc">Ascending</option>
+              <option value="desc">Descending</option>
+            </select>
+          </div>
         </div>
       </div>
+
       <div className="tabs">
         <div className="tab-buttons">
           <button
@@ -195,13 +197,14 @@ const GroupsPage: React.FC = () => {
         </div>
         <button className="create-group-button">Create Group</button>
       </div>
+
       <div className="group-list">
         {loading && <p className="circular_progress"><CircularProgress className="Circular" /></p>}
         {error && <p className="error">{error}</p>}
-        {!loading && !error && filteredGroups.length === 0 && <p>No groups found.</p>}
+        {!loading && !error && sortedGroups.length === 0 && <p>No groups found.</p>}
         {!loading &&
           !error &&
-          filteredGroups.map((group) => (
+          sortedGroups.map((group) => (
             <Group
               key={group.id}
               id={group.id}

@@ -163,6 +163,95 @@
   box-shadow: 0 0 4px rgba(0, 123, 255, 0.5);
 }
 
+
+
+
+
+
+/* Style for the level filter container */
+.name-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  
+}
+
+/* Label styling for the level filter */
+.name-sort label {
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+}
+
+/* Dropdown styling for the level filter */
+.name-sort select {
+  padding: 8px 12px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 20px; /* Rounded corners to match the search bar */
+  background-color: #f0f0f0;
+  color: #333;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+/* Add hover effect for the dropdown */
+.name-sort select:hover {
+  background-color: #e0e0e0;
+  border-color: #bbb;
+}
+
+/* Add focus effect for the dropdown */
+.name-sort select:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 4px rgba(0, 123, 255, 0.5);
+}
+
+
+
+.level-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  
+}
+
+/* Label styling for the level filter */
+.level-sort label {
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+}
+
+/* Dropdown styling for the level filter */
+.level-sort select {
+  padding: 8px 12px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 20px; /* Rounded corners to match the search bar */
+  background-color: #f0f0f0;
+  color: #333;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+/* Add hover effect for the dropdown */
+.level-sort select:hover {
+  background-color: #e0e0e0;
+  border-color: #bbb;
+}
+
+/* Add focus effect for the dropdown */
+.level-sort select:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 4px rgba(0, 123, 255, 0.5);
+}
+
+
+
+
 .circular_progress {
   padding-top: 10%;
 }
@@ -200,3 +289,8 @@
   100% { transform: rotate(360deg) }
 }
     
+
+
+.sort-name-label {
+  /* padding-right: 10px; */
+}
