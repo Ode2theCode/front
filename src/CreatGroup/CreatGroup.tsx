@@ -50,10 +50,10 @@ function CreatGroup() {
 
         apiClient.post("/groups/create/",newGroup,{
             headers:{
-                Authorization: `Bearer ${localStorage.getItem("Token")}`,
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
             }
         })
-         .then(res=>{console.log(res.data),setURLError(""),setNameError(""), navigate(`/GroupProfile/${Title}`);})
+         .then(res=>{console.log(res.data),setURLError(""),setNameError(""), navigate(`/main-group-window/${Title}`);})
          .catch(err=>{console.log(err); 
             if(err.response&& err.response.data){
                 if (err.response.data["meeting_url"] && Array.isArray(err.response.data["meeting_url"]))

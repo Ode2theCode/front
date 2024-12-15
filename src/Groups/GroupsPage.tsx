@@ -5,6 +5,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import UserService from '../services/user-service'; // Ensure correct path
 import { debounce } from 'lodash';
 import { CircularProgress } from '@mui/material';
+import CreatGroup from '../CreatGroup/CreatGroup';
 
 interface GroupType {
   id: number;
@@ -195,7 +196,7 @@ const GroupsPage: React.FC = () => {
             Suggestions
           </button>
         </div>
-        <button className="create-group-button">Create Group</button>
+        <CreatGroup></CreatGroup>
       </div>
 
       <div className="group-list">
