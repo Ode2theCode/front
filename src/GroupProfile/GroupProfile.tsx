@@ -48,6 +48,115 @@ function GroupProfile() {
   const[ownerusername,SetOwnerusername]=useState("");
   const[localusername,setLocalusername]=useState('');
   const[profilePopupOpen,setprofilePopupOpen]=useState(false);
+  const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  
+
+// Add these states at the top of the `GroupProfile` component
+  const [timeSlots, setTimeSlots] = useState<{ id: number; day_of_week: string; start_time: number; end_time: number }[]>([]);
+  const [newTimeSlot, setNewTimeSlot] = useState<{ day_of_week: string; start_time: number; end_time: number }>({
+    day_of_week: "",
+    start_time: 0,
+    end_time: 0,
+  });
+  const [timeSlotPopupOpen, setTimeSlotPopupOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [noticePopupOpen, setNoticePopupOpen] = useState<boolean>(false);
+  const [noticeContent, setNoticeContent] = useState<string>("");
+
+
+  const token = localStorage.getItem("token") || "";
+
+// Fetch time slots from the API
+const fetchTimeSlots = () => {
+  setLoading(true);
+  apiClient
+    .get(`/scheduling/group-time-slots/${Title}/`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+    .then((res) => {
+      setTimeSlots(res.data);
+      setLoading(false);
+    })
+    .catch((err) => {
+      console.error("Error fetching time slots:", err.message);
+      setError("Failed to fetch time slots.");
+      setLoading(false);
+    });
+};
+
+// Add a new time slot via API
+const addTimeSlot = () => {
+  if (!newTimeSlot.day_of_week || newTimeSlot.start_time >= newTimeSlot.end_time) {
+    alert("Please provide valid time slot details.");
+    return;
+  }
+
+  apiClient
+    .post(
+      `/scheduling/group-time-slots/${Title}/create/`,
+      newTimeSlot,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    )
+    .then((res) => {
+      setTimeSlots((prev) => [...prev, res.data]); // Add the new time slot to the state
+      setNewTimeSlot({ day_of_week: "", start_time: 0, end_time: 0 }); // Reset input fields
+    })
+    .catch((err) => {
+      console.error("Error adding time slot:", err.message);
+      setError("Failed to create time slot.");
+    });
+};
+
+// Delete a time slot via API
+const deleteTimeSlot = (id: number) => {
+  apiClient
+    .delete(`/scheduling/group-time-slots/${Title}/${id}/delete/`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+    .then(() => {
+      setTimeSlots((prev) => prev.filter((slot) => slot.id !== id)); // Remove the deleted time slot
+    })
+    .catch((err) => {
+      console.error("Error deleting time slot:", err.message);
+      setError("Failed to delete time slot.");
+    });
+};
+
+const UpdateNotice = (newNoticeContent: string) => {
+  // Prepare the updated data
+  const updatedData = {
+    description: newNoticeContent,
+  };
+
+  apiClient
+    .patch(`/groups/${Title}/update/`, updatedData, {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+    })
+    .then((res) => {
+      setnotice(res.data.description);
+      setGroup((prevGroup) =>
+        prevGroup ? { ...prevGroup, description: res.data.description } : null
+      );
+      GetGroupInfo();
+      setNoticePopupOpen(false);
+      SetDisable(true);
+      SetButtonText("Edit Group Profile");
+    })
+    .catch((err) => {
+      console.log(err.message);
+      setError(err.message);
+    });
+};
 
     const HandelChangeImage = (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
@@ -100,12 +209,18 @@ function GroupProfile() {
       .then((res) => {
         setGroup(res.data);
         setGrouplocation(res.data.neighborhood || "");
-        //setTitle(res.data.title);
         setLink(res.data.meeting_url ? new URL(res.data.meeting_url) : undefined);
         setnotice(res.data.description || "");
         setLevel(res.data.level || "");
         setProfileUrl(res.data.image);
         SetOwnerusername(res.data.owner_username);
+  
+        // Add this check to set isAdmin
+        if (localusername) {
+          setIsAdmin(localusername === res.data.owner_username);
+        }
+        console.log("is Admin!!!!");
+        console.log(isAdmin);
       })
       .catch((err) => {
         console.log(err.message);
@@ -113,25 +228,33 @@ function GroupProfile() {
       });
   };
 
-      const GetUserInfo = () => {
-        userService
-        .UserProfileInfo(localStorage.getItem("token") ?? "")
-        .then((res) => {
-
-            setLocalusername(res.data.username);
-        })
-        .catch((err) => {
-            console.log(err.message);
-        });
-    };
+  const GetUserInfo = () => {
+    userService
+      .UserProfileInfo(localStorage.getItem("token") ?? "")
+      .then((res) => {
+        setLocalusername(res.data.username);
+  
+        // Add this check to set isAdmin
+        if (ownerusername) {
+          setIsAdmin(res.data.username === ownerusername);
+        }
+      })
+      .catch((err) => {
+        console.log(err.message);
+      });
+  };
     console.log("enter component");
-    GetUserInfo();
+
     
 
   
 
   useEffect(() => {
     console.log("use effect1");
+    if (localusername && ownerusername) {
+      setIsAdmin(localusername === ownerusername);
+    }
+    GetUserInfo();
     GetGroupInfo();
     locationService
       .Getneighborhoods()
@@ -139,7 +262,9 @@ function GroupProfile() {
       .catch((err) => {
         console.log(err.message);
       });
-  }, [Rerender]);
+  
+    fetchTimeSlots(); // Fetch time slots when the component loads
+  }, [Rerender, localusername, ownerusername]);
   
 
 
@@ -191,7 +316,6 @@ function GroupProfile() {
       });
   };
 
-  
   return (
     <div>
       <div className={styles.Font}>
@@ -268,20 +392,92 @@ function GroupProfile() {
           </div>
 
           <div className={styles.formGroup}>
-            <label className={styles.label} htmlFor="Notice">Notice board</label>
-            <input type="text" id="Notice" value={Notice} className={styles.input} onChange={(e) => setnotice(e.target.value)} disabled={Disable}/>
+            <label className={styles.label} htmlFor="Notice">Notice Board</label>
+            <button
+              className={styles.noticeButton}
+              onClick={() => {
+                setNoticeContent(Notice);
+                setNoticePopupOpen(true);
+              }}
+            >
+              View Notice
+            </button>
           </div>
+          <Popup
+            open={noticePopupOpen}
+            onClose={() => setNoticePopupOpen(false)}
+            contentStyle={{
+              width: "400px",
+              padding: "20px",
+              borderRadius: "10px",
+              boxShadow: "0 0 10px rgba(0,0,0,0.2)",
+            }}
+            >
+            <div>
+              <h2>Notice Board</h2>
+              {isAdmin ? (
+                <textarea
+                  value={noticeContent}
+                  onChange={(e) => setNoticeContent(e.target.value)}
+                  style={{
+                    width: "100%",
+                    height: "150px",
+                    marginBottom: "10px",
+                  }}
+                />
+              ) : (
+                <p
+                  style={{
+                    whiteSpace: "pre-wrap",
+                    wordWrap: "break-word",
+                    maxHeight: "150px",
+                    overflowY: "auto",
+                  }}
+                >
+                  {noticeContent}
+                </p>
+              )}
+              {isAdmin && (
+                <button
+                  className={styles.btn}
+                  onClick={() => {
+                    // Update the notice content
+                    UpdateNotice(noticeContent);
+                  }}
+                >
+                  Save Changes
+                </button>
+              )}
+              <button
+                className={styles.btn}
+                onClick={() => setNoticePopupOpen(false)}
+                style={{ marginLeft: "10px" }}
+              >
+                Close
+              </button>
+            </div>
+          </Popup>
 
           <div className={styles.formGroup}>
             <label className={styles.label} htmlFor="Group-level">Group Level</label>
-            <select id="Group-level" value={level} className={styles.input} onChange={(e) => setLevel(e.target.value)} disabled={Disable}>
-              <option value="A1">A1</option>
-              <option value="A2">A2</option>
-              <option value="B1">B1</option>
-              <option value="B2">B2</option>
-              <option value="C1">C1</option>
-              <option value="C2">C2</option>
-            </select>
+            {isAdmin ? (
+              <select
+                id="Group-level"
+                value={level}
+                className={styles.input}
+                onChange={(e) => setLevel(e.target.value)}
+                disabled={Disable}
+              >
+                <option value="A1">A1</option>
+                <option value="A2">A2</option>
+                <option value="B1">B1</option>
+                <option value="B2">B2</option>
+                <option value="C1">C1</option>
+                <option value="C2">C2</option>
+              </select>
+            ) : (
+              <p className={styles.noticeText}>{level}</p>
+            )}
           </div>
 
           <div className={styles.formGroup}>
@@ -299,6 +495,123 @@ function GroupProfile() {
             <label className={styles.label} htmlFor="meet">Meet link</label>
             <input type="text" id="meet" value={Link?.toString()||""} onChange={(e)=>setLink(e.target.value ? new URL(e.target.value) : undefined)} className={styles.input} disabled={Disable} />
           </div>
+          
+          <Popup
+              open={timeSlotPopupOpen}
+              onClose={() => setTimeSlotPopupOpen(false)}
+              contentStyle={{
+                width: "400px",
+                padding: "20px",
+                borderRadius: "10px",
+                boxShadow: "0 0 10px rgba(0,0,0,0.2)",
+              }}
+              >
+              <h2>Manage Time Slots</h2>
+              {loading ? (
+                <p>Loading...</p>
+              ) : (
+                <div>
+                  {timeSlots.map((slot) => (
+                    <div key={slot.id} style={{ display: "flex", alignItems: "center", marginBottom: "10px" }}>
+                      <span style={{ flex: 1 }}>
+                        {slot.day_of_week}: {slot.start_time} - {slot.end_time}
+                      </span>
+                      <button
+                        onClick={() => deleteTimeSlot(slot.id)}
+                        style={{
+                          background: "red",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "5px",
+                          padding: "5px 10px",
+                        }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div>
+                <label>Day of Week:</label>
+                <select
+                  value={newTimeSlot.day_of_week}
+                  onChange={(e) => setNewTimeSlot((prev) => ({ ...prev, day_of_week: e.target.value }))}
+                  style={{
+                    display: "block",
+                    width: "100%",
+                    padding: "8px",
+                    marginBottom: "10px",
+                  }}
+                >
+                  <option value="">Select a Day</option>
+                  <option value="Monday">Monday</option>
+                  <option value="Tuesday">Tuesday</option>
+                  <option value="Wednesday">Wednesday</option>
+                  <option value="Thursday">Thursday</option>
+                  <option value="Friday">Friday</option>
+                  <option value="Saturday">Saturday</option>
+                  <option value="Sunday">Sunday</option>
+                </select>
+
+                <label>Start Time:</label>
+                <input
+                  type="text"
+                  value={newTimeSlot.start_time.toString()}
+                  onChange={(e) =>
+                    setNewTimeSlot((prev) => ({
+                      ...prev,
+                      start_time: parseInt(e.target.value || "0"),
+                    }))
+                  }
+                  placeholder="Start time (e.g., 800 for 8:00 AM)"
+                  style={{
+                    display: "block",
+                    width: "100%",
+                    padding: "8px",
+                    marginBottom: "10px",
+                  }}
+                />
+
+                <label>End Time:</label>
+                <input
+                  type="text"
+                  value={newTimeSlot.end_time.toString()}
+                  onChange={(e) =>
+                    setNewTimeSlot((prev) => ({
+                      ...prev,
+                      end_time: parseInt(e.target.value || "0"),
+                    }))
+                  }
+                  placeholder="End time (e.g., 1700 for 5:00 PM)"
+                  style={{
+                    display: "block",
+                    width: "100%",
+                    padding: "8px",
+                    marginBottom: "10px",
+                  }}
+                />
+
+                <button className={styles.btn} onClick={addTimeSlot}>
+                  Add Time Slot
+                </button>
+              </div>
+
+              <button
+                className={styles.btn}
+                style={{ marginTop: "10px" }}
+                onClick={() => setTimeSlotPopupOpen(false)}
+              >
+                Close
+              </button>
+              </Popup>
+              <button
+          style={{borderRadius: "15px", marginTop: "12px", boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width: "150px",}}
+          className={styles.btn}
+            onClick={() => setTimeSlotPopupOpen(true)}
+          >
+            Manage Time Slots
+          </button>
           <button
         
             style={{borderRadius: "15px", marginTop: "12px", boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width: "150px",}}

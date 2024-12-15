@@ -33,7 +33,7 @@ function Profile() {
 
 
     const [locations, setLocations] = useState<LocationProps[]>([]);
-    const [Error, SetError] = useState("");
+    const [Error, setError] = useState("");
     const [user, SetUser] = useState<UserProp | null>(null);
     const [BtnText, setBtnText] = useState("Edit Your Profile");
     const [Disable, SetDisable] = useState(true);
@@ -54,6 +54,86 @@ function Profile() {
     const[ConfirmPass,SetConfirmPass]=useState("");    
     const[profilePopupOpen,setprofilePopupOpen]=useState(false)
     const[render,Setrender]=useState(false);
+    
+
+// Add these states at the top of the `GroupProfile` component
+  const [timeSlots, setTimeSlots] = useState<{ id: number; day_of_week: string; start_time: number; end_time: number }[]>([]);
+  const [newTimeSlot, setNewTimeSlot] = useState<{ day_of_week: string; start_time: number; end_time: number }>({
+    day_of_week: "",
+    start_time: 0,
+    end_time: 0,
+  });
+  const [timeSlotPopupOpen, setTimeSlotPopupOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+
+  const token = localStorage.getItem("token") || "";
+
+// Fetch time slots from the API
+const fetchTimeSlots = () => {
+  setLoading(true);
+  apiClient
+    .get(`/scheduling/user-time-slots/`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+    .then((res) => {
+      setTimeSlots(res.data);
+      setLoading(false);
+    })
+    .catch((err) => {
+      console.error("Error fetching time slots:", err.message);
+      setError("Failed to fetch time slots.");
+      setLoading(false);
+    });
+};
+
+// Add a new time slot via API
+const addTimeSlot = () => {
+  if (!newTimeSlot.day_of_week || newTimeSlot.start_time >= newTimeSlot.end_time) {
+    alert("Please provide valid time slot details.");
+    return;
+  }
+
+  apiClient
+    .post(
+      `/scheduling/user-time-slots/create/`,
+      newTimeSlot,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    )
+    .then((res) => {
+      setTimeSlots((prev) => [...prev, res.data]); // Add the new time slot to the state
+      setNewTimeSlot({ day_of_week: "", start_time: 0, end_time: 0 }); // Reset input fields
+    })
+    .catch((err) => {
+      console.error("Error adding time slot:", err.message);
+      setError("Failed to create time slot.");
+    });
+};
+
+// Delete a time slot via API
+const deleteTimeSlot = (id: number) => {
+  apiClient
+    .delete(`/scheduling/user-time-slots/${id}/delete/`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+    .then(() => {
+      setTimeSlots((prev) => prev.filter((slot) => slot.id !== id)); // Remove the deleted time slot
+    })
+    .catch((err) => {
+      console.error("Error deleting time slot:", err.message);
+      setError("Failed to delete time slot.");
+    });
+};
+
+
   
     const HandelImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
@@ -65,7 +145,7 @@ function Profile() {
   
     const HandelImageUpload = () => {
       if (!userimagefile) {
-        SetError("Please select an image before uploading.");
+        setError("Please select an image before uploading.");
         return;
       }
   
@@ -96,7 +176,7 @@ function Profile() {
         })
         .catch((err) => {
           console.log(err.message);
-          SetError("Upload Failed. Please try again.");
+          setError("Upload Failed. Please try again.");
         });
     };
 
@@ -120,6 +200,7 @@ function Profile() {
 
     useEffect(() => {
         GetUserInfo();
+        fetchTimeSlots();
         locationService
         .Getneighborhoods()
         .then((res) => setLocations(res.data))
@@ -204,7 +285,7 @@ function Profile() {
                             })
                             .catch((err) => {
                                 console.log(err.message);
-                                SetError(err.message);
+                                setError(err.message);
                               });
                               }}
                         style={{alignItems:"flex-start",width:"140px",height:"40px"}}>Yes</button>
@@ -271,6 +352,125 @@ function Profile() {
             style={{borderRadius: "15px",marginTop: "12px",boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width:"150px"}}
             className={styles.btn}
             > {BtnText}</button>
+
+           
+<Popup
+              open={timeSlotPopupOpen}
+              onClose={() => setTimeSlotPopupOpen(false)}
+              contentStyle={{
+                width: "400px",
+                padding: "20px",
+                borderRadius: "10px",
+                boxShadow: "0 0 10px rgba(0,0,0,0.2)",
+              }}
+              >
+              <h2>Manage Time Slots</h2>
+              {loading ? (
+                <p>Loading...</p>
+              ) : (
+                <div>
+                  {timeSlots.map((slot) => (
+                    <div key={slot.id} style={{ display: "flex", alignItems: "center", marginBottom: "10px" }}>
+                      <span style={{ flex: 1 }}>
+                        {slot.day_of_week}: {slot.start_time} - {slot.end_time}
+                      </span>
+                      <button
+                        onClick={() => deleteTimeSlot(slot.id)}
+                        style={{
+                          background: "red",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "5px",
+                          padding: "5px 10px",
+                        }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div>
+                <label>Day of Week:</label>
+                <select
+                  value={newTimeSlot.day_of_week}
+                  onChange={(e) => setNewTimeSlot((prev) => ({ ...prev, day_of_week: e.target.value }))}
+                  style={{
+                    display: "block",
+                    width: "100%",
+                    padding: "8px",
+                    marginBottom: "10px",
+                  }}
+                >
+                  <option value="">Select a Day</option>
+                  <option value="Monday">Monday</option>
+                  <option value="Tuesday">Tuesday</option>
+                  <option value="Wednesday">Wednesday</option>
+                  <option value="Thursday">Thursday</option>
+                  <option value="Friday">Friday</option>
+                  <option value="Saturday">Saturday</option>
+                  <option value="Sunday">Sunday</option>
+                </select>
+
+                <label>Start Time:</label>
+                <input
+                  type="text"
+                  value={newTimeSlot.start_time.toString()}
+                  onChange={(e) =>
+                    setNewTimeSlot((prev) => ({
+                      ...prev,
+                      start_time: parseInt(e.target.value || "0"),
+                    }))
+                  }
+                  placeholder="Start time (e.g., 800 for 8:00 AM)"
+                  style={{
+                    display: "block",
+                    width: "100%",
+                    padding: "8px",
+                    marginBottom: "10px",
+                  }}
+                />
+
+                <label>End Time:</label>
+                <input
+                  type="text"
+                  value={newTimeSlot.end_time.toString()}
+                  onChange={(e) =>
+                    setNewTimeSlot((prev) => ({
+                      ...prev,
+                      end_time: parseInt(e.target.value || "0"),
+                    }))
+                  }
+                  placeholder="End time (e.g., 1700 for 5:00 PM)"
+                  style={{
+                    display: "block",
+                    width: "100%",
+                    padding: "8px",
+                    marginBottom: "10px",
+                  }}
+                />
+
+                <button className={styles.btn} onClick={addTimeSlot}>
+                  Add Time Slot
+                </button>
+              </div>
+
+              <button
+                className={styles.btn}
+                style={{ marginTop: "10px" }}
+                onClick={() => setTimeSlotPopupOpen(false)}
+              >
+                Close
+              </button>
+              </Popup>
+              <button
+          style={{borderRadius: "15px", marginTop: "12px", boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width: "150px",}}
+          className={styles.btn}
+            onClick={() => setTimeSlotPopupOpen(true)}
+          >
+            Manage Time Slots
+          </button>
+
           <div>
               <span onClick={()=>SetPassPopupOpen(true)} className={styles.ResetPass}>Change Password</span>
               <Popup contentStyle={{ width: '500px',height:"500px" }} position="center center" onClose={()=>SetPassPopupOpen(false)} open={PassPopupOpen} >
