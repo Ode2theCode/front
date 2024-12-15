@@ -53,9 +53,10 @@ class UserSerive {
         const controller = new AbortController();
         return apiClient.post('authentication/password-reset/', email, {signal: controller.signal});
     }
-    resetPassword(password:resetPassword, param1:string, param2:string){
+    resetPassword(password:resetPassword, param1:string | undefined, param2:string | undefined){
         const controller = new AbortController();
-        return apiClient.post(`/password-reset-confirm/${param1}/${param2}`, password, {signal: controller.signal});
+        const posturl = `authentication/password-reset-confirm/${param1}/${param2}`;
+        return apiClient.post(posturl, password, {signal: controller.signal});
     }
     
 

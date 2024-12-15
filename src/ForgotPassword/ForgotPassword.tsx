@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { useParams } from "react-router-dom"; // Import useParams
-import { Link } from "react-router-dom";
+import React, { useEffect } from "react";
+import { useParams } from "react-router-dom";
 import ResetPasswordGif from "../gif/R.gif";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,22 +9,29 @@ import "react-toastify/dist/ReactToastify.css";
 import Header from "../components/header";
 import userService from "../services/user-service";
 
-const schema = z.object({
-  password: z.string().min(12, { message: "Password must be at least 12 characters for safety" }),
-});
+// Updated schema to include confirmPassword and password match validation
+const schema = z
+  .object({
+    password: z
+      .string()
+      .min(8, { message: "Password must be at least 8 characters for safety" }),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"], // Set the error on confirmPassword field
+  });
 
 type FormData = z.infer<typeof schema>;
 
 const ForgotPassword: React.FC = () => {
-  const { param1, param2 } = useParams<{ param1: string; param2: string }>(); // Extract uidb64 and token from the URL
+  const { param1, param2 } = useParams<{ param1: string; param2: string }>();
 
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<FormData>({ resolver: zodResolver(schema) });
-
-  const [error, setError] = useState("");
 
   // Log uidb64 and token to the console
   useEffect(() => {
@@ -34,53 +40,44 @@ const ForgotPassword: React.FC = () => {
   }, [param1, param2]);
 
   const onSubmit = (data: FormData) => {
-    const newPassword = (document.querySelector("#newPassword") as HTMLInputElement).value;
-    const confirmPassword = (document.querySelector("#confirmPassword") as HTMLInputElement).value;
-
-    if (newPassword !== confirmPassword) {
-      const errorMsg = "Passwords do not match";
-      setError(errorMsg);
-      toast.error(`${errorMsg}`, {
-        position: "top-center",
-        autoClose: 2000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
-      });
-      return;
-    }
+    console.log("enter submit");
+    console.log("UIDB64:", param1);
+    console.log("Token:", param2);
     userService
-    .resetPassword({password:newPassword}, param1 || "default", param2 || "default")
-    .then((res)=>{    
-      console.log("Password reset successfully");
-      toast.success("Password reset successfully!", {
-        position: "top-center",
-        autoClose: 2000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
-      });})
-    
-      .catch((err)=> {
-        const errorMsg = err.response?.data?.detail || "failed to reset password";
-      toast.error(errorMsg, {
-        position: "top-center",
-        autoClose: 2000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
+      .resetPassword({ password: data.password }, param1, param2)
+      .then((res) => {
+        console.log("Password reset successfully");
+        toast.success("Password reset successfully!", {
+          position: "top-center",
+          autoClose: 2000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+        });
+      })
+      .catch((err) => {
+        const errorMsg =
+          err.response?.data?.detail || "Failed to reset password";
+        toast.error(errorMsg, {
+          position: "top-center",
+          autoClose: 2000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+        });
       });
-    });
+  };
 
+  const onError = (errors: any, e: any) => {
+    e.preventDefault();
+    console.log("Validation errors:", errors);
+    // Optionally, you can display an error message or toast here
   };
 
   return (
@@ -112,7 +109,11 @@ const ForgotPassword: React.FC = () => {
         }}
       >
         <div style={{ flex: 1, display: "flex", justifyContent: "center" }}>
-          <img src={ResetPasswordGif} alt="Reset Password" style={{ maxWidth: "100%", height: "auto" }} />
+          <img
+            src={ResetPasswordGif}
+            alt="Reset Password"
+            style={{ maxWidth: "100%", height: "auto" }}
+          />
         </div>
 
         <div
@@ -137,13 +138,14 @@ const ForgotPassword: React.FC = () => {
             Reset Password
           </h2>
           <form
+            noValidate // Disable browser's native validation
             style={{
               width: "100%",
               maxWidth: "300px",
               display: "flex",
               flexDirection: "column",
             }}
-            onSubmit={handleSubmit(onSubmit)}
+            onSubmit={handleSubmit(onSubmit, onError)} // Handle errors explicitly
           >
             <div
               style={{
@@ -161,9 +163,7 @@ const ForgotPassword: React.FC = () => {
                   marginBottom: "0.5rem",
                   display: "block",
                 }}
-              >
-                {/* New Password */}
-              </label>
+              ></label>
               <input
                 {...register("password")}
                 type="password"
@@ -178,7 +178,9 @@ const ForgotPassword: React.FC = () => {
                 }}
               />
               {errors.password && (
-                <span style={{ color: "red", fontSize: "0.9rem" }}>{errors.password.message}</span>
+                <span style={{ color: "red", fontSize: "0.9rem" }}>
+                  {errors.password.message}
+                </span>
               )}
             </div>
             <div
@@ -196,10 +198,9 @@ const ForgotPassword: React.FC = () => {
                   marginBottom: "0.5rem",
                   display: "block",
                 }}
-              >
-                {/* Confirm New Password */}
-              </label>
+              ></label>
               <input
+                {...register("confirmPassword")}
                 type="password"
                 id="confirmPassword"
                 placeholder="Confirm New Password"
@@ -211,6 +212,11 @@ const ForgotPassword: React.FC = () => {
                   fontSize: "1rem",
                 }}
               />
+              {errors.confirmPassword && (
+                <span style={{ color: "red", fontSize: "0.9rem" }}>
+                  {errors.confirmPassword.message}
+                </span>
+              )}
             </div>
             <button
               type="submit"
