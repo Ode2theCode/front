@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Alert, CircularProgress, Dialog, DialogTitle, DialogContent, DialogActions, Button } from "@mui/material";
 import { toast, ToastContainer } from "react-toastify";
 import "./LoginPage.css";
+import WebSocketService from "../services/ws-service"
 
 interface resetConfirmEmail {
   email: string,
@@ -54,6 +55,7 @@ const LoginPage: React.FC = () => {
         }
         localStorage.setItem("token", token);
         console.log("token is saved",token);
+        WebSocketService.ConnectToWebSocket(token)
         toast.success("Login Successful", {
           position: "top-center",
           autoClose: 2000,
@@ -224,4 +226,4 @@ const LoginPage: React.FC = () => {
   );
 };
 
-export default LoginPage;
+export default LoginPage
