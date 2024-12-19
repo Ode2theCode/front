@@ -2,8 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Group from '../Group/Group';
 import './GroupsPage.css';
 import SearchIcon from '@mui/icons-material/Search';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack'; // Import for previous icon
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward'; // Import for next icon
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import UserService from '../services/user-service';
 import { debounce } from 'lodash';
 import { CircularProgress } from '@mui/material';
@@ -27,16 +27,14 @@ type Tab = 'allGroups' | 'myGroups' | 'suggestions';
 const GroupsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<Tab>('allGroups');
   const [searchTerm, setSearchTerm] = useState<string>('');
-
   const [level, setLevel] = useState<string>('');
   const [groups, setGroups] = useState<GroupType[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [currentPage, setCurrentPage] = useState<number>(1); // State for current page
-  const [hasMoreGroups, setHasMoreGroups] = useState<boolean>(true); // Flag to check if there are more groups
-  const [sortField, setSortField] = useState<string>('title'); // Default sort by name
-  const [sortOrder, setSortOrder] = useState<string>('asc'); // Default sort order: ascending
-
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [hasMoreGroups, setHasMoreGroups] = useState<boolean>(true);
+  const [sortField, setSortField] = useState<string>('title');
+  const [sortOrder, setSortOrder] = useState<string>('asc');
 
   const debouncedSearchTerm = useCallback(
     debounce((value: string) => {
@@ -47,13 +45,7 @@ const GroupsPage: React.FC = () => {
 
   const handleTabChange = (tab: Tab) => {
     setActiveTab(tab);
-
     setCurrentPage(1); // Reset the page number to 1 when changing tabs
-
-//     if (tab !== 'allGroups' && tab !== 'myGroups') {
-//       setLevel('');
-//     }
-
   };
 
   useEffect(() => {
@@ -71,9 +63,9 @@ const GroupsPage: React.FC = () => {
 
         let response;
         const params: Record<string, any> = {
-          ordering: '-member_count',
-          page: currentPage, // Here we set the current page number
-          page_size: 1, // Set the page size to 1
+          ordering: sortOrder === 'asc' ? sortField : `-${sortField}`, // Adjust ordering based on sort order
+          page: currentPage,
+          page_size: 1,
         };
 
         if (searchTerm.trim()) {
@@ -84,16 +76,15 @@ const GroupsPage: React.FC = () => {
           params.level = level;
         }
 
-
         switch (activeTab) {
           case 'allGroups':
-            response = await UserService.fetchAllGroups(userToken, params); // API call with params
+            response = await UserService.fetchAllGroups(userToken, params);
             break;
           case 'suggestions':
             response = await UserService.fetchAllSuggestionsGroups(userToken);
             break;
           case 'myGroups':
-            response = await UserService.fetchMyGroups(userToken, params); // API call with params
+            response = await UserService.fetchMyGroups(userToken, params);
             break;
           default:
             throw new Error('Unknown tab selected.');
@@ -101,11 +92,10 @@ const GroupsPage: React.FC = () => {
 
         if (response.data.results) {
           setGroups(response.data.results);
-          // Check if there are more groups available
-          setHasMoreGroups(response.data.results.length > 0); // Set hasMoreGroups based on results
+          setHasMoreGroups(response.data.results.length > 0);
         } else {
-          setGroups(response.data);
-          setHasMoreGroups(false); // No more groups available
+          setGroups([]);
+          setHasMoreGroups(false);
         }
 
         setLoading(false);
@@ -116,19 +106,17 @@ const GroupsPage: React.FC = () => {
     };
 
     fetchGroups();
-  }, [activeTab, level, searchTerm, currentPage]); // Include currentPage in the dependencies
+  }, [activeTab, level, searchTerm, currentPage, sortField, sortOrder]); // Include sortField and sortOrder in dependencies
 
   const goToNextPage = () => {
     if (hasMoreGroups) {
-      setCurrentPage((prev) => prev + 1); // Increment page number only if more groups are available
+      setCurrentPage((prev) => prev + 1);
     }
   };
 
   const goToPreviousPage = () => {
-    setCurrentPage((prev) => Math.max(prev - 1, 1)); // Decrement page number, ensuring it doesn't go below 1
+    setCurrentPage((prev) => Math.max(prev - 1, 1));
   };
-
-  }, [activeTab, level, searchTerm]);
 
   // Sort groups based on selected field and order
   const sortedGroups = [...groups].sort((a, b) => {
@@ -155,13 +143,11 @@ const GroupsPage: React.FC = () => {
               type="text"
               className="search-bar"
               placeholder="Search"
-
               onChange={(e) => {
                 debouncedSearchTerm(e.target.value);
               }}
             />
           </div>
-
           {(activeTab === 'allGroups' || activeTab === 'myGroups') && (
             <div className="level-filter">
               <label htmlFor="level-select">Level:</label>
@@ -180,8 +166,6 @@ const GroupsPage: React.FC = () => {
               </select>
             </div>
           )}
-
-          {/* Sorting Options */}
           <div className="name-sort">
             <label htmlFor="sort-field" className='sort-name-label'>Sort</label>
             <select
@@ -193,7 +177,7 @@ const GroupsPage: React.FC = () => {
               <option value="level">Level</option>
             </select>
 
-            <label htmlFor="level-sort">Order:</label>
+            <label htmlFor="sort-order">Order:</label>
             <select
               id="sort-order"
               value={sortOrder}
@@ -233,12 +217,10 @@ const GroupsPage: React.FC = () => {
       <div className="group-list">
         {loading && <p className="circular_progress"><CircularProgress className="Circular" /></p>}
         {error && <p className="error">{error}</p>}
-
         {!loading && !error && sortedGroups.length === 0 && <p>No groups found.</p>}
         {!loading &&
           !error &&
           sortedGroups.map((group) => (
-
             <Group
               key={group.id}
               id={group.id}
@@ -249,10 +231,11 @@ const GroupsPage: React.FC = () => {
             />
           ))}
       </div>
+
       <div className="pagination" style={{ textAlign: 'center', marginTop: '20px' }}>
         <button
           onClick={goToPreviousPage}
-          disabled={currentPage === 1} // Disable if on the first page
+          disabled={currentPage === 1}
           style={{ border: 'none', background: 'none', cursor: 'pointer' }}
         >
           <ArrowBackIcon style={{ fontSize: '24px', color: currentPage === 1 ? '#ccc' : '#000' }} />
@@ -260,7 +243,7 @@ const GroupsPage: React.FC = () => {
         <span style={{ margin: '0 15px' }}>Page {currentPage}</span>
         <button
           onClick={goToNextPage}
-          disabled={!hasMoreGroups} // Disable if there are no more groups
+          disabled={!hasMoreGroups}
           style={{ border: 'none', background: 'none', cursor: 'pointer' }}
         >
           <ArrowForwardIcon style={{ fontSize: '24px', color: !hasMoreGroups ? '#ccc' : '#000' }} />
