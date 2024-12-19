@@ -304,11 +304,4 @@
 
 @keyframes rotate {
   100% { transform: rotate(360deg) }
-}
-    
-
-
-.sort-name-label {
-  /* padding-right: 10px; */
-
-}
+}}
