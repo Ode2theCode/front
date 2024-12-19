@@ -7,12 +7,40 @@ import AboutUs from './AboutUs/AboutUs';
 import LandingPage from './LandingPage/LandingPage';
 import MergedPage from './merge/mergedpage';
 import MainGroupWindow from "./MainGroupWindow/MainGroupWindow";
-
+import { useEffect } from "react";
+import { ToastContainer, toast } from 'react-toastify';
+//import 'react-toastify/dist/ReactToastify.css';
 
 function App() {
   
 
+  useEffect(() => {
+    const socket = new WebSocket(`wss://freediscussion.liara.run/ws/notifications/${localStorage.getItem("token")??""}/`);
+    socket.onopen = () => {
+        console.log('WebSocket connection established.');
+    };
+
+   
+    socket.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      console.log('Notification received:', data["message"]);
+      
+      // Ensure you pass the correct message to the toast
+      if (data?.message) {
+        toast.success(data.message); // Use data.message for the toast
+      } else {
+        console.warn('Message is missing in the received data:', data);
+      }
+    };
+
+    socket.onclose = (event) => {
+        console.log('WebSocket connection closed:', event.code, event.reason);
+    };
+
+  },[])
+
   return (
+    
     <Router>
       <Routes>
         <Route path="/" element={<LandingPage />} />
@@ -27,4 +55,4 @@ function App() {
   );
 }
 
-export default App;
+export default App

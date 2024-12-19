@@ -124,14 +124,12 @@ function GroupProfile() {
             console.log(err.message);
         });
     };
-    console.log("enter component");
     GetUserInfo();
     
 
   
 
   useEffect(() => {
-    console.log("use effect1");
     GetGroupInfo();
     locationService
       .Getneighborhoods()
