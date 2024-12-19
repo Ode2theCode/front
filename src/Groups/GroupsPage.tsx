@@ -1,13 +1,13 @@
-// GroupsPage.tsx
 import React, { useState, useEffect, useCallback } from 'react';
 import Group from '../Group/Group';
 import './GroupsPage.css';
 import SearchIcon from '@mui/icons-material/Search';
-import UserService from '../services/user-service'; // Ensure correct path
+import ArrowBackIcon from '@mui/icons-material/ArrowBack'; // Import for previous icon
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward'; // Import for next icon
+import UserService from '../services/user-service';
 import { debounce } from 'lodash';
 import CreatGroup from '../CreatGroup/CreatGroup';
 
-// Define the group structure based on the API response
 interface GroupType {
   id: number;
   title: string;
@@ -21,34 +21,28 @@ interface GroupType {
   member_count: string;
 }
 
-// Define the possible tabs
 type Tab = 'allGroups' | 'myGroups' | 'suggestions';
 
 const GroupsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<Tab>('allGroups');
   const [searchTerm, setSearchTerm] = useState<string>('');
-  const [level, setLevel] = useState<string>(''); // '' represents all levels
-  const [groups, setGroups] = useState<GroupType[]>([]); // State to store fetched groups
-  const [loading, setLoading] = useState<boolean>(true); // State to track loading status
-  const [error, setError] = useState<string | null>(null); // State to track errors
+  const [level, setLevel] = useState<string>('');
+  const [groups, setGroups] = useState<GroupType[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState<number>(1); // State for current page
+  const [hasMoreGroups, setHasMoreGroups] = useState<boolean>(true); // Flag to check if there are more groups
 
-  // Debounce the search input to prevent excessive API calls
   const debouncedSearchTerm = useCallback(
     debounce((value: string) => {
       setSearchTerm(value);
-      console.log("Debounced Search Term:", value); // Debugging
     }, 300),
     []
   );
 
-  // Handler for changing tabs
   const handleTabChange = (tab: Tab) => {
-    console.log("Tab changed from", activeTab, "to", tab); // Debugging
     setActiveTab(tab);
-    if (tab !== 'allGroups' && tab !== 'myGroups') {
-      setLevel(''); // Reset level if the new tab doesn't support it
-      console.log("Level reset due to tab change"); // Debugging
-    }
+    setCurrentPage(1); // Reset the page number to 1 when changing tabs
   };
 
   useEffect(() => {
@@ -56,76 +50,72 @@ const GroupsPage: React.FC = () => {
       try {
         setLoading(true);
         setError(null);
-
-        // Retrieve token from localStorage
         const userToken = localStorage.getItem('token');
-        console.log("Token from localStorage:", userToken); // Debugging
 
         if (!userToken) {
           setError('User is not authenticated. Please log in.');
           setLoading(false);
-          console.warn("User token missing.");
           return;
         }
 
         let response;
         const params: Record<string, any> = {
           ordering: '-member_count',
+          page: currentPage, // Here we set the current page number
+          page_size: 1, // Set the page size to 1
         };
 
-        // Conditionally add search term if your API supports it
         if (searchTerm.trim()) {
           params.search = searchTerm.trim();
-          console.log("Added search term to params:", params.search); // Debugging
         }
 
-        // Conditionally add level only for tabs that support it
         if ((activeTab === 'allGroups' || activeTab === 'myGroups') && level) {
-          params.level = level; // Ensure this matches backend expectations
-          console.log("Added level to params:", params.level); // Debugging
-        } else if ((activeTab === 'allGroups' || activeTab === 'myGroups') && !level) {
-          console.log("Level filter not applied (all levels)"); // Debugging
+          params.level = level;
         }
 
-        console.log("Constructed API Request Params:", params); // Debugging
-
+        // Call the API with the constructed params
         switch (activeTab) {
           case 'allGroups':
-            response = await UserService.fetchAllGroups(userToken, params);
+            response = await UserService.fetchAllGroups(userToken, params); // API call with params
             break;
           case 'suggestions':
             response = await UserService.fetchAllSuggestionsGroups(userToken);
             break;
           case 'myGroups':
-            response = await UserService.fetchMyGroups(userToken, params);
+            response = await UserService.fetchMyGroups(userToken, params); // API call with params
             break;
           default:
             throw new Error('Unknown tab selected.');
         }
 
-        console.log("API Response Data:", response.data); // Debugging
-
-        // Adjust based on your API's response structure
         if (response.data.results) {
           setGroups(response.data.results);
+          // Check if there are more groups available
+          setHasMoreGroups(response.data.results.length > 0); // Set hasMoreGroups based on results
         } else {
           setGroups(response.data);
+          setHasMoreGroups(false); // No more groups available
         }
 
         setLoading(false);
       } catch (err: any) {
-        console.error("Error fetching groups:", err); // Debugging
-        // Handle different error structures if necessary
         setError(err.response?.data?.message || 'Failed to fetch groups. Please try again later.');
         setLoading(false);
       }
     };
 
     fetchGroups();
-  }, [activeTab, level, searchTerm]); // Dependencies
+  }, [activeTab, level, searchTerm, currentPage]); // Include currentPage in the dependencies
 
-  // Since searchTerm and level are handled via API, no need for frontend filtering
-  const filteredGroups = groups;
+  const goToNextPage = () => {
+    if (hasMoreGroups) {
+      setCurrentPage((prev) => prev + 1); // Increment page number only if more groups are available
+    }
+  };
+
+  const goToPreviousPage = () => {
+    setCurrentPage((prev) => Math.max(prev - 1, 1)); // Decrement page number, ensuring it doesn't go below 1
+  };
 
   return (
     <div className="groups-page">
@@ -139,22 +129,16 @@ const GroupsPage: React.FC = () => {
               placeholder="Search"
               onChange={(e) => {
                 debouncedSearchTerm(e.target.value);
-                console.log("Search input changed to:", e.target.value); // Debugging
               }}
             />
           </div>
-
-          {/* Conditionally render level filter only if the active tab supports it */}
           {(activeTab === 'allGroups' || activeTab === 'myGroups') && (
             <div className="level-filter">
               <label htmlFor="level-select">Level:</label>
               <select
                 id="level-select"
                 value={level}
-                onChange={(e) => {
-                  setLevel(e.target.value);
-                  console.log("Level selected:", e.target.value); // Debugging
-                }}
+                onChange={(e) => setLevel(e.target.value)}
               >
                 <option value="">All Levels</option>
                 <option value="A1">A1</option>
@@ -189,15 +173,15 @@ const GroupsPage: React.FC = () => {
             Suggestions
           </button>
         </div>
-        <CreatGroup></CreatGroup>
+        <CreatGroup />
       </div>
       <div className="group-list">
         {loading && <p>Loading groups...</p>}
         {error && <p className="error">{error}</p>}
-        {!loading && !error && filteredGroups.length === 0 && <p>No groups found.</p>}
+        {!loading && !error && groups.length === 0 && <p>No groups found.</p>}
         {!loading &&
           !error &&
-          filteredGroups.map((group) => (
+          groups.map((group) => (
             <Group
               key={group.id}
               id={group.id}
@@ -207,6 +191,23 @@ const GroupsPage: React.FC = () => {
               avatarUrl="https://mr.assets.gameloft.com/images/hi-res/section3/minion-bob.png"
             />
           ))}
+      </div>
+      <div className="pagination" style={{ textAlign: 'center', marginTop: '20px' }}>
+        <button
+          onClick={goToPreviousPage}
+          disabled={currentPage === 1} // Disable if on the first page
+          style={{ border: 'none', background: 'none', cursor: 'pointer' }}
+        >
+          <ArrowBackIcon style={{ fontSize: '24px', color: currentPage === 1 ? '#ccc' : '#000' }} />
+        </button>
+        <span style={{ margin: '0 15px' }}>Page {currentPage}</span>
+        <button
+          onClick={goToNextPage}
+          disabled={!hasMoreGroups} // Disable if there are no more groups
+          style={{ border: 'none', background: 'none', cursor: 'pointer' }}
+        >
+          <ArrowForwardIcon style={{ fontSize: '24px', color: !hasMoreGroups ? '#ccc' : '#000' }} />
+        </button>
       </div>
     </div>
   );
