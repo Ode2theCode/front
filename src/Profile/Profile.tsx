@@ -110,10 +110,30 @@ const addTimeSlot = () => {
     .then((res) => {
       setTimeSlots((prev) => [...prev, res.data]); // Add the new time slot to the state
       setNewTimeSlot({ day_of_week: "", start_time: 0, end_time: 0 }); // Reset input fields
+      toast.success("Time added successfully", {
+        position: "top-center",
+        autoClose: 2000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
     })
     .catch((err) => {
       console.error("Error adding time slot:", err.message);
       setError("Failed to create time slot.");
+      toast.error(err.response?.data, {
+        position: "top-center",
+        autoClose: 2000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
     });
 };
 
@@ -127,10 +147,30 @@ const deleteTimeSlot = (id: number) => {
     })
     .then(() => {
       setTimeSlots((prev) => prev.filter((slot) => slot.id !== id)); // Remove the deleted time slot
+      toast.success("Time deleted successfully", {
+        position: "top-center",
+        autoClose: 2000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
     })
     .catch((err) => {
       console.error("Error deleting time slot:", err.message);
       setError("Failed to delete time slot.");
+      toast.error(err.response?.data, {
+        position: "top-center",
+        autoClose: 2000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
     });
 };
 
@@ -249,7 +289,7 @@ const deleteTimeSlot = (id: number) => {
 
     return (
       <>
-        <ToastContainer position="bottom-right" newestOnTop={true} role="alert" limit={4}/>
+        {/* <ToastContainer position="bottom-right" newestOnTop={true} role="alert" limit={4}/> */}
         <div className={styles.Font}>
           <div className={styles.profileCard}>
           <IconButton onClick={()=>setprofilePopupOpen(true)} style={{position:"absolute",marginLeft:"-65px",backgroundColor:"white",width:"35px",height:"35px",marginTop:"5px",border: "1px solid #b92d2c"}} aria-label="delete" size="large" >
@@ -353,121 +393,161 @@ const deleteTimeSlot = (id: number) => {
             style={{borderRadius: "15px",marginTop: "12px",boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width:"150px"}}
             className={styles.btn}
             > {BtnText}</button>
+          <ToastContainer />
 
-           
 <Popup
-              open={timeSlotPopupOpen}
-              onClose={() => setTimeSlotPopupOpen(false)}
-              contentStyle={{
-                width: "400px",
-                padding: "20px",
-                borderRadius: "10px",
-                boxShadow: "0 0 10px rgba(0,0,0,0.2)",
-              }}
-              >
-              <h2>Manage Time Slots</h2>
-              {loading ? (
-                <p>Loading...</p>
-              ) : (
-                <div>
-                  {timeSlots.map((slot) => (
-                    <div key={slot.id} style={{ display: "flex", alignItems: "center", marginBottom: "10px" }}>
-                      <span style={{ flex: 1 }}>
-                        {slot.day_of_week}: {slot.start_time} - {slot.end_time}
-                      </span>
-                      <button
-                        onClick={() => deleteTimeSlot(slot.id)}
-                        style={{
-                          background: "red",
-                          color: "white",
-                          border: "none",
-                          borderRadius: "5px",
-                          padding: "5px 10px",
-                        }}
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-              <div>
-                <label>Day of Week:</label>
-                <select
-                  value={newTimeSlot.day_of_week}
-                  onChange={(e) => setNewTimeSlot((prev) => ({ ...prev, day_of_week: e.target.value }))}
-                  style={{
-                    display: "block",
-                    width: "100%",
-                    padding: "8px",
-                    marginBottom: "10px",
-                  }}
-                >
-                  <option value="">Select a Day</option>
-                  <option value="Monday">Monday</option>
-                  <option value="Tuesday">Tuesday</option>
-                  <option value="Wednesday">Wednesday</option>
-                  <option value="Thursday">Thursday</option>
-                  <option value="Friday">Friday</option>
-                  <option value="Saturday">Saturday</option>
-                  <option value="Sunday">Sunday</option>
-                </select>
+  open={timeSlotPopupOpen}
+  onClose={() => setTimeSlotPopupOpen(false)}
+  contentStyle={{
+    width: "400px",
+    padding: "20px",
+    borderRadius: "10px",
+    boxShadow: "0 0 10px rgba(0,0,0,0.2)",
+    backgroundColor: "#fff",
+  }}
+>
+  <h2 style={{ textAlign: "center", marginBottom: "20px" }}>Manage Time Slots</h2>
+  {timeSlots.length > 0 ? (
+    <div style={{ marginBottom: "20px" }}>
+      {timeSlots.map((slot) => (
+        <div
+          key={slot.id}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginBottom: "10px",
+            padding: "10px",
+            background: "#f9f9f9",
+            borderRadius: "5px",
+          }}
+        >
+          <span>
+            {slot.day_of_week}: {slot.start_time} - {slot.end_time}
+          </span>
+          <button
+            onClick={() => deleteTimeSlot(slot.id)}
+            style={{
+              background: "red",
+              color: "white",
+              border: "none",
+              borderRadius: "5px",
+              padding: "5px 10px",
+              cursor: "pointer",
+            }}
+          >
+            Remove
+          </button>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <p>No time slots added yet.</p>
+  )}
+  <div>
+    <label style={{ display: "block", marginBottom: "5px" }}>Day of Week:</label>
+    <select
+      value={newTimeSlot.day_of_week}
+      onChange={(e) =>
+        setNewTimeSlot((prev) => ({ ...prev, day_of_week: e.target.value }))
+      }
+      style={{
+        display: "block",
+        width: "100%",
+        padding: "8px",
+        marginBottom: "10px",
+        borderRadius: "5px",
+        border: "1px solid #ccc",
+      }}
+    >
+      <option value="">Select a Day</option>
+      <option value="Monday">Monday</option>
+      <option value="Tuesday">Tuesday</option>
+      <option value="Wednesday">Wednesday</option>
+      <option value="Thursday">Thursday</option>
+      <option value="Friday">Friday</option>
+      <option value="Saturday">Saturday</option>
+      <option value="Sunday">Sunday</option>
+    </select>
 
-                <label>Start Time:</label>
-                <input
-                  type="text"
-                  value={newTimeSlot.start_time.toString()}
-                  onChange={(e) =>
-                    setNewTimeSlot((prev) => ({
-                      ...prev,
-                      start_time: parseInt(e.target.value || "0"),
-                    }))
-                  }
-                  placeholder="Start time (e.g., 800 for 8:00 AM)"
-                  style={{
-                    display: "block",
-                    width: "100%",
-                    padding: "8px",
-                    marginBottom: "10px",
-                  }}
-                />
+    <label style={{ display: "block", marginBottom: "5px" }}>Start Time:</label>
+    <input
+      type="number"
+      value={newTimeSlot.start_time || ""}
+      onChange={(e) =>
+        setNewTimeSlot((prev) => ({
+          ...prev,
+          start_time: parseInt(e.target.value, 10) || 0,
+        }))
+      }
+      placeholder="Start time (e.g., 2)"
+      style={{
+        display: "block",
+        width: "100%",
+        padding: "8px",
+        marginBottom: "10px",
+        borderRadius: "5px",
+        border: "1px solid #ccc",
+      }}
+    />
 
-                <label>End Time:</label>
-                <input
-                  type="text"
-                  value={newTimeSlot.end_time.toString()}
-                  onChange={(e) =>
-                    setNewTimeSlot((prev) => ({
-                      ...prev,
-                      end_time: parseInt(e.target.value || "0"),
-                    }))
-                  }
-                  placeholder="End time (e.g., 1700 for 5:00 PM)"
-                  style={{
-                    display: "block",
-                    width: "100%",
-                    padding: "8px",
-                    marginBottom: "10px",
-                  }}
-                />
+    <label style={{ display: "block", marginBottom: "5px" }}>End Time:</label>
+    <input
+      type="number"
+      value={newTimeSlot.end_time || ""}
+      onChange={(e) =>
+        setNewTimeSlot((prev) => ({
+          ...prev,
+          end_time: parseInt(e.target.value, 10) || 0,
+        }))
+      }
+      placeholder="End time (e.g., 5)"
+      style={{
+        display: "block",
+        width: "100%",
+        padding: "8px",
+        marginBottom: "10px",
+        borderRadius: "5px",
+        border: "1px solid #ccc",
+      }}
+    />
 
-                <button className={styles.btn} onClick={addTimeSlot}>
-                  Add Time Slot
-                </button>
-              </div>
+    <button
+      onClick={addTimeSlot}
+      style={{
+        background: "#007BFF",
+        color: "white",
+        border: "none",
+        borderRadius: "5px",
+        padding: "10px 15px",
+        cursor: "pointer",
+        width: "100%",
+        marginBottom: "10px",
+      }}
+    >
+      Add Time Slot
+    </button>
+  </div>
 
-              <button
-                className={styles.btn}
-                style={{ marginTop: "10px" }}
-                onClick={() => setTimeSlotPopupOpen(false)}
-              >
-                Close
-              </button>
-              </Popup>
+  <button
+    onClick={() => setTimeSlotPopupOpen(false)}
+    style={{
+      background: "#6c757d",
+      color: "white",
+      border: "none",
+      borderRadius: "5px",
+      padding: "10px 15px",
+      cursor: "pointer",
+      width: "100%",
+    }}
+  >
+    Close
+  </button>
+</Popup>
               <button
           style={{borderRadius: "15px", marginTop: "12px", boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width: "150px",}}
           className={styles.btn}
-            onClick={() => setTimeSlotPopupOpen(true)}
+            onClick={() => {setTimeSlotPopupOpen(true);fetchTimeSlots(); }}
           >
             Manage Time Slots
           </button>

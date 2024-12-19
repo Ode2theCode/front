@@ -11,7 +11,7 @@ function MainGroupWindow() {
   return (
     <>
     <Header />
-    <div >
+    <div style={{ paddingTop: "60px" }}>
     <div>
         <GroupProfile/>
     </div>
