@@ -2,7 +2,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Group from '../Group/Group';
 import './GroupsPage.css';
 import SearchIcon from '@mui/icons-material/Search';
-import UserService from '../services/user-service'; // Ensure correct path
+import ArrowBackIcon from '@mui/icons-material/ArrowBack'; // Import for previous icon
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward'; // Import for next icon
+import UserService from '../services/user-service';
 import { debounce } from 'lodash';
 import { CircularProgress } from '@mui/material';
 import CreatGroup from '../CreatGroup/CreatGroup';
@@ -25,12 +27,16 @@ type Tab = 'allGroups' | 'myGroups' | 'suggestions';
 const GroupsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<Tab>('allGroups');
   const [searchTerm, setSearchTerm] = useState<string>('');
-  const [level, setLevel] = useState<string>(''); // '' represents all levels
-  const [groups, setGroups] = useState<GroupType[]>([]); // State to store fetched groups
-  const [loading, setLoading] = useState<boolean>(true); // State to track loading status
-  const [error, setError] = useState<string | null>(null); // State to track errors
+
+  const [level, setLevel] = useState<string>('');
+  const [groups, setGroups] = useState<GroupType[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState<number>(1); // State for current page
+  const [hasMoreGroups, setHasMoreGroups] = useState<boolean>(true); // Flag to check if there are more groups
   const [sortField, setSortField] = useState<string>('title'); // Default sort by name
   const [sortOrder, setSortOrder] = useState<string>('asc'); // Default sort order: ascending
+
 
   const debouncedSearchTerm = useCallback(
     debounce((value: string) => {
@@ -41,9 +47,13 @@ const GroupsPage: React.FC = () => {
 
   const handleTabChange = (tab: Tab) => {
     setActiveTab(tab);
-    if (tab !== 'allGroups' && tab !== 'myGroups') {
-      setLevel('');
-    }
+
+    setCurrentPage(1); // Reset the page number to 1 when changing tabs
+
+//     if (tab !== 'allGroups' && tab !== 'myGroups') {
+//       setLevel('');
+//     }
+
   };
 
   useEffect(() => {
@@ -51,8 +61,8 @@ const GroupsPage: React.FC = () => {
       try {
         setLoading(true);
         setError(null);
-
         const userToken = localStorage.getItem('token');
+
         if (!userToken) {
           setError('User is not authenticated. Please log in.');
           setLoading(false);
@@ -62,6 +72,8 @@ const GroupsPage: React.FC = () => {
         let response;
         const params: Record<string, any> = {
           ordering: '-member_count',
+          page: currentPage, // Here we set the current page number
+          page_size: 1, // Set the page size to 1
         };
 
         if (searchTerm.trim()) {
@@ -72,15 +84,16 @@ const GroupsPage: React.FC = () => {
           params.level = level;
         }
 
+
         switch (activeTab) {
           case 'allGroups':
-            response = await UserService.fetchAllGroups(userToken, params);
+            response = await UserService.fetchAllGroups(userToken, params); // API call with params
             break;
           case 'suggestions':
             response = await UserService.fetchAllSuggestionsGroups(userToken);
             break;
           case 'myGroups':
-            response = await UserService.fetchMyGroups(userToken, params);
+            response = await UserService.fetchMyGroups(userToken, params); // API call with params
             break;
           default:
             throw new Error('Unknown tab selected.');
@@ -88,8 +101,11 @@ const GroupsPage: React.FC = () => {
 
         if (response.data.results) {
           setGroups(response.data.results);
+          // Check if there are more groups available
+          setHasMoreGroups(response.data.results.length > 0); // Set hasMoreGroups based on results
         } else {
           setGroups(response.data);
+          setHasMoreGroups(false); // No more groups available
         }
 
         setLoading(false);
@@ -100,6 +116,18 @@ const GroupsPage: React.FC = () => {
     };
 
     fetchGroups();
+  }, [activeTab, level, searchTerm, currentPage]); // Include currentPage in the dependencies
+
+  const goToNextPage = () => {
+    if (hasMoreGroups) {
+      setCurrentPage((prev) => prev + 1); // Increment page number only if more groups are available
+    }
+  };
+
+  const goToPreviousPage = () => {
+    setCurrentPage((prev) => Math.max(prev - 1, 1)); // Decrement page number, ensuring it doesn't go below 1
+  };
+
   }, [activeTab, level, searchTerm]);
 
   // Sort groups based on selected field and order
@@ -127,7 +155,10 @@ const GroupsPage: React.FC = () => {
               type="text"
               className="search-bar"
               placeholder="Search"
-              onChange={(e) => debouncedSearchTerm(e.target.value)}
+
+              onChange={(e) => {
+                debouncedSearchTerm(e.target.value);
+              }}
             />
           </div>
 
@@ -196,16 +227,18 @@ const GroupsPage: React.FC = () => {
             Suggestions
           </button>
         </div>
-        <CreatGroup></CreatGroup>
+        <CreatGroup />
       </div>
 
       <div className="group-list">
         {loading && <p className="circular_progress"><CircularProgress className="Circular" /></p>}
         {error && <p className="error">{error}</p>}
+
         {!loading && !error && sortedGroups.length === 0 && <p>No groups found.</p>}
         {!loading &&
           !error &&
           sortedGroups.map((group) => (
+
             <Group
               key={group.id}
               id={group.id}
@@ -215,6 +248,23 @@ const GroupsPage: React.FC = () => {
               avatarUrl="https://mr.assets.gameloft.com/images/hi-res/section3/minion-bob.png"
             />
           ))}
+      </div>
+      <div className="pagination" style={{ textAlign: 'center', marginTop: '20px' }}>
+        <button
+          onClick={goToPreviousPage}
+          disabled={currentPage === 1} // Disable if on the first page
+          style={{ border: 'none', background: 'none', cursor: 'pointer' }}
+        >
+          <ArrowBackIcon style={{ fontSize: '24px', color: currentPage === 1 ? '#ccc' : '#000' }} />
+        </button>
+        <span style={{ margin: '0 15px' }}>Page {currentPage}</span>
+        <button
+          onClick={goToNextPage}
+          disabled={!hasMoreGroups} // Disable if there are no more groups
+          style={{ border: 'none', background: 'none', cursor: 'pointer' }}
+        >
+          <ArrowForwardIcon style={{ fontSize: '24px', color: !hasMoreGroups ? '#ccc' : '#000' }} />
+        </button>
       </div>
     </div>
   );

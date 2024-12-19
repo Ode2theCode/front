@@ -165,6 +165,23 @@
 
 
 
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center; /* Center the items */
+  margin-top: 20px; /* Add some space above */
+}
+
+.pagination button {
+  border: none; /* Remove default button border */
+  background: none; /* Remove default button background */
+  cursor: pointer; /* Change cursor to pointer */
+}
+
+.pagination span {
+  margin: 0 15px; /* Space between buttons and text */
+
+
 
 
 
@@ -293,4 +310,5 @@
 
 .sort-name-label {
   /* padding-right: 10px; */
+
 }
