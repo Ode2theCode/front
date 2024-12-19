@@ -6,6 +6,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack'; // Import for previou
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'; // Import for next icon
 import UserService from '../services/user-service';
 import { debounce } from 'lodash';
+import { CircularProgress } from '@mui/material';
 import CreatGroup from '../CreatGroup/CreatGroup';
 
 interface GroupType {
@@ -26,12 +27,16 @@ type Tab = 'allGroups' | 'myGroups' | 'suggestions';
 const GroupsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<Tab>('allGroups');
   const [searchTerm, setSearchTerm] = useState<string>('');
+
   const [level, setLevel] = useState<string>('');
   const [groups, setGroups] = useState<GroupType[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState<number>(1); // State for current page
   const [hasMoreGroups, setHasMoreGroups] = useState<boolean>(true); // Flag to check if there are more groups
+  const [sortField, setSortField] = useState<string>('title'); // Default sort by name
+  const [sortOrder, setSortOrder] = useState<string>('asc'); // Default sort order: ascending
+
 
   const debouncedSearchTerm = useCallback(
     debounce((value: string) => {
@@ -42,7 +47,13 @@ const GroupsPage: React.FC = () => {
 
   const handleTabChange = (tab: Tab) => {
     setActiveTab(tab);
+
     setCurrentPage(1); // Reset the page number to 1 when changing tabs
+
+//     if (tab !== 'allGroups' && tab !== 'myGroups') {
+//       setLevel('');
+//     }
+
   };
 
   useEffect(() => {
@@ -73,7 +84,7 @@ const GroupsPage: React.FC = () => {
           params.level = level;
         }
 
-        // Call the API with the constructed params
+
         switch (activeTab) {
           case 'allGroups':
             response = await UserService.fetchAllGroups(userToken, params); // API call with params
@@ -117,6 +128,23 @@ const GroupsPage: React.FC = () => {
     setCurrentPage((prev) => Math.max(prev - 1, 1)); // Decrement page number, ensuring it doesn't go below 1
   };
 
+  }, [activeTab, level, searchTerm]);
+
+  // Sort groups based on selected field and order
+  const sortedGroups = [...groups].sort((a, b) => {
+    const fieldA = a[sortField as keyof GroupType];
+    const fieldB = b[sortField as keyof GroupType];
+
+    if (fieldA && fieldB) {
+      if (sortOrder === 'asc') {
+        return fieldA.toString().localeCompare(fieldB.toString());
+      } else {
+        return fieldB.toString().localeCompare(fieldA.toString());
+      }
+    }
+    return 0;
+  });
+
   return (
     <div className="groups-page">
       <div className="header">
@@ -127,11 +155,13 @@ const GroupsPage: React.FC = () => {
               type="text"
               className="search-bar"
               placeholder="Search"
+
               onChange={(e) => {
                 debouncedSearchTerm(e.target.value);
               }}
             />
           </div>
+
           {(activeTab === 'allGroups' || activeTab === 'myGroups') && (
             <div className="level-filter">
               <label htmlFor="level-select">Level:</label>
@@ -150,8 +180,32 @@ const GroupsPage: React.FC = () => {
               </select>
             </div>
           )}
+
+          {/* Sorting Options */}
+          <div className="name-sort">
+            <label htmlFor="sort-field" className='sort-name-label'>Sort</label>
+            <select
+              id="sort-field"
+              value={sortField}
+              onChange={(e) => setSortField(e.target.value)}
+            >
+              <option value="title">Name</option>
+              <option value="level">Level</option>
+            </select>
+
+            <label htmlFor="level-sort">Order:</label>
+            <select
+              id="sort-order"
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value)}
+            >
+              <option value="asc">Ascending</option>
+              <option value="desc">Descending</option>
+            </select>
+          </div>
         </div>
       </div>
+
       <div className="tabs">
         <div className="tab-buttons">
           <button
@@ -175,13 +229,16 @@ const GroupsPage: React.FC = () => {
         </div>
         <CreatGroup />
       </div>
+
       <div className="group-list">
-        {loading && <p>Loading groups...</p>}
+        {loading && <p className="circular_progress"><CircularProgress className="Circular" /></p>}
         {error && <p className="error">{error}</p>}
-        {!loading && !error && groups.length === 0 && <p>No groups found.</p>}
+
+        {!loading && !error && sortedGroups.length === 0 && <p>No groups found.</p>}
         {!loading &&
           !error &&
-          groups.map((group) => (
+          sortedGroups.map((group) => (
+
             <Group
               key={group.id}
               id={group.id}
