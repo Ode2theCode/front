@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Alert, CircularProgress, Dialog, DialogTitle, DialogContent, DialogActions, Button } from "@mui/material";
 import { toast, ToastContainer } from "react-toastify";
 import "./LoginPage.css";
+import Footer from "../Footer/Footer";
 
 interface resetConfirmEmail {
   email: string,
@@ -127,6 +128,7 @@ const LoginPage: React.FC = () => {
   };
 
   return (
+    <div>
     <div className="login-page">
       <div className="welcome-section"></div>
       <div className="login-section">
@@ -220,7 +222,11 @@ const LoginPage: React.FC = () => {
   </DialogContent>
 </Dialog>
 
+
     </div>
+    <Footer />
+</div>
+
   );
 };
 
