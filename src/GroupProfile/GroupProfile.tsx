@@ -124,14 +124,12 @@ function GroupProfile() {
             console.log(err.message);
         });
     };
-    console.log("enter component");
     GetUserInfo();
     
 
   
 
   useEffect(() => {
-    console.log("use effect1");
     GetGroupInfo();
     locationService
       .Getneighborhoods()
@@ -161,7 +159,7 @@ function GroupProfile() {
         },
       })
       .then((res) => {
-        console.log(res.data)
+        //console.log(res.data)
         setGroup((prevGroup) =>
           prevGroup
             ? {
@@ -269,7 +267,7 @@ function GroupProfile() {
 
           <div className={styles.formGroup}>
             <label className={styles.label} htmlFor="Notice">Notice board</label>
-            <input type="text" id="Notice" value={Notice} className={styles.input} onChange={(e) => setnotice(e.target.value)} disabled={Disable}/>
+            <input type="text" id="Notice" value={Notice??""} className={styles.input} onChange={(e) => setnotice(e.target.value)} disabled={Disable}/>
           </div>
 
           <div className={styles.formGroup}>
@@ -286,10 +284,10 @@ function GroupProfile() {
 
           <div className={styles.formGroup}>
             <label className={styles.label} htmlFor="location"> Location</label>
-            <select id="location" value={Grouplocation} className={styles.input} onChange={(e) => setGrouplocation(e.target.value)} disabled={Disable}>
-              <option key={0} value={""}></option>
-              {Locations.map((loc) => (
-                <option key={Math.random()} value={loc.neighborhoods}>
+            <select id="location" value={Grouplocation||""} className={styles.input} onChange={(e) => setGrouplocation(e.target.value)} disabled={Disable}>
+              <option key={-10} value={""}></option>
+              {Locations.map((loc,index) => (
+                <option key={index} value={loc.neighborhoods}>
                   {Object.values(loc)}
                 </option>
               ))}
