@@ -15,6 +15,13 @@ interface verifyEmailProps  {
 }
 
 
+interface resetConfirmEmail {
+    email: string,
+}
+interface resetPassword {
+    password: string,
+}
+
 
 
 class UserSerive {
@@ -42,7 +49,64 @@ class UserSerive {
         });  
     }
 
+    resetConfirmPassword(email:resetConfirmEmail){
+        const controller = new AbortController();
+        return apiClient.post('authentication/password-reset/', email, {signal: controller.signal});
+    }
+    resetPassword(password:resetPassword, param1:string, param2:string){
+        const controller = new AbortController();
+        return apiClient.post(`/password-reset-confirm/${param1}/${param2}`, password, {signal: controller.signal});
+    }
+    
 
+
+    fetchAllGroups(userToken:string,params: Record<string, any>) {
+        return apiClient.get('scheduling/all-groups/', {headers:{
+            Authorization: `Bearer ${userToken}` ,
+        },
+        params,});
+      }
+
+    fetchAllSuggestionsGroups(userToken:string) {
+        return apiClient.get('/scheduling/suggestions/', {
+            headers:{
+                Authorization: `Bearer ${userToken}` ,
+            },
+        });
+    }
+
+    fetchMyGroups(userToken: string,params: Record<string, any>) {
+        return apiClient.get('/scheduling/', {
+          headers: {
+            Authorization: `Bearer ${userToken}`,
+          },params,
+        });
+      }
+
+      joinGroup(userToken: string, groupTitle: string) {
+        return apiClient.post(
+          `/groups/${groupTitle}/join/`,
+          {}, // Empty body
+          {
+            headers: {
+              Authorization: `Bearer ${userToken}`,
+            },
+          }
+        );
+      }
+    
+      leaveGroup(userToken: string, groupTitle: string) {
+        return apiClient.post(
+          `/groups/${groupTitle}/leave/`,
+          {}, // Empty body
+          {
+            headers: {
+              Authorization: `Bearer ${userToken}`,
+            },
+          }
+        );
+      }
+    
 }
 
 
