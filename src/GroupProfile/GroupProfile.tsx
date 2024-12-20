@@ -159,7 +159,7 @@ function GroupProfile() {
         },
       })
       .then((res) => {
-        console.log(res.data)
+        //console.log(res.data)
         setGroup((prevGroup) =>
           prevGroup
             ? {

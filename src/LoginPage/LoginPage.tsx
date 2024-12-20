@@ -47,13 +47,13 @@ const LoginPage: React.FC = () => {
     userService
       .logInUser(user)
       .then((res) => {
-        console.log(res.data);
+        //console.log(res.data);
         const token = res.data.access_token;
         if (!token) {
           throw new Error("Token not found in response");
         }
         localStorage.setItem("token", token);
-        console.log("token is saved",token);
+        //console.log("token is saved",token);
         toast.success("Login Successful", {
           position: "top-center",
           autoClose: 2000,

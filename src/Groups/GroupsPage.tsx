@@ -36,7 +36,7 @@ const GroupsPage: React.FC = () => {
   const debouncedSearchTerm = useCallback(
     debounce((value: string) => {
       setSearchTerm(value);
-      console.log("Debounced Search Term:", value); // Debugging
+      //console.log("Debounced Search Term:", value); // Debugging
     }, 300),
     []
   );
@@ -47,7 +47,7 @@ const GroupsPage: React.FC = () => {
     setActiveTab(tab);
     if (tab !== 'allGroups' && tab !== 'myGroups') {
       setLevel(''); // Reset level if the new tab doesn't support it
-      console.log("Level reset due to tab change"); // Debugging
+      //console.log("Level reset due to tab change"); // Debugging
     }
   };
 
@@ -59,7 +59,7 @@ const GroupsPage: React.FC = () => {
 
         // Retrieve token from localStorage
         const userToken = localStorage.getItem('token');
-        console.log("Token from localStorage:", userToken); // Debugging
+        //console.log("Token from localStorage:", userToken); // Debugging
 
         if (!userToken) {
           setError('User is not authenticated. Please log in.');
@@ -76,18 +76,18 @@ const GroupsPage: React.FC = () => {
         // Conditionally add search term if your API supports it
         if (searchTerm.trim()) {
           params.search = searchTerm.trim();
-          console.log("Added search term to params:", params.search); // Debugging
+          //console.log("Added search term to params:", params.search); // Debugging
         }
 
         // Conditionally add level only for tabs that support it
         if ((activeTab === 'allGroups' || activeTab === 'myGroups') && level) {
           params.level = level; // Ensure this matches backend expectations
-          console.log("Added level to params:", params.level); // Debugging
+          //console.log("Added level to params:", params.level); // Debugging
         } else if ((activeTab === 'allGroups' || activeTab === 'myGroups') && !level) {
-          console.log("Level filter not applied (all levels)"); // Debugging
+          //console.log("Level filter not applied (all levels)"); // Debugging
         }
 
-        console.log("Constructed API Request Params:", params); // Debugging
+        //console.log("Constructed API Request Params:", params); // Debugging
 
         switch (activeTab) {
           case 'allGroups':
@@ -103,7 +103,7 @@ const GroupsPage: React.FC = () => {
             throw new Error('Unknown tab selected.');
         }
 
-        console.log("API Response Data:", response.data); // Debugging
+        //console.log("API Response Data:", response.data); // Debugging
 
         // Adjust based on your API's response structure
         if (response.data.results) {
@@ -139,7 +139,7 @@ const GroupsPage: React.FC = () => {
               placeholder="Search"
               onChange={(e) => {
                 debouncedSearchTerm(e.target.value);
-                console.log("Search input changed to:", e.target.value); // Debugging
+                //console.log("Search input changed to:", e.target.value); // Debugging
               }}
             />
           </div>
@@ -153,7 +153,7 @@ const GroupsPage: React.FC = () => {
                 value={level}
                 onChange={(e) => {
                   setLevel(e.target.value);
-                  console.log("Level selected:", e.target.value); // Debugging
+                  //console.log("Level selected:", e.target.value); // Debugging
                 }}
               >
                 <option value="">All Levels</option>
