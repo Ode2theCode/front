@@ -7,34 +7,31 @@ import AboutUs from './AboutUs/AboutUs';
 import LandingPage from './LandingPage/LandingPage';
 import MergedPage from './merge/mergedpage';
 import MainGroupWindow from "./MainGroupWindow/MainGroupWindow";
-import { useEffect } from "react";
+import { useEffect,useRef } from "react";
 import { ToastContainer, toast } from 'react-toastify';
 //import 'react-toastify/dist/ReactToastify.css';
 
 function App() {
-  
+  const socketRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
-    const socket = new WebSocket(`wss://freediscussion.liara.run/ws/notifications/${localStorage.getItem("token")??""}/`);
+    if (socketRef.current) return; 
+
+    const socket = new WebSocket(`wss://freediscussion.liara.run/ws/notifications/${localStorage.getItem("token") ?? ""}/`);
+    socketRef.current = socket;
+
     socket.onopen = () => {
-        console.log('WebSocket connection established.');
+      console.log('WebSocket connection established.');
     };
 
-   
     socket.onmessage = (event) => {
       const data = JSON.parse(event.data);
       console.log('Notification received:', data["message"]);
-      
-      // Ensure you pass the correct message to the toast
-      if (data?.message) {
-        toast.success(data.message); // Use data.message for the toast
-      } else {
-        console.warn('Message is missing in the received data:', data);
-      }
+      toast.success(data.message); 
     };
 
     socket.onclose = (event) => {
-        console.log('WebSocket connection closed:', event.code, event.reason);
+      console.log('WebSocket connection closed:', event.code, event.reason);
     };
 
   },[])
@@ -42,6 +39,7 @@ function App() {
   return (
     
     <Router>
+      <ToastContainer position="top-center" newestOnTop={true} role="alert" limit={1} />
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />

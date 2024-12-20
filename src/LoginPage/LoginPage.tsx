@@ -68,6 +68,7 @@ const LoginPage: React.FC = () => {
         navigate("/dashboard");
       })
       .catch((err) => {
+        console.log(err)
         const errorMsg = err.response?.data?.detail || "An error occurred";
         setError(errorMsg);
         setLoading(false);
