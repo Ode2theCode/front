@@ -1,3 +1,5 @@
+// src/GroupsPage/GroupsPage.tsx
+
 import React, { useState, useEffect, useCallback } from 'react';
 import Group from '../Group/Group';
 import './GroupsPage.css';
@@ -48,65 +50,69 @@ const GroupsPage: React.FC = () => {
     setCurrentPage(1); // Reset the page number to 1 when changing tabs
   };
 
-  useEffect(() => {
-    const fetchGroups = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const userToken = localStorage.getItem('token');
+  // Function to fetch groups (moved outside useEffect to be callable elsewhere)
+  const fetchGroups = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const userToken = localStorage.getItem('token');
 
-        if (!userToken) {
-          setError('User is not authenticated. Please log in.');
-          setLoading(false);
-          return;
-        }
-
-        let response;
-        const params: Record<string, any> = {
-          ordering: sortOrder === 'asc' ? sortField : `-${sortField}`, // Adjust ordering based on sort order
-          page: currentPage,
-          page_size: 1,
-        };
-
-        if (searchTerm.trim()) {
-          params.search = searchTerm.trim();
-        }
-
-        if ((activeTab === 'allGroups' || activeTab === 'myGroups') && level) {
-          params.level = level;
-        }
-
-        switch (activeTab) {
-          case 'allGroups':
-            response = await UserService.fetchAllGroups(userToken, params);
-            break;
-          case 'suggestions':
-            response = await UserService.fetchAllSuggestionsGroups(userToken);
-            break;
-          case 'myGroups':
-            response = await UserService.fetchMyGroups(userToken, params);
-            break;
-          default:
-            throw new Error('Unknown tab selected.');
-        }
-
-        if (response.data.results) {
-          setGroups(response.data.results);
-          setHasMoreGroups(response.data.results.length > 0);
-        } else {
-          setGroups([]);
-          setHasMoreGroups(false);
-        }
-
+      if (!userToken) {
+        setError('User is not authenticated. Please log in.');
         setLoading(false);
-      } catch (err: any) {
-        setError(err.response?.data?.message || 'Failed to fetch groups. Please try again later.');
-        setLoading(false);
+        return;
       }
-    };
 
+      let response;
+      const params: Record<string, any> = {
+        ordering: sortOrder === 'asc' ? sortField : `-${sortField}`, // Adjust ordering based on sort order
+        page: currentPage,
+        page_size: 1,
+      };
+
+      if (searchTerm.trim()) {
+        params.search = searchTerm.trim();
+      }
+
+      if ((activeTab === 'allGroups' || activeTab === 'myGroups') && level) {
+        params.level = level;
+      }
+
+      switch (activeTab) {
+        case 'allGroups':
+          response = await UserService.fetchAllGroups(userToken, params);
+          break;
+        case 'suggestions':
+          response = await UserService.fetchAllSuggestionsGroups(userToken);
+          break;
+        case 'myGroups':
+          response = await UserService.fetchMyGroups(userToken, params);
+          break;
+        default:
+          throw new Error('Unknown tab selected.');
+      }
+
+      if (response.data.results) {
+        setGroups(response.data.results);
+        setHasMoreGroups(response.data.results.length > 0);
+      } else {
+        setGroups([]);
+        setHasMoreGroups(false);
+      }
+
+      setLoading(false);
+    } catch (err: any) {
+      setError(
+        err.response?.data?.message || 'Failed to fetch groups. Please try again later.'
+      );
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    // Call fetchGroups when dependencies change
     fetchGroups();
-  }, [activeTab, level, searchTerm, currentPage, sortField, sortOrder]); // Include sortField and sortOrder in dependencies
+  }, [activeTab, level, searchTerm, currentPage, sortField, sortOrder]);
 
   const goToNextPage = () => {
     if (hasMoreGroups) {
@@ -132,6 +138,42 @@ const GroupsPage: React.FC = () => {
     }
     return 0;
   });
+
+  // Handler for joining or leaving a group
+  const handleGroupAction = async (groupTitle: string, action: 'join' | 'leave') => {
+    try {
+      const userToken = localStorage.getItem('token');
+
+      if (!userToken) {
+        setError('User is not authenticated. Please log in.');
+        return;
+      }
+
+      setLoading(true);
+
+      if (action === 'join') {
+        await UserService.joinGroup(userToken, groupTitle);
+      } else if (action === 'leave') {
+        await UserService.leaveGroup(userToken, groupTitle);
+      }
+
+      // After joining or leaving, re-fetch the groups to update the list
+      await fetchGroups();
+
+      setLoading(false);
+    } catch (err: any) {
+      console.error('Error performing group action:', err);
+    
+      const errorMessage =
+        err.response?.data?.detail ||
+        err.response?.data?.message ||
+        err.response?.data ||
+        'Failed to perform action on group.';
+    
+      setError(errorMessage);
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="groups-page">
@@ -167,7 +209,9 @@ const GroupsPage: React.FC = () => {
             </div>
           )}
           <div className="name-sort">
-            <label htmlFor="sort-field" className='sort-name-label'>Sort</label>
+            <label htmlFor="sort-field" className="sort-name-label">
+              Sort
+            </label>
             <select
               id="sort-field"
               value={sortField}
@@ -215,7 +259,11 @@ const GroupsPage: React.FC = () => {
       </div>
 
       <div className="group-list">
-        {loading && <p className="circular_progress"><CircularProgress className="Circular" /></p>}
+        {loading && (
+          <p className="circular_progress">
+            <CircularProgress className="Circular" />
+          </p>
+        )}
         {error && <p className="error">{error}</p>}
         {!loading && !error && sortedGroups.length === 0 && <p>No groups found.</p>}
         {!loading &&
@@ -228,6 +276,15 @@ const GroupsPage: React.FC = () => {
               lastMessage={group.description}
               time={new Date(group.created_at).toLocaleString()}
               avatarUrl="https://mr.assets.gameloft.com/images/hi-res/section3/minion-bob.png"
+              actionLabel={
+                activeTab === 'myGroups' ? 'Leave' : activeTab === 'suggestions' || activeTab === 'allGroups' ? 'Join' : undefined
+              }
+              onAction={() =>
+                handleGroupAction(
+                  group.title,
+                  activeTab === 'myGroups' ? 'leave' : 'join'
+                )
+              }
             />
           ))}
       </div>
@@ -238,7 +295,9 @@ const GroupsPage: React.FC = () => {
           disabled={currentPage === 1}
           style={{ border: 'none', background: 'none', cursor: 'pointer' }}
         >
-          <ArrowBackIcon style={{ fontSize: '24px', color: currentPage === 1 ? '#ccc' : '#000' }} />
+          <ArrowBackIcon
+            style={{ fontSize: '24px', color: currentPage === 1 ? '#ccc' : '#000' }}
+          />
         </button>
         <span style={{ margin: '0 15px' }}>Page {currentPage}</span>
         <button
@@ -246,7 +305,9 @@ const GroupsPage: React.FC = () => {
           disabled={!hasMoreGroups}
           style={{ border: 'none', background: 'none', cursor: 'pointer' }}
         >
-          <ArrowForwardIcon style={{ fontSize: '24px', color: !hasMoreGroups ? '#ccc' : '#000' }} />
+          <ArrowForwardIcon
+            style={{ fontSize: '24px', color: !hasMoreGroups ? '#ccc' : '#000' }}
+          />
         </button>
       </div>
     </div>
