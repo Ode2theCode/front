@@ -39,12 +39,17 @@ const GroupsPage: React.FC = () => {
   const debouncedSearchTerm = useCallback(
     debounce((value: string) => {
       setSearchTerm(value);
+      //console.log("Debounced Search Term:", value); // Debugging
     }, 300),
     []
   );
 
   const handleTabChange = (tab: Tab) => {
     setActiveTab(tab);
+    if (tab !== 'allGroups' && tab !== 'myGroups') {
+      setLevel(''); // Reset level if the new tab doesn't support it
+      //console.log("Level reset due to tab change"); // Debugging
+    }
     setCurrentPage(1); // Reset the page number to 1 when changing tabs
   };
 
@@ -54,6 +59,8 @@ const GroupsPage: React.FC = () => {
         setLoading(true);
         setError(null);
         const userToken = localStorage.getItem('token');
+        //console.log("Token from localStorage:", userToken); // Debugging
+
 
         if (!userToken) {
           setError('User is not authenticated. Please log in.');
@@ -70,9 +77,21 @@ const GroupsPage: React.FC = () => {
 
         if (searchTerm.trim()) {
           params.search = searchTerm.trim();
+
+          //console.log("Added search term to params:", params.search); // Debugging
+
         }
 
         if ((activeTab === 'allGroups' || activeTab === 'myGroups') && level) {
+
+          params.level = level; // Ensure this matches backend expectations
+          //console.log("Added level to params:", params.level); // Debugging
+        } else if ((activeTab === 'allGroups' || activeTab === 'myGroups') && !level) {
+          //console.log("Level filter not applied (all levels)"); // Debugging
+        }
+
+        //console.log("Constructed API Request Params:", params); // Debugging
+
           params.level = level;
         }
 
@@ -90,6 +109,9 @@ const GroupsPage: React.FC = () => {
             throw new Error('Unknown tab selected.');
         }
 
+        //console.log("API Response Data:", response.data); // Debugging
+
+        // Adjust based on your API's response structure
         if (response.data.results) {
           setGroups(response.data.results);
           setHasMoreGroups(response.data.results.length > 0);
@@ -145,6 +167,7 @@ const GroupsPage: React.FC = () => {
               placeholder="Search"
               onChange={(e) => {
                 debouncedSearchTerm(e.target.value);
+                //console.log("Search input changed to:", e.target.value); // Debugging
               }}
             />
           </div>
@@ -154,7 +177,13 @@ const GroupsPage: React.FC = () => {
               <select
                 id="level-select"
                 value={level}
+                onChange={(e) => {
+                  setLevel(e.target.value);
+                  //console.log("Level selected:", e.target.value); // Debugging
+                }}
+
                 onChange={(e) => setLevel(e.target.value)}
+
               >
                 <option value="">All Levels</option>
                 <option value="A1">A1</option>
