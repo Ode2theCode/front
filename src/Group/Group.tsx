@@ -1,5 +1,5 @@
 // Group.tsx
-import React from 'react';
+import React, { MouseEvent } from 'react';
 import './Group.css'; // Assuming you have a CSS file for styling
 
 interface GroupProps {
@@ -9,7 +9,7 @@ interface GroupProps {
   time: string;
   avatarUrl: string;
   actionLabel?: string;
-  onAction?: () => void;
+  onAction?: (e:MouseEvent<HTMLButtonElement>) => void;
 }
 
 const Group: React.FC<GroupProps> = ({

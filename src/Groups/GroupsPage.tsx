@@ -10,6 +10,7 @@ import UserService from '../services/user-service';
 import { debounce } from 'lodash';
 import { CircularProgress } from '@mui/material';
 import CreatGroup from '../CreatGroup/CreatGroup';
+import { useNavigate } from 'react-router-dom';
 
 interface GroupType {
   id: number;
@@ -37,7 +38,7 @@ const GroupsPage: React.FC = () => {
   const [hasMoreGroups, setHasMoreGroups] = useState<boolean>(true);
   const [sortField, setSortField] = useState<string>('title');
   const [sortOrder, setSortOrder] = useState<string>('asc');
-
+  const navigate = useNavigate();
   const debouncedSearchTerm = useCallback(
     debounce((value: string) => {
       setSearchTerm(value);
@@ -48,6 +49,10 @@ const GroupsPage: React.FC = () => {
   const handleTabChange = (tab: Tab) => {
     setActiveTab(tab);
     setCurrentPage(1); // Reset the page number to 1 when changing tabs
+  };
+
+  const handleGroupClick = (groupTitle: string) => {
+    navigate(`/main-group-window/${groupTitle}`);
   };
 
   // Function to fetch groups (moved outside useEffect to be callable elsewhere)
@@ -269,6 +274,12 @@ const GroupsPage: React.FC = () => {
         {!loading &&
           !error &&
           sortedGroups.map((group) => (
+            <>
+            <div
+              key={group.id}
+              onClick={() => activeTab==="myGroups"?handleGroupClick(group.title):null} // 
+              style={{ cursor: 'pointer' }} 
+            >
             <Group
               key={group.id}
               id={group.id}
@@ -279,13 +290,16 @@ const GroupsPage: React.FC = () => {
               actionLabel={
                 activeTab === 'myGroups' ? 'Leave' : activeTab === 'suggestions' || activeTab === 'allGroups' ? 'Join' : undefined
               }
-              onAction={() =>
+              onAction={(e) =>{
+                e.stopPropagation();
                 handleGroupAction(
                   group.title,
                   activeTab === 'myGroups' ? 'leave' : 'join'
                 )
-              }
+              }}
             />
+            </div>
+            </>
           ))}
       </div>
 
