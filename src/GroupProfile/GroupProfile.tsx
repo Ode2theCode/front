@@ -45,8 +45,9 @@ function GroupProfile() {
   const [level, setLevel] = useState("");
   const[Rerender,setRerender]=useState(false);
 
-  const[ownerusername,SetOwnerusername]=useState("");
-  const[localusername,setLocalusername]=useState('');
+  const[ownerusername,SetOwnerusername]=useState("a");
+  const[localusername,setLocalusername]=useState('b');
+  const[hidden,Sethidden]=useState(true)
   const[profilePopupOpen,setprofilePopupOpen]=useState(false);
 
     const HandelChangeImage = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -140,7 +141,11 @@ function GroupProfile() {
   }, [Rerender]);
   
 
-
+  useEffect(()=>{
+    if (ownerusername===localusername){
+      Sethidden(false)
+    }
+  })
 
 
   const UpdateGroup = (newlocation: string,newlevel: string,newDescription: string,newLink:URL|undefined) => 
@@ -193,14 +198,14 @@ function GroupProfile() {
   return (
     <div>
       <div className={styles.Font}>
-        <div className={styles.profileCard}>
+        <div style={ownerusername!==localusername?{height:"600px"}:{height:"720px"}} className={styles.profileCard}>
         <div>
               
-              <IconButton  onClick={()=>setprofilePopupOpen(true)} style={{position:"absolute",marginLeft:"-65px",backgroundColor:"white",width:"35px",height:"35px",marginTop:"5px",border: "1px solid #b92d2c"}} aria-label="delete" size="large" >
+              <IconButton hidden={hidden}  onClick={()=>setprofilePopupOpen(true)} style={{position:"absolute",marginLeft:"-65px",backgroundColor:"white",width:"35px",height:"35px",marginTop:"5px",border: "1px solid #b92d2c"}} aria-label="delete" size="large" >
                   <DeleteIcon style={{color:"#b92d2c"}} />
               </IconButton>
               <Popup contentStyle={{position:"absolute",top:"10%",marginLeft:"1220px",width:"300px"}} open={profilePopupOpen} onClose={()=>setprofilePopupOpen(false)} >
-                <button type="button" style={{lineHeight:"45px",marginLeft:"260px",display:"flex" }}  className="btn-close" aria-label="Close" onClick={() =>{ setprofilePopupOpen(false)}}></button>
+                <button  type="button" style={{lineHeight:"45px",marginLeft:"260px",display:"flex" }}  className="btn-close" aria-label="Close" onClick={() =>{ setprofilePopupOpen(false)}}></button>
                 <h1 style={{fontSize:"16px",alignItems:"flex-start",lineHeight:"21px"}}>Are you sure you want to delete your profile image?</h1>
                 <div style={{justifyContent:"space-evenly",display:"flex"}}>
                       <button className={styles.button2} onClick={()=>{setProfileFile(null);setProfileUrl("");
@@ -243,11 +248,11 @@ function GroupProfile() {
           </div>
           <div style={{ height: "8px" }}></div>
           <div>
-            <label style={{cursor:"pointer"}} htmlFor="fileInput" className="custom-file-upload" >Change Profile Image</label>
+            <label hidden={hidden}  style={{cursor:"pointer"}} htmlFor="fileInput" className="custom-file-upload" >Change Profile Image</label>
             <input type="file" id="fileInput" accept="image/*" style={{ display: "none" }} onChange={HandelChangeImage} />
             <div style={{ height: "12px" }} />
             <div>
-              <button onClick={HandelUploadImage}
+              <button hidden={hidden}  onClick={HandelUploadImage}
                 style={{
                   borderRadius: "15px",
                   boxShadow: "0 0 6px #2b3147",
@@ -298,7 +303,7 @@ function GroupProfile() {
             <input type="text" id="meet" value={Link?.toString()||""} onChange={(e)=>setLink(e.target.value ? new URL(e.target.value) : undefined)} className={styles.input} disabled={Disable} />
           </div>
           <button
-        
+            hidden={hidden} 
             style={{borderRadius: "15px", marginTop: "12px", boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width: "150px",}}
             className={styles.btn}
             onClick={() => {
