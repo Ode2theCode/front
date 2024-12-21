@@ -227,7 +227,7 @@ const LoginPage: React.FC = () => {
 
 
     </div>
-    <Footer />
+    
 </div>
 
   );

@@ -27,7 +27,7 @@ const Header: React.FC = () => {
       {/* Navigation Links */}
       <nav style={{ display: "flex", gap: "1.5rem", alignItems: "center" }}>
         <Link
-          to="/"
+          to="/dashboard"
           style={{
             textDecoration: "none",
             color: "black",
@@ -62,7 +62,7 @@ const Header: React.FC = () => {
         {/* Login and Sign Up Buttons */}
         <div style={{ display: "flex", gap: "0.8rem" }}>
           <Link
-            to="/"
+            to="/login"
             style={{
               textDecoration: "none",
               backgroundColor: "black",
