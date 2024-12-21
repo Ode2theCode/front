@@ -2,6 +2,7 @@ import React from "react";
 import "./Team.css";
 import Footer from "../Footer/Footer";
 import ProfileCard from "../ProfileCard/ProfileCard";
+import Header from "../Header/Header";
 
 const Team: React.FC = () => {
   // Example data for the team members
@@ -59,6 +60,10 @@ const Team: React.FC = () => {
 
   return (
     <div className="team-page">
+      <div style={{marginLeft:"-32px"}}>
+      <Header/>
+      </div>
+      <div style={{padding:"5%"}}>
       <h1 className="team-title">Our Professional Team</h1>
       <div className="team-grid">
         {teamMembers.map((member, index) => (
@@ -72,6 +77,7 @@ const Team: React.FC = () => {
             image= {member.image}
           />
         ))}
+      </div>
       </div>
     <Footer />
 

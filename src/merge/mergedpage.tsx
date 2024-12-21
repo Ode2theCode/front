@@ -18,7 +18,9 @@ const Dashboard: React.FC = () => {
         <Profile />
       </div>
     </div>
+    <div style={{marginTop:"70px"}}>
     <Footer />
+    </div>
     </>
   );
 };

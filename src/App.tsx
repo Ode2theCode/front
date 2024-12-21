@@ -9,6 +9,7 @@ import MergedPage from './merge/mergedpage';
 import MainGroupWindow from "./MainGroupWindow/MainGroupWindow";
 import { useEffect,useRef } from "react";
 import { ToastContainer, toast } from 'react-toastify';
+import Team from "./Team/Team";
 //import 'react-toastify/dist/ReactToastify.css';
 
 function App() {
@@ -48,6 +49,7 @@ function App() {
         <Route path="/dashboard" element={<MergedPage />} />
         <Route path="/AboutUs" element={<AboutUs Heading='About us'/>}/>
         <Route path="/main-group-window/:Title" element={<MainGroupWindow/>}/>
+        <Route path="/team" element={<Team/>}/>
       </Routes>
     </Router>
   );

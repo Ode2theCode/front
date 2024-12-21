@@ -31,7 +31,7 @@ html, body, #root {
   width: 300px;                 /* Fixed width */
   position: sticky;             /* Makes it sticky on scroll */
   top: 0;                       /* Sticks to the top */
-  height: 100vh;                /* Full viewport height */
+  height: 109vh;                /* Full viewport height */
   overflow-y: auto;             /* Scroll if content overflows */
   background-color: #f9f9f9;    /* Background color */
   /* Optional: Remove border or set to none */
