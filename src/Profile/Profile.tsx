@@ -371,8 +371,8 @@ const deleteTimeSlot = (id: number) => {
               <label className={styles.label} htmlFor="location">Location</label>
               <select id="location" value={UserLocation} onChange={(e) => setUserLocation(e.target.value)} className={styles.input} disabled={Disable}>
               <option key={0} value={""}></option>
-              {locations.map((location) => (
-                <option  value={location.neighborhoods}>
+              {locations.map((location,index) => (
+                <option key={index} value={location.neighborhoods}>
                   {Object.values(location)}
                   </option>
               ))}

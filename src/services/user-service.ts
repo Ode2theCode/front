@@ -82,6 +82,30 @@ class UserSerive {
           },params,
         });
       }
+
+      joinGroup(userToken: string, groupTitle: string) {
+        return apiClient.post(
+          `/groups/${groupTitle}/join/`,
+          {}, // Empty body
+          {
+            headers: {
+              Authorization: `Bearer ${userToken}`,
+            },
+          }
+        );
+      }
+    
+      leaveGroup(userToken: string, groupTitle: string) {
+        return apiClient.post(
+          `/groups/${groupTitle}/leave/`,
+          {}, // Empty body
+          {
+            headers: {
+              Authorization: `Bearer ${userToken}`,
+            },
+          }
+        );
+      }
     
 }
 

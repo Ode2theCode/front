@@ -46,8 +46,9 @@ function GroupProfile() {
   const [level, setLevel] = useState("");
   const[Rerender,setRerender]=useState(false);
 
-  const[ownerusername,SetOwnerusername]=useState("");
-  const[localusername,setLocalusername]=useState('');
+  const[ownerusername,SetOwnerusername]=useState("a");
+  const[localusername,setLocalusername]=useState('b');
+  const[hidden,Sethidden]=useState(true)
   const[profilePopupOpen,setprofilePopupOpen]=useState(false);
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
   
@@ -299,14 +300,14 @@ const UpdateNotice = (newNoticeContent: string) => {
         // Add this check to set isAdmin
         if (ownerusername) {
           setIsAdmin(res.data.username === ownerusername);
+          setLocalusername(res.data.username);
         }
       })
       .catch((err) => {
         console.log(err.message);
       });
   };
-    console.log("enter component");
-
+  
     
 
   
@@ -315,6 +316,7 @@ const UpdateNotice = (newNoticeContent: string) => {
     console.log("use effect1");
     if (localusername && ownerusername) {
       setIsAdmin(localusername === ownerusername);
+       Sethidden(false)
     }
     GetUserInfo();
     GetGroupInfo();
@@ -328,9 +330,6 @@ const UpdateNotice = (newNoticeContent: string) => {
     fetchTimeSlots(); // Fetch time slots when the component loads
   }, [Rerender, localusername, ownerusername]);
   
-
-
-
 
   const UpdateGroup = (newlocation: string,newlevel: string,newDescription: string,newLink:URL|undefined) => 
     {
@@ -348,7 +347,7 @@ const UpdateNotice = (newNoticeContent: string) => {
         },
       })
       .then((res) => {
-        console.log(res.data)
+        //console.log(res.data)
         setGroup((prevGroup) =>
           prevGroup
             ? {
@@ -381,14 +380,15 @@ const UpdateNotice = (newNoticeContent: string) => {
   return (
     <div>
       <div className={styles.Font}>
-        <div className={styles.profileCard}>
+        <div style={ownerusername!==localusername?{height:"600px"}:{height:"720px"}} className={styles.profileCard}>
         <div>
         <ToastContainer />
-              <IconButton  onClick={()=>setprofilePopupOpen(true)} style={{position:"absolute",marginLeft:"-65px",backgroundColor:"white",width:"35px",height:"35px",marginTop:"5px",border: "1px solid #b92d2c"}} aria-label="delete" size="large" >
+              
+              <IconButton hidden={hidden}  onClick={()=>setprofilePopupOpen(true)} style={{position:"absolute",marginLeft:"-65px",backgroundColor:"white",width:"35px",height:"35px",marginTop:"5px",border: "1px solid #b92d2c"}} aria-label="delete" size="large" >
                   <DeleteIcon style={{color:"#b92d2c"}} />
               </IconButton>
               <Popup contentStyle={{position:"absolute",top:"10%",marginLeft:"1220px",width:"300px"}} open={profilePopupOpen} onClose={()=>setprofilePopupOpen(false)} >
-                <button type="button" style={{lineHeight:"45px",marginLeft:"260px",display:"flex" }}  className="btn-close" aria-label="Close" onClick={() =>{ setprofilePopupOpen(false)}}></button>
+                <button  type="button" style={{lineHeight:"45px",marginLeft:"260px",display:"flex" }}  className="btn-close" aria-label="Close" onClick={() =>{ setprofilePopupOpen(false)}}></button>
                 <h1 style={{fontSize:"16px",alignItems:"flex-start",lineHeight:"21px"}}>Are you sure you want to delete your profile image?</h1>
                 <div style={{justifyContent:"space-evenly",display:"flex"}}>
                       <button className={styles.button2} onClick={()=>{setProfileFile(null);setProfileUrl("");
@@ -431,11 +431,11 @@ const UpdateNotice = (newNoticeContent: string) => {
           </div>
           <div style={{ height: "8px" }}></div>
           <div>
-            <label style={{cursor:"pointer"}} htmlFor="fileInput" className="custom-file-upload" >Change Profile Image</label>
+            <label hidden={hidden}  style={{cursor:"pointer"}} htmlFor="fileInput" className="custom-file-upload" >Change Profile Image</label>
             <input type="file" id="fileInput" accept="image/*" style={{ display: "none" }} onChange={HandelChangeImage} />
             <div style={{ height: "12px" }} />
             <div>
-              <button onClick={HandelUploadImage}
+              <button hidden={hidden}  onClick={HandelUploadImage}
                 style={{
                   borderRadius: "15px",
                   boxShadow: "0 0 6px #2b3147",
@@ -531,6 +531,10 @@ const UpdateNotice = (newNoticeContent: string) => {
                 Close
               </button>
             </div>
+
+<!--             <label className={styles.label} htmlFor="Notice">Notice board</label>
+            <input type="text" id="Notice" value={Notice??""} className={styles.input} onChange={(e) => setnotice(e.target.value)} disabled={Disable}/> -->
+
           </div>
         </Popup>
 
@@ -558,10 +562,10 @@ const UpdateNotice = (newNoticeContent: string) => {
 
           <div className={styles.formGroup}>
             <label className={styles.label} htmlFor="location"> Location</label>
-            <select id="location" value={Grouplocation} className={styles.input} onChange={(e) => setGrouplocation(e.target.value)} disabled={Disable}>
-              <option key={0} value={""}></option>
-              {Locations.map((loc) => (
-                <option key={Math.random()} value={loc.neighborhoods}>
+            <select id="location" value={Grouplocation||""} className={styles.input} onChange={(e) => setGrouplocation(e.target.value)} disabled={Disable}>
+              <option key={-10} value={""}></option>
+              {Locations.map((loc,index) => (
+                <option key={index} value={loc.neighborhoods}>
                   {Object.values(loc)}
                 </option>
               ))}
@@ -729,8 +733,10 @@ const UpdateNotice = (newNoticeContent: string) => {
             Manage Time Slots
           </button>
           <button
-        
-            style={{borderRadius: "15px", marginTop: "12px", boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width: "155px",}}
+
+            hidden={hidden} 
+            style={{borderRadius: "15px", marginTop: "12px", boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width: "150px",}}
+            
             className={styles.btn}
             onClick={() => {
               if (buttonText == "Save Changes") {
