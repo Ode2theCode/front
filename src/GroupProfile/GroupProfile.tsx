@@ -516,6 +516,7 @@ const UpdateNotice = (newNoticeContent: string) => {
             <div style={{ display: "flex", justifyContent: "center", gap: "10px" }}>
               {isAdmin && (
                 <button className={styles.btn}
+                hidden={hidden}
                   onClick={() => {
                     UpdateNotice(noticeContent);
                   }}
@@ -532,8 +533,6 @@ const UpdateNotice = (newNoticeContent: string) => {
               </button>
             </div>
 
-<!--             <label className={styles.label} htmlFor="Notice">Notice board</label>
-            <input type="text" id="Notice" value={Notice??""} className={styles.input} onChange={(e) => setnotice(e.target.value)} disabled={Disable}/> -->
 
           </div>
         </Popup>
