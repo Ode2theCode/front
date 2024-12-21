@@ -69,7 +69,7 @@ const LoginPage: React.FC = () => {
       })
       .catch((err) => {
         console.log(err)
-        const errorMsg = err.response?.data?.detail || "An error occurred";
+        const errorMsg = err.response?.data?.detail || err.response?.data;
         setError(errorMsg);
         setLoading(false);
         toast.error(`${errorMsg}`, {
