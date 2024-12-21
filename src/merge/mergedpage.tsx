@@ -3,9 +3,13 @@ import React from 'react';
 import GroupsPage from '../Groups/GroupsPage';
 import Profile from '../Profile/Profile';
 import './merge.css'; // We'll create this CSS file next
+import Footer from '../Footer/Footer';
+import Header from '../Header/Header';
 
 const Dashboard: React.FC = () => {
   return (
+    <>
+    <Header />
     <div className="dashboard-container">
       <div className="groups-section">
         <GroupsPage />
@@ -14,6 +18,8 @@ const Dashboard: React.FC = () => {
         <Profile />
       </div>
     </div>
+    <Footer />
+    </>
   );
 };
 

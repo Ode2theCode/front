@@ -7,14 +7,17 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Alert, CircularProgress, Dialog, DialogTitle, DialogContent, DialogActions, Button } from "@mui/material";
 import { toast, ToastContainer } from "react-toastify";
 import "./LoginPage.css";
+import Footer from "../Footer/Footer";
 
 interface resetConfirmEmail {
   email: string,
 }
 
 const schema = z.object({
-  username: z.string().min(1, { message: "This field may not be blank." }),
-  password: z.string().min(1, { message: "This field may not be blank." }),
+
+  username: z.string().min(3, { message: "Username must be at least 3 characters" }),
+  password: z.string().min(3, { message: "Password must be at least 8 characters for safety" }),
+
 });
 
 const emailSchema = z.object({
@@ -128,6 +131,7 @@ const LoginPage: React.FC = () => {
   };
 
   return (
+    <div>
     <div className="login-page">
       <div className="welcome-section"></div>
       <div className="login-section">
@@ -221,7 +225,11 @@ const LoginPage: React.FC = () => {
   </DialogContent>
 </Dialog>
 
+
     </div>
+    <Footer />
+</div>
+
   );
 };
 

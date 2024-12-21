@@ -1,5 +1,6 @@
 import React from "react";
 import "./Team.css";
+import Footer from "../Footer/Footer";
 import ProfileCard from "../ProfileCard/ProfileCard";
 
 const Team: React.FC = () => {
@@ -72,6 +73,8 @@ const Team: React.FC = () => {
           />
         ))}
       </div>
+    <Footer />
+
     </div>
   );
 };
