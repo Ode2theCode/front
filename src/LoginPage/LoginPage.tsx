@@ -13,8 +13,8 @@ interface resetConfirmEmail {
 }
 
 const schema = z.object({
-  username: z.string().min(3, { message: "Username must be at least 3 characters" }),
-  password: z.string().min(8, { message: "Password must be at least 8 characters for safety" }),
+  username: z.string().min(1, { message: "This field may not be blank." }),
+  password: z.string().min(1, { message: "This field may not be blank." }),
 });
 
 const emailSchema = z.object({
@@ -68,8 +68,8 @@ const LoginPage: React.FC = () => {
         navigate("/dashboard");
       })
       .catch((err) => {
-        console.log(err)
-        const errorMsg = err.response?.data?.detail || err.response?.data;
+        //console.log(err)
+        const errorMsg = err.response?.data?.detail || err.response?.data||err.response?.data?.password;
         setError(errorMsg);
         setLoading(false);
         toast.error(`${errorMsg}`, {
@@ -138,13 +138,13 @@ const LoginPage: React.FC = () => {
             <label htmlFor="username">Username</label>
             <input {...register("username")} className="Field" type="text" id="username" placeholder="Username" />
             <i className="fa fa-user-plus icon"></i>
-            {errors.username && <Alert severity="error">{errors.username.message}</Alert>}
+            {errors.username && <Alert style={{width:"300px"}} severity="error">{errors.username.message}</Alert>}
           </div>
           <div className="input-group">
             <label htmlFor="password">Password</label>
             <input {...register("password")} type="password" id="password" placeholder="Password" />
             <i className="fa fa-key icon"></i>
-            {errors.password && <Alert severity="error">{errors.password.message}</Alert>}
+            {errors.password && <Alert style={{width:"300px"}} severity="error">{errors.password.message}</Alert>}
           </div>
 
           <p className="forgot-password">
