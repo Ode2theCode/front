@@ -11,7 +11,7 @@ interface User {
 }
 
 const GroupDetails: React.FC = () => {
-  const userToken = localStorage.getItem("Token") ?? "";
+  const userToken = localStorage.getItem("token") ?? "";
 
   const [loggedInUser, setLoggedInUser] = useState("");
 
