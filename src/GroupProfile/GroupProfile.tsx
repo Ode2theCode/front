@@ -50,8 +50,8 @@ function GroupProfile() {
   const[localusername,setLocalusername]=useState('b');
   const[hidden,Sethidden]=useState(true)
   const[profilePopupOpen,setprofilePopupOpen]=useState(false);
-  const [isAdmin, setIsAdmin] = useState<boolean>(false);
   
+
 
 // Add these states at the top of the `GroupProfile` component
   const [timeSlots, setTimeSlots] = useState<{ id: number; day_of_week: string; start_time: number; end_time: number }[]>([]);
@@ -194,16 +194,7 @@ const UpdateNotice = (newNoticeContent: string) => {
       setNoticePopupOpen(false);
       SetDisable(true);
       SetButtonText("Edit Group Profile");
-      toast.success("Notice Updated successfully", {
-        position: "top-center",
-        autoClose: 2000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
-      });
+      
     })
     .catch((err) => {
       console.log(err.response?.data?.detail);
@@ -278,12 +269,7 @@ const UpdateNotice = (newNoticeContent: string) => {
         setProfileUrl(res.data.image);
         SetOwnerusername(res.data.owner_username);
   
-        // Add this check to set isAdmin
-        if (localusername) {
-          setIsAdmin(localusername === res.data.owner_username);
-        }
-        console.log("is Admin!!!!");
-        console.log(isAdmin);
+       
       })
       .catch((err) => {
         console.log(err.message);
@@ -297,11 +283,7 @@ const UpdateNotice = (newNoticeContent: string) => {
       .then((res) => {
         setLocalusername(res.data.username);
   
-        // Add this check to set isAdmin
-        if (ownerusername) {
-          setIsAdmin(res.data.username === ownerusername);
-          setLocalusername(res.data.username);
-        }
+
       })
       .catch((err) => {
         console.log(err.message);
@@ -313,9 +295,7 @@ const UpdateNotice = (newNoticeContent: string) => {
   
 
   useEffect(() => {
-    console.log("use effect1");
-    if (localusername && ownerusername) {
-      setIsAdmin(localusername === ownerusername);
+    if (localusername === ownerusername) {
        Sethidden(false)
     }
     GetUserInfo();
@@ -380,9 +360,9 @@ const UpdateNotice = (newNoticeContent: string) => {
   return (
     <div>
       <div className={styles.Font}>
-        <div style={ownerusername!==localusername?{height:"600px"}:{height:"720px"}} className={styles.profileCard}>
+        <div className={styles.profileCard}>
         <div>
-        <ToastContainer />
+        <ToastContainer position="top-center" newestOnTop={true}  role="alert" limit={1}/>
               
               <IconButton hidden={hidden}  onClick={()=>setprofilePopupOpen(true)} style={{position:"absolute",marginLeft:"-65px",backgroundColor:"white",width:"35px",height:"35px",marginTop:"5px",border: "1px solid #b92d2c"}} aria-label="delete" size="large" >
                   <DeleteIcon style={{color:"#b92d2c"}} />
@@ -481,7 +461,7 @@ const UpdateNotice = (newNoticeContent: string) => {
             <h2 style={{ fontSize: "20px", marginBottom: "15px", fontWeight: "bold" }}>
               Notice Board
             </h2>
-            {isAdmin ? (
+            {!hidden ? (
               <textarea
                 value={noticeContent}
                 onChange={(e) => setNoticeContent(e.target.value)}
@@ -514,7 +494,7 @@ const UpdateNotice = (newNoticeContent: string) => {
             )}
 
             <div style={{ display: "flex", justifyContent: "center", gap: "10px" }}>
-              {isAdmin && (
+              {!hidden && (
                 <button className={styles.btn}
                 hidden={hidden}
                   onClick={() => {
@@ -539,7 +519,6 @@ const UpdateNotice = (newNoticeContent: string) => {
 
           <div className={styles.formGroup}>
             <label className={styles.label} htmlFor="Group-level">Group Level</label>
-            {isAdmin ? (
               <select
                 id="Group-level"
                 value={level}
@@ -554,9 +533,7 @@ const UpdateNotice = (newNoticeContent: string) => {
                 <option value="C1">C1</option>
                 <option value="C2">C2</option>
               </select>
-            ) : (
-              <p className={styles.noticeText}>{level}</p>
-            )}
+
           </div>
 
           <div className={styles.formGroup}>
@@ -724,13 +701,7 @@ const UpdateNotice = (newNoticeContent: string) => {
     Close
   </button>
 </Popup>
-              <button
-          style={{borderRadius: "15px", marginTop: "12px", boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width: "155px",}}
-          className={styles.btn}
-            onClick={() => {setTimeSlotPopupOpen(true);fetchTimeSlots(); }}
-          >
-            Manage Time Slots
-          </button>
+
           <button
 
             hidden={hidden} 
@@ -750,6 +721,13 @@ const UpdateNotice = (newNoticeContent: string) => {
             }}
           >
             {buttonText}
+          </button>
+          <button
+          style={{borderRadius: "15px", marginTop: "12px", boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width: "155px",}}
+          className={styles.btn}
+            onClick={() => {setTimeSlotPopupOpen(true);fetchTimeSlots(); }}
+          >
+            Manage Time Slots
           </button>
         </div>
       </div>

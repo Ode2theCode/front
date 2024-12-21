@@ -97,7 +97,7 @@ const ForgotPassword: React.FC = () => {
       }}
     >
       <Header />
-      <ToastContainer />
+      <ToastContainer/>
       <div
         style={{
           display: "flex",
