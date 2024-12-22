@@ -9,7 +9,7 @@ const Dashboard: React.FC = () => {
   return (
     <>
     <Header />
-    <div >
+    <div  style={{marginTop:"-50px"}}>
     </div>
     <div className="dashboard-container">
       <div className="groups-section">
@@ -19,7 +19,7 @@ const Dashboard: React.FC = () => {
         <Profile />
       </div>
     </div>
-    <div style={{marginTop:"70px"}}>
+    <div style={{marginTop:"80px"}}>
     </div>
     </>
   );
