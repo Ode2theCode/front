@@ -418,7 +418,6 @@ const UpdateNotice = (newNoticeContent: string) => {
               <button hidden={hidden}  onClick={HandelUploadImage}
                 style={{
                   borderRadius: "15px",
-                  boxShadow: "0 0 6px #2b3147",
                   fontWeight: "bold",
                 }}
                 className={styles.btn}
@@ -437,7 +436,7 @@ const UpdateNotice = (newNoticeContent: string) => {
             <label className={styles.label} htmlFor="Notice">Notice Board</label>
             <button
               className={styles.btn}
-              style={{borderRadius: "15px", marginTop: "2px", boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width: "100px",}}
+              style={{borderRadius: "15px", marginTop: "2px",fontWeight: "bold",width: "100px",}}
               onClick={() => {
                 setNoticeContent(Notice);
                 setNoticePopupOpen(true);
@@ -500,14 +499,14 @@ const UpdateNotice = (newNoticeContent: string) => {
                   onClick={() => {
                     UpdateNotice(noticeContent);
                   }}
-                  style={{borderRadius: "15px", marginTop: "12px", boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width: "130px",}}
+                  style={{borderRadius: "15px", marginTop: "12px",fontWeight: "bold",width: "130px",}}
                 >
                   Save Changes
                 </button>
               )}
               <button className={styles.btn}
                 onClick={() => setNoticePopupOpen(false)}
-                style={{borderRadius: "15px", marginTop: "12px", boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width: "80px",}}
+                style={{borderRadius: "15px", marginTop: "12px",fontWeight: "bold",width: "80px",}}
               >
                 Close
               </button>
@@ -705,7 +704,7 @@ const UpdateNotice = (newNoticeContent: string) => {
           <button
 
             hidden={hidden} 
-            style={{borderRadius: "15px", marginTop: "12px", boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width: "150px",}}
+            style={{borderRadius: "15px", marginTop: "12px",fontWeight: "bold",width: "150px",}}
             
             className={styles.btn}
             onClick={() => {
@@ -723,7 +722,7 @@ const UpdateNotice = (newNoticeContent: string) => {
             {buttonText}
           </button>
           <button
-          style={{borderRadius: "15px", marginTop: "12px", boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width: "155px",}}
+          style={{borderRadius: "15px", marginTop: "12px",fontWeight: "bold",width: "155px",}}
           className={styles.btn}
             onClick={() => {setTimeSlotPopupOpen(true);fetchTimeSlots(); }}
           >

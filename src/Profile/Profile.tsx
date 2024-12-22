@@ -340,7 +340,7 @@ const deleteTimeSlot = (id: number) => {
               <input type="file" id="fileInput" accept="image/*" style={{ display: "none"}} onChange={HandelImageChange}/>
               <div style={{height:"12px"}}/>
                   <div>
-                      <button onClick={HandelImageUpload} style={{borderRadius: "15px",boxShadow: "0 0 6px #2b3147",fontWeight: "bold"}} className={styles.btn}>Upload</button>
+                      <button onClick={HandelImageUpload} style={{borderRadius: "15px",fontWeight: "bold"}} className={styles.btn}>Upload</button>
                   </div>
               
               </div>
@@ -390,7 +390,7 @@ const deleteTimeSlot = (id: number) => {
               SetDisable((prevState) => !prevState);
               setBtnText(BtnText === "Edit Your Profile" ? "Save Changes" : "Edit Your Profile");
             }}
-            style={{borderRadius: "15px",marginTop: "12px",boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width:"150px"}}
+            style={{borderRadius: "15px",marginTop: "12px",fontWeight: "bold",width:"150px"}}
             className={styles.btn}
             > {BtnText}</button>
           <ToastContainer style={{marginTop:"40px"}} limit={1} position="top-center"/>
@@ -546,7 +546,7 @@ const deleteTimeSlot = (id: number) => {
   </button>
 </Popup>
               <button
-          style={{borderRadius: "15px", marginTop: "12px", boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width: "150px",}}
+          style={{borderRadius: "15px", marginTop: "12px",fontWeight: "bold",width: "150px",}}
           className={styles.btn}
             onClick={() => {setTimeSlotPopupOpen(true);fetchTimeSlots(); }}
           >
