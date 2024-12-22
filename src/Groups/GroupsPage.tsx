@@ -98,8 +98,11 @@ const GroupsPage: React.FC = () => {
       }
 
       if (response.data.results) {
-        setGroups(response.data.results);
-        setHasMoreGroups(response.data.results.length > 0);
+        const filteredResults = response.data.results.filter((group: GroupType) =>
+          group.title.toLowerCase().startsWith(searchTerm.toLowerCase())
+        );
+        setGroups(filteredResults);
+        setHasMoreGroups(filteredResults > 0);
       } else {
         setGroups([]);
         setHasMoreGroups(false);
@@ -182,7 +185,7 @@ const GroupsPage: React.FC = () => {
 
   return (
     <div className="groups-page">
-      <div className="header">
+      {/* <div className="header"> */}
         <div className="filters">
           <div className="search-container">
             <SearchIcon className="search-icon" />
@@ -236,7 +239,7 @@ const GroupsPage: React.FC = () => {
               <option value="desc">Descending</option>
             </select>
           </div>
-        </div>
+        {/* </div> */}
       </div>
 
       <div className="tabs">

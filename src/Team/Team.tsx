@@ -59,9 +59,10 @@ const Team: React.FC = () => {
   ];
 
   return (
+    <>
+    <Header/>
     <div className="team-page">
       <div style={{marginLeft:"-32px"}}>
-      <Header/>
       </div>
       <div style={{padding:"5%"}}>
       <h1 className="team-title">Our Professional Team</h1>
@@ -82,7 +83,9 @@ const Team: React.FC = () => {
     <Footer />
 
     </div>
-  );
+  
+  
+  </>);
 };
 
 export default Team;
