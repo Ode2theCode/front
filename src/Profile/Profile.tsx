@@ -555,8 +555,8 @@ const deleteTimeSlot = (id: number) => {
 
           <div>
               <span onClick={()=>SetPassPopupOpen(true)} className={styles.ResetPass}>Change Password</span>
-              <Popup contentStyle={{ width: '500px',height:"500px" }} position="center center" onClose={()=>SetPassPopupOpen(false)} open={PassPopupOpen} >
-                <Button style={{color:"black"}} onClick={()=>SetPassPopupOpen(false)}>Close</Button>
+              <Popup contentStyle={{ width: '500px',height:"520px",marginTop:"80px",borderRadius:"30px",padding:"30px" }} position="center center" onClose={()=>SetPassPopupOpen(false)} open={PassPopupOpen} >
+                <button style={{color:"black",padding:"0px",width:"20px",height:"20px"}} onClick={()=>SetPassPopupOpen(false)} className="btn-close" aria-label="Close" ></button>
                 <h1 style={{fontSize:"25px" ,marginTop:"20px",display:"flex",justifyContent:"space-evenly"}}>Change Password</h1>
                 <div style={{ marginTop: "20px", position: "relative" }}>
                       <label style={{marginTop:"40px",fontWeight:"bold",fontSize:"16px"}} className={styles.label} htmlFor="oldpass">Current Password</label>
@@ -582,7 +582,7 @@ const deleteTimeSlot = (id: number) => {
                       </svg>
                 </div>
                 <div>
-                      <button className={styles.btn} style={{borderRadius: "15px",boxShadow: "0 0 6px #2b3147",width:"150px",fontWeight: "bold",marginLeft:"170px",marginTop:"35px"}}
+                      <button className={styles.btn} style={{borderRadius: "15px",width:"150px",fontWeight: "bold",marginLeft:"160px",marginTop:"27px"}}
                       onClick={()=>{
                         if(NewPass!=ConfirmPass)
                         {
