@@ -8,8 +8,8 @@ import Header from '../Header/Header';
 const Dashboard: React.FC = () => {
   return (
     <>
-    <div style={{marginTop:"80px"}}>
     <Header />
+    <div >
     </div>
     <div className="dashboard-container">
       <div className="groups-section">
