@@ -10,7 +10,7 @@ function MainGroupWindow() {
     <>
     <Header />
     <div style={{ paddingTop: "60px" }}>
-    <div>
+    <div style={{marginRight:"-6px",marginTop:"-30px"}}>
         <GroupProfile/>
     </div>
     <div className={styles.Groupmember}>
