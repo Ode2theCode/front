@@ -393,7 +393,8 @@ const deleteTimeSlot = (id: number) => {
             style={{borderRadius: "15px",marginTop: "12px",boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width:"150px"}}
             className={styles.btn}
             > {BtnText}</button>
-          <ToastContainer />
+          <ToastContainer style={{marginTop:"40px"}} limit={1} position="top-center"/>
+
 
 <Popup
   open={timeSlotPopupOpen}
