@@ -360,7 +360,7 @@ const UpdateNotice = (newNoticeContent: string) => {
   return (
     <div>
       <div className={styles.Font}>
-        <div className={styles.profileCard}>
+        <div className={styles.profileCard} style={hidden?{height:"650px"}:{height:"760px"}}>
         <div>
         <ToastContainer position="top-center" newestOnTop={true}  role="alert" limit={1}/>
               
