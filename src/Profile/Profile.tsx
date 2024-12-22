@@ -10,7 +10,6 @@ import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import DeleteIcon from '@mui/icons-material/Delete';
-import Footer from "../Footer/Footer";
 
 
 interface UserProp {
