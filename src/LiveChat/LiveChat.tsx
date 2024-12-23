@@ -1,9 +1,9 @@
-import React, { useRef, useEffect, useState } from 'react';
-import styles from './LiveChat.module.css';
+import React, { useEffect, useRef, useState } from "react";
+import styles from "./LiveChat.module.css";
 
 interface Message {
-  content: string;
-  sender__username: string;
+  message : string;
+  username: string;
   timestamp: string;
 }
 
@@ -12,44 +12,69 @@ const LiveChat = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
 
+  const chatBoxRef = useRef<HTMLDivElement>(null);
+
+  
   useEffect(() => {
     if (socketRef.current) return;
 
     const token = localStorage.getItem("token") ?? "";
-    const socket = new WebSocket(`wss://freediscussion.liara.run/ws/chat/group3/${token}/`);
+    const socket = new WebSocket(
+      `wss://freediscussion.liara.run/ws/chat/Torokhodakarkon/${token}/`
+    );
     socketRef.current = socket;
 
+    
     socket.onopen = () => {
-      console.log('WebSocket connection established.');
+      console.log("WebSocket connection established.");
     };
 
+    
     socket.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-  
+      const data = JSON.parse(event.data);
+
+      if ( Array.isArray(data.messages)) {
         
-        if (data.messages) {
-          setMessages((prev) => [...prev, ...data.messages]);
-        } else if (data.content) {
-          setMessages((prev) => [...prev, data]);
-        }
-      };
-
-
-    socket.onclose = (event) => {
-      console.log('WebSocket connection closed:', event.code, event.reason);
+        
+        setMessages(data.messages.reverse());
+      } else{
+        console.log("data: ", data)
+        
+        setMessages((prevMessages) => [...prevMessages, data]);
+      }
     };
+
+    
+    socket.onclose = (event) => {
+      console.log("WebSocket connection closed:", event.code, event.reason);
+    };
+
+    
 
     
   }, []);
 
+  
+  useEffect(() => {
+    chatBoxRef.current?.scrollTo({
+      top: chatBoxRef.current.scrollHeight,
+      behavior: "smooth",
+    });
+  }, [messages]);
+
+  
   const sendMessage = () => {
     if (!socketRef.current || socketRef.current.readyState !== WebSocket.OPEN) {
-      console.error('WebSocket is not open.');
+      console.error("WebSocket is not open.");
       return;
     }
 
-    const messageData = { content: input };
-    socketRef.current.send(JSON.stringify(messageData));
+    const messageData = {message : input}
+    
+    socketRef.current.send(JSON.stringify( messageData));
+
+    
+    
 
     
     setInput("");
@@ -57,10 +82,13 @@ const LiveChat = () => {
 
   return (
     <div className={styles.chatContainer}>
-      <div className={styles.messageBox}>
-        {messages.reverse().map((msg, index) => (
+      <div className={styles.messageBox} ref={chatBoxRef}>
+        {messages.map((msg, index) => (
           <div key={index} className={styles.message}>
-            <strong>{msg.sender__username}</strong>: {msg.content} <span className="timestamp">{new Date(msg.timestamp).toLocaleTimeString()}</span>
+            <strong>{msg.username}</strong>: {msg.message }{" "}
+            <span className={styles.timestamp}>
+              {new Date(msg.timestamp).toLocaleTimeString()}
+            </span>
           </div>
         ))}
       </div>
@@ -70,7 +98,7 @@ const LiveChat = () => {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Type a message"
-          className="input-field"
+          className={styles.inputField}
         />
         <button onClick={sendMessage} className={styles.sendButton}>
           Send
