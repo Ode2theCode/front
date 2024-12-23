@@ -72,7 +72,7 @@ const GroupsPage: React.FC = () => {
       const params: Record<string, any> = {
         ordering: sortOrder === 'asc' ? sortField : `-${sortField}`, // Adjust ordering based on sort order
         page: currentPage,
-        page_size: 1,
+        page_size: 4,
       };
 
       if (searchTerm.trim()) {
@@ -102,7 +102,7 @@ const GroupsPage: React.FC = () => {
           group.title.toLowerCase().startsWith(searchTerm.toLowerCase())
         );
         setGroups(filteredResults);
-        setHasMoreGroups(filteredResults > 0);
+        setHasMoreGroups(filteredResults.length > 0);
       } else {
         setGroups([]);
         setHasMoreGroups(false);
@@ -124,6 +124,7 @@ const GroupsPage: React.FC = () => {
 
   const goToNextPage = () => {
     if (hasMoreGroups) {
+      
       setCurrentPage((prev) => prev + 1);
     }
   };
@@ -148,10 +149,9 @@ const GroupsPage: React.FC = () => {
   });
 
   // Handler for joining or leaving a group
-  const handleGroupAction = async (groupTitle: string, action: 'join' | 'leave') => {
+  const handleGroupAction = async (group: GroupType, action: 'join' | 'leave') => {
     try {
       const userToken = localStorage.getItem('token');
-
       if (!userToken) {
         setError('User is not authenticated. Please log in.');
         return;
@@ -160,9 +160,17 @@ const GroupsPage: React.FC = () => {
       setLoading(true);
 
       if (action === 'join') {
-        await UserService.joinGroup(userToken, groupTitle);
+        let res;
+        res = await UserService.joinGroup(userToken, group.title);
+        // if(res.data === 'req'){
+        //   setGroups((prevGroups) =>
+        //     prevGroups.map((g) =>
+        //       g.id === group.id ? { ...g, requested: true } : g
+        //     )
+        //   );
+        // }
       } else if (action === 'leave') {
-        await UserService.leaveGroup(userToken, groupTitle);
+        await UserService.leaveGroup(userToken, group.title);
       }
 
       // After joining or leaving, re-fetch the groups to update the list
@@ -291,12 +299,12 @@ const GroupsPage: React.FC = () => {
               time={new Date(group.created_at).toLocaleString()}
               avatarUrl="https://mr.assets.gameloft.com/images/hi-res/section3/minion-bob.png"
               actionLabel={
-                activeTab === 'myGroups' ? 'Leave' : activeTab === 'suggestions' || activeTab === 'allGroups' ? 'Join' : undefined
+                activeTab === 'myGroups' ? 'Leave'  : activeTab === 'suggestions' || activeTab === 'allGroups' ? 'Join' : undefined
               }
               onAction={(e) =>{
                 e.stopPropagation();
                 handleGroupAction(
-                  group.title,
+                  group,
                   activeTab === 'myGroups' ? 'leave' : 'join'
                 )
               }}
