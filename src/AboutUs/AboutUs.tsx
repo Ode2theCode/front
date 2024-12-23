@@ -1,5 +1,7 @@
 import Pic from "./Pic2.jpg";
 import styles from "./AboutUs.module.scss";
+import Footer from "../Footer/Footer";
+import Header from "../Header/Header";
 
 interface AboutUsProp {
   Heading: string;
@@ -11,6 +13,7 @@ let Txt =
 function AboutUs(props: AboutUsProp) {
   return (
     <>
+    <Header />
     <div className={styles.Font}>
       <div className={styles.TextImage}>
         <img className={styles.img} src={Pic}></img>
@@ -71,12 +74,10 @@ function AboutUs(props: AboutUsProp) {
           </p>
         </div>
       </div>
-      
 
-      <div className={styles.Footer}>
-
-      </div>
     </div>
+    <Footer />
+
     </>
   );
 }

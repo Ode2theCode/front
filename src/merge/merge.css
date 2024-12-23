@@ -16,6 +16,7 @@ html, body, #root {
   display: flex;
   height: 100vh; /* Full viewport height */
   width: 100vw;  /* Full viewport width */
+  margin-top: 70px; /* Adjust this value to match the height of your Header */
 }
 
 /* Groups section takes up remaining space */
@@ -27,10 +28,11 @@ html, body, #root {
 
 /* Profile section has fixed width and no extra space */
 .profile-section {
+  margin-right: 8px;
   width: 300px;                 /* Fixed width */
   position: sticky;             /* Makes it sticky on scroll */
   top: 0;                       /* Sticks to the top */
-  height: 100vh;                /* Full viewport height */
+  height: 109vh;                /* Full viewport height */
   overflow-y: auto;             /* Scroll if content overflows */
   background-color: #f9f9f9;    /* Background color */
   /* Optional: Remove border or set to none */
@@ -38,4 +40,17 @@ html, body, #root {
   /* Optional: Remove box shadow if present */
   box-shadow: none;
   padding: 20px;                /* Optional: Adjust padding as needed */
+}
+
+Header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 100px;
+  /* position: fixed; */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 60px; /* Define the height of the header */
+  z-index: 1000; /* Ensure it stays on top */
 }

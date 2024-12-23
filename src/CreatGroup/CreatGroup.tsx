@@ -60,7 +60,7 @@ function CreatGroup() {
                 {
                     setURLError(err.response.data["meeting_url"]?.[0]);
                     
-                    toast.error(URLError)
+                    toast.error("Invalid URL")
                     setNameError("");
                 }
                 else{
@@ -70,7 +70,7 @@ function CreatGroup() {
                     if (Title!="")
                     {
                         setNameError(err.response.data.toString());
-                        toast.error(NameError)
+                        toast.error("Group Title Already exists")
                     }
                     else{
                         toast.error("Name field may not be blanck.")
@@ -83,10 +83,10 @@ function CreatGroup() {
   return (
     
     <div>
-        <ToastContainer  position="bottom-right" newestOnTop={true} role="alert" limit={4}/>
+        <ToastContainer  position="bottom-right" newestOnTop={true} role="alert" limit={1}/>
         <button className={styles.btn} style={{width:"120px"}} onClick={()=>setPopupOpen(true)}>Create Group </button>
-        <Popup contentStyle={{ width: '500px' }} position="center center" open={popupopen} onClose={() => setPopupOpen(false)}>
-            <Button onClick={() =>{ setPopupOpen(false)}}>Close</Button>
+        <Popup contentStyle={{ width: '500px' ,height:"570px",marginTop:"80px",borderRadius:"30px",padding:"18px"}} position="center center" open={popupopen} onClose={() => setPopupOpen(false)}>
+            <button style={{padding:"0px",width:"20px",height:"20px"}}  className="btn-close" aria-label="Close" onClick={() =>{ setPopupOpen(false)}}></button>
             <div className={styles.formGroup}>
                 <label htmlFor='Name' className={styles.label}>Group Name</label>
                 <input value={Title} onChange={(e)=>setTitle(e.target.value)} id="Name" className={styles.input}></input>            
@@ -125,7 +125,7 @@ function CreatGroup() {
             <div>
                 <button onClick={
                     CreatGroup
-                } className={styles.btn} style={{marginTop:"35px",marginBottom:"25px",marginLeft:"200px",marginRight:"200px",width:"120px"}}>Creat Group</button>
+                } className={styles.btn} style={{marginTop:"1px",marginBottom:"25px",marginLeft:"190px",marginRight:"190px",width:"120px"}}>Creat Group</button>
             </div>
 
         </Popup>

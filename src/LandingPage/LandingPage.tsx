@@ -10,9 +10,13 @@ import { MdGroups } from "react-icons/md";
 import { BsFillChatLeftTextFill } from "react-icons/bs";
 import { BiHappyHeartEyes } from "react-icons/bi";
 import { ClassNames } from "@emotion/react";
+import Footer from "../Footer/Footer";
+import HeaderLanding from "../Header/HeaderLanding";
 
 const LandingPage = () => {
   return (
+    <>
+    <HeaderLanding />
     <div className={styles.LandingPage}>
       <div className={styles.FirstPage}>
         <div className={styles.Image}>
@@ -127,7 +131,10 @@ const LandingPage = () => {
           <img className={styles.img} src={PhoneImage}></img>
         </div>
       </div>
+      <Footer />
+
     </div>
+    </>
   );
 };
 

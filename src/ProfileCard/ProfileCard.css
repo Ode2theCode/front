@@ -1,0 +1,64 @@
+.profile-card {
+    width: 600px; /* Adjust width of the profile card */
+    padding: 20px;
+    padding-bottom: 50px;
+    background-color: #ffff;
+    border-radius: 8px;
+    /* box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .profile-content {
+    display: flex;
+    align-items: center; /* Align avatar and details vertically centered */
+  }
+  
+  .avatar {
+    width: 150px; /* Set width */
+    height: 150px; /* Set height */
+    border-radius: 50%; /* Make it circular */
+    object-fit: cover; /* Ensure the image covers the area */
+    margin-right: 16px; /* Space between image and text */
+  }
+
+  .details {
+    flex: 1; /* Take remaining space for details */
+    text-align: left; /* Align text to the left */
+  }
+  
+  .name {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+  
+  .role {
+    font-size: 1.2rem;
+    color: #666;
+    margin-bottom: 12px;
+  }
+  
+  .description {
+    font-size: 1rem;
+    color: #777;
+    margin-bottom: 15px;
+  }
+  
+  .icons {
+    display: flex;
+    gap: 10px; /* Space between icons */
+    margin-top: 10px;
+  }
+  
+  .social-icon {
+    font-size: 1.5rem; /* Increase icon size */
+    color: #0073b1; /* LinkedIn color example */
+    transition: transform 0.3s;
+  }
+  
+  .social-icon:hover {
+    transform: scale(1.2);
+  }
+  

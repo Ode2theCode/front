@@ -33,7 +33,7 @@ function Profile() {
 
 
     const [locations, setLocations] = useState<LocationProps[]>([]);
-    const [Error, SetError] = useState("");
+    const [Error, setError] = useState("");
     const [user, SetUser] = useState<UserProp | null>(null);
     const [BtnText, setBtnText] = useState("Edit Your Profile");
     const [Disable, SetDisable] = useState(true);
@@ -54,6 +54,126 @@ function Profile() {
     const[ConfirmPass,SetConfirmPass]=useState("");    
     const[profilePopupOpen,setprofilePopupOpen]=useState(false)
     const[render,Setrender]=useState(false);
+    
+
+// Add these states at the top of the `GroupProfile` component
+  const [timeSlots, setTimeSlots] = useState<{ id: number; day_of_week: string; start_time: number; end_time: number }[]>([]);
+  const [newTimeSlot, setNewTimeSlot] = useState<{ day_of_week: string; start_time: number; end_time: number }>({
+    day_of_week: "",
+    start_time: 0,
+    end_time: 0,
+  });
+  const [timeSlotPopupOpen, setTimeSlotPopupOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+
+  const token = localStorage.getItem("token") || "";
+
+// Fetch time slots from the API
+const fetchTimeSlots = () => {
+  setLoading(true);
+  apiClient
+    .get(`/scheduling/user-time-slots/`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+    .then((res) => {
+      setTimeSlots(res.data);
+      setLoading(false);
+    })
+    .catch((err) => {
+      console.error("Error fetching time slots:", err.message);
+      setError("Failed to fetch time slots.");
+      setLoading(false);
+    });
+};
+
+// Add a new time slot via API
+const addTimeSlot = () => {
+  if (!newTimeSlot.day_of_week || newTimeSlot.start_time >= newTimeSlot.end_time) {
+    alert("Please provide valid time slot details.");
+    return;
+  }
+
+  apiClient
+    .post(
+      `/scheduling/user-time-slots/create/`,
+      newTimeSlot,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    )
+    .then((res) => {
+      setTimeSlots((prev) => [...prev, res.data]); // Add the new time slot to the state
+      setNewTimeSlot({ day_of_week: "", start_time: 0, end_time: 0 }); // Reset input fields
+      toast.success("Time added successfully", {
+        position: "top-center",
+        autoClose: 2000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
+    })
+    .catch((err) => {
+      console.error("Error adding time slot:", err.message);
+      setError("Failed to create time slot.");
+      toast.error(err.response?.data, {
+        position: "top-center",
+        autoClose: 2000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
+    });
+};
+
+// Delete a time slot via API
+const deleteTimeSlot = (id: number) => {
+  apiClient
+    .delete(`/scheduling/user-time-slots/${id}/delete/`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+    .then(() => {
+      setTimeSlots((prev) => prev.filter((slot) => slot.id !== id)); // Remove the deleted time slot
+      toast.success("Time deleted successfully", {
+        position: "top-center",
+        autoClose: 2000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
+    })
+    .catch((err) => {
+      console.error("Error deleting time slot:", err.message);
+      setError("Failed to delete time slot.");
+      toast.error(err.response?.data, {
+        position: "top-center",
+        autoClose: 2000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
+    });
+};
+
+
   
     const HandelImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
@@ -65,7 +185,7 @@ function Profile() {
   
     const HandelImageUpload = () => {
       if (!userimagefile) {
-        SetError("Please select an image before uploading.");
+        setError("Please select an image before uploading.");
         return;
       }
   
@@ -96,7 +216,7 @@ function Profile() {
         })
         .catch((err) => {
           console.log(err.message);
-          SetError("Upload Failed. Please try again.");
+          setError("Upload Failed. Please try again.");
         });
     };
 
@@ -120,6 +240,7 @@ function Profile() {
 
     useEffect(() => {
         GetUserInfo();
+        fetchTimeSlots();
         locationService
         .Getneighborhoods()
         .then((res) => setLocations(res.data))
@@ -167,7 +288,7 @@ function Profile() {
 
     return (
       <>
-        <ToastContainer position="bottom-right" newestOnTop={true} role="alert" limit={4}/>
+        {/* <ToastContainer position="bottom-right" newestOnTop={true} role="alert" limit={4}/> */}
         <div className={styles.Font}>
           <div className={styles.profileCard}>
           <IconButton onClick={()=>setprofilePopupOpen(true)} style={{position:"absolute",marginLeft:"-65px",backgroundColor:"white",width:"35px",height:"35px",marginTop:"5px",border: "1px solid #b92d2c"}} aria-label="delete" size="large" >
@@ -204,7 +325,7 @@ function Profile() {
                             })
                             .catch((err) => {
                                 console.log(err.message);
-                                SetError(err.message);
+                                setError(err.message);
                               });
                               }}
                         style={{alignItems:"flex-start",width:"140px",height:"40px"}}>Yes</button>
@@ -218,7 +339,7 @@ function Profile() {
               <input type="file" id="fileInput" accept="image/*" style={{ display: "none"}} onChange={HandelImageChange}/>
               <div style={{height:"12px"}}/>
                   <div>
-                      <button onClick={HandelImageUpload} style={{borderRadius: "15px",boxShadow: "0 0 6px #2b3147",fontWeight: "bold"}} className={styles.btn}>Upload</button>
+                      <button onClick={HandelImageUpload} style={{borderRadius: "15px",fontWeight: "bold"}} className={styles.btn}>Upload</button>
                   </div>
               
               </div>
@@ -249,8 +370,8 @@ function Profile() {
               <label className={styles.label} htmlFor="location">Location</label>
               <select id="location" value={UserLocation} onChange={(e) => setUserLocation(e.target.value)} className={styles.input} disabled={Disable}>
               <option key={0} value={""}></option>
-              {locations.map((location) => (
-                <option  value={location.neighborhoods}>
+              {locations.map((location,index) => (
+                <option key={index} value={location.neighborhoods}>
                   {Object.values(location)}
                   </option>
               ))}
@@ -268,13 +389,173 @@ function Profile() {
               SetDisable((prevState) => !prevState);
               setBtnText(BtnText === "Edit Your Profile" ? "Save Changes" : "Edit Your Profile");
             }}
-            style={{borderRadius: "15px",marginTop: "12px",boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width:"150px"}}
+            style={{borderRadius: "15px",marginTop: "12px",fontWeight: "bold",width:"150px"}}
             className={styles.btn}
             > {BtnText}</button>
+          <ToastContainer style={{marginTop:"40px"}} limit={1} position="top-center"/>
+
+
+<Popup
+  open={timeSlotPopupOpen}
+  onClose={() => setTimeSlotPopupOpen(false)}
+  contentStyle={{
+    width: "400px",
+    padding: "20px",
+    borderRadius: "10px",
+    boxShadow: "0 0 10px rgba(0,0,0,0.2)",
+    backgroundColor: "#fff",
+  }}
+>
+  <h2 style={{ textAlign: "center", marginBottom: "20px" }}>Manage Time Slots</h2>
+  {timeSlots.length > 0 ? (
+    <div style={{ marginBottom: "20px" }}>
+      {timeSlots.map((slot) => (
+        <div
+          key={slot.id}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginBottom: "10px",
+            padding: "10px",
+            background: "#f9f9f9",
+            borderRadius: "5px",
+          }}
+        >
+          <span>
+            {slot.day_of_week}: {slot.start_time} - {slot.end_time}
+          </span>
+          <button
+            onClick={() => deleteTimeSlot(slot.id)}
+            style={{
+              background: "red",
+              color: "white",
+              border: "none",
+              borderRadius: "5px",
+              padding: "5px 10px",
+              cursor: "pointer",
+            }}
+          >
+            Remove
+          </button>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <p>No time slots added yet.</p>
+  )}
+  <div>
+    <label style={{ display: "block", marginBottom: "5px" }}>Day of Week:</label>
+    <select
+      value={newTimeSlot.day_of_week}
+      onChange={(e) =>
+        setNewTimeSlot((prev) => ({ ...prev, day_of_week: e.target.value }))
+      }
+      style={{
+        display: "block",
+        width: "100%",
+        padding: "8px",
+        marginBottom: "10px",
+        borderRadius: "5px",
+        border: "1px solid #ccc",
+      }}
+    >
+      <option value="">Select a Day</option>
+      <option value="Monday">Monday</option>
+      <option value="Tuesday">Tuesday</option>
+      <option value="Wednesday">Wednesday</option>
+      <option value="Thursday">Thursday</option>
+      <option value="Friday">Friday</option>
+      <option value="Saturday">Saturday</option>
+      <option value="Sunday">Sunday</option>
+    </select>
+
+    <label style={{ display: "block", marginBottom: "5px" }}>Start Time:</label>
+    <input
+      type="number"
+      value={newTimeSlot.start_time || ""}
+      onChange={(e) =>
+        setNewTimeSlot((prev) => ({
+          ...prev,
+          start_time: parseInt(e.target.value, 10) || 0,
+        }))
+      }
+      placeholder="Start time (e.g., 2)"
+      style={{
+        display: "block",
+        width: "100%",
+        padding: "8px",
+        marginBottom: "10px",
+        borderRadius: "5px",
+        border: "1px solid #ccc",
+      }}
+    />
+
+    <label style={{ display: "block", marginBottom: "5px" }}>End Time:</label>
+    <input
+      type="number"
+      value={newTimeSlot.end_time || ""}
+      onChange={(e) =>
+        setNewTimeSlot((prev) => ({
+          ...prev,
+          end_time: parseInt(e.target.value, 10) || 0,
+        }))
+      }
+      placeholder="End time (e.g., 5)"
+      style={{
+        display: "block",
+        width: "100%",
+        padding: "8px",
+        marginBottom: "10px",
+        borderRadius: "5px",
+        border: "1px solid #ccc",
+      }}
+    />
+
+    <button
+      onClick={addTimeSlot}
+      style={{
+        background: "#007BFF",
+        color: "white",
+        border: "none",
+        borderRadius: "5px",
+        padding: "10px 15px",
+        cursor: "pointer",
+        width: "100%",
+        marginBottom: "10px",
+      }}
+    >
+      Add Time Slot
+    </button>
+  </div>
+
+  <button
+    onClick={() => setTimeSlotPopupOpen(false)}
+    style={{
+      background: "#6c757d",
+      color: "white",
+      border: "none",
+      borderRadius: "5px",
+      padding: "10px 15px",
+      cursor: "pointer",
+      width: "100%",
+    }}
+  >
+    Close
+  </button>
+</Popup>
+              <button
+          style={{borderRadius: "15px", marginTop: "12px",fontWeight: "bold",width: "150px",}}
+          className={styles.btn}
+            onClick={() => {setTimeSlotPopupOpen(true);fetchTimeSlots(); }}
+          >
+            Manage Time Slots
+          </button>
+
           <div>
               <span onClick={()=>SetPassPopupOpen(true)} className={styles.ResetPass}>Change Password</span>
-              <Popup contentStyle={{ width: '500px',height:"500px" }} position="center center" onClose={()=>SetPassPopupOpen(false)} open={PassPopupOpen} >
-                <Button style={{color:"black"}} onClick={()=>SetPassPopupOpen(false)}>Close</Button>
+              <Popup contentStyle={{ width: '500px',height:"520px",marginTop:"80px",borderRadius:"30px",padding:"30px" }} position="center center" onClose={()=>SetPassPopupOpen(false)} open={PassPopupOpen} >
+                <button style={{color:"black",padding:"0px",width:"20px",height:"20px"}} onClick={()=>SetPassPopupOpen(false)} className="btn-close" aria-label="Close" ></button>
                 <h1 style={{fontSize:"25px" ,marginTop:"20px",display:"flex",justifyContent:"space-evenly"}}>Change Password</h1>
                 <div style={{ marginTop: "20px", position: "relative" }}>
                       <label style={{marginTop:"40px",fontWeight:"bold",fontSize:"16px"}} className={styles.label} htmlFor="oldpass">Current Password</label>
@@ -300,7 +581,7 @@ function Profile() {
                       </svg>
                 </div>
                 <div>
-                      <button className={styles.btn} style={{borderRadius: "15px",boxShadow: "0 0 6px #2b3147",width:"150px",fontWeight: "bold",marginLeft:"170px",marginTop:"35px"}}
+                      <button className={styles.btn} style={{borderRadius: "15px",width:"150px",fontWeight: "bold",marginLeft:"160px",marginTop:"27px"}}
                       onClick={()=>{
                         if(NewPass!=ConfirmPass)
                         {
@@ -332,6 +613,7 @@ function Profile() {
               </Popup>
           </div>
           </div>
+
         </div>
       </>
     );

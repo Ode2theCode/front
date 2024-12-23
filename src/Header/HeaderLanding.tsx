@@ -1,19 +1,21 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
-const Header: React.FC = () => {
+const HeaderLanding: React.FC = () => {
   return (
     <div
       style={{
+        marginBottom: "-45px",
         display: "flex",
-        justifyContent: "space-between", // Space between app name and options
-        alignItems: "center", // Vertically centers the content
-        padding: "0.5rem 1.5rem", // Reduced padding for thinner height
-        backgroundColor: "#ebaf8d", // Purple background
-        position: "fixed", // Makes the header stay on top
+        justifyContent: "space-between",
+        alignItems: "center",
+        padding: "0.5rem 1.5rem",
+        backgroundColor: "#ebaf8d",
         width: "100%",
+        margin: "0", // Remove any unwanted margin
+        boxSizing: "border-box",
+        position: "relative", // Ensure it's part of normal document flow
         top: 0,
-        zIndex: 1000, // Ensures it's above other elements
       }}
     >
       {/* App Name with Icon */}
@@ -31,7 +33,7 @@ const Header: React.FC = () => {
           style={{
             textDecoration: "none",
             color: "black",
-            fontSize: "1.2rem", // Reduced font size
+            fontSize: "1.2rem",
             fontWeight: "bold",
           }}
         >
@@ -42,7 +44,7 @@ const Header: React.FC = () => {
           style={{
             textDecoration: "none",
             color: "black",
-            fontSize: "1.2rem", // Reduced font size
+            fontSize: "1.2rem",
             fontWeight: "bold",
           }}
         >
@@ -53,24 +55,23 @@ const Header: React.FC = () => {
           style={{
             textDecoration: "none",
             color: "black",
-            fontSize: "1.2rem", // Reduced font size
+            fontSize: "1.2rem",
             fontWeight: "bold",
           }}
         >
           Teams
         </Link>
-        {/* Login and Sign Up Buttons */}
         <div style={{ display: "flex", gap: "0.8rem" }}>
           <Link
-            to="/"
+            to="/login"
             style={{
               textDecoration: "none",
               backgroundColor: "black",
-              color: "#ebaf8d", // Matches the purple background
-              fontSize: "1.2rem", // Reduced font size
+              color: "#ebaf8d",
+              fontSize: "1.2rem",
               fontWeight: "bold",
-              padding: "0.4rem 1rem", // Reduced padding
-              borderRadius: "15px", // Slightly smaller border radius
+              padding: "0.4rem 1rem",
+              borderRadius: "15px",
             }}
           >
             Login
@@ -80,10 +81,10 @@ const Header: React.FC = () => {
             style={{
               textDecoration: "none",
               color: "black",
-              fontSize: "1.2rem", // Reduced font size
+              fontSize: "1.2rem",
               fontWeight: "bold",
-              padding: "0.4rem 1rem", // Reduced padding
-              borderRadius: "15px", // Slightly smaller border radius
+              padding: "0.4rem 1rem",
+              borderRadius: "15px",
               border: "2px solid black",
             }}
           >
@@ -95,4 +96,4 @@ const Header: React.FC = () => {
   );
 };
 
-export default Header;
+export default HeaderLanding;
