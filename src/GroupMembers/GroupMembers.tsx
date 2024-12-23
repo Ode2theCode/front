@@ -139,7 +139,7 @@ const GroupDetails: React.FC = () => {
         } else {
           setRequested(res.data.results);
         }
-      });
+      });   
   };
 
   const previous = () => {
