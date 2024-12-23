@@ -16,7 +16,8 @@
 
 .liveChat
 {
-    @apply absolute top-20 ml-9 ;
+    @apply static top-96 ml-9 ;
+    margin-top: -1160px;
     
 }
 
