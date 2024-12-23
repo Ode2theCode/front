@@ -14,7 +14,7 @@ const HeaderLanding: React.FC = () => {
         width: "100%",
         margin: "0", // Remove any unwanted margin
         boxSizing: "border-box",
-        position: "relative", // Ensure it's part of normal document flow
+        position: "fixed", // Ensure it's part of normal document flow
         top: 0,
       }}
     >
