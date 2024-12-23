@@ -7,6 +7,7 @@ import AboutUs from './AboutUs/AboutUs';
 import LandingPage from './LandingPage/LandingPage';
 import MergedPage from './merge/mergedpage';
 import MainGroupWindow from "./MainGroupWindow/MainGroupWindow";
+import LiveChat from "./LiveChat/LiveChat";
 import { useEffect,useRef, useState } from "react";
 import { ToastContainer, toast } from 'react-toastify';
 import Team from "./Team/Team";
@@ -14,6 +15,7 @@ import userService from "./services/user-service";
 import apiClient from "./services/api-client";
 import CircularProgress from "@mui/material/CircularProgress";
 //import 'react-toastify/dist/ReactToastify.css';
+
 
 function App() {
   const socketRef = useRef<WebSocket | null>(null);
@@ -108,6 +110,7 @@ function App() {
         <Route path="/reset-password" element={<ForgotPassword />} />
         <Route path="/dashboard" element={<MergedPage />} />
         <Route path="/AboutUs" element={<AboutUs Heading='About us'/>}/>
+        <Route path="/live-chat" element={<LiveChat />} />
         <Route path="/main-group-window/:Title" element={<PrivateRoute />}/>
         <Route path="/team" element={<Team/>}/>
       </Routes>
