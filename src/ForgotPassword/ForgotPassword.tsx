@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom"; // Import useParams
-import { Link } from "react-router-dom";
 import ResetPasswordGif from "../gif/R.gif";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -36,6 +35,7 @@ const ForgotPassword: React.FC = () => {
   const onSubmit = (data: FormData) => {
     const newPassword = (document.querySelector("#newPassword") as HTMLInputElement).value;
     const confirmPassword = (document.querySelector("#confirmPassword") as HTMLInputElement).value;
+    console.log(data)
 
     if (newPassword !== confirmPassword) {
       const errorMsg = "Passwords do not match";
@@ -54,7 +54,7 @@ const ForgotPassword: React.FC = () => {
     }
     userService
     .resetPassword({password:newPassword}, param1 || "default", param2 || "default")
-    .then((res)=>{    
+    .then(()=>{    
       console.log("Password reset successfully");
       toast.success("Password reset successfully!", {
         position: "top-center",
@@ -80,7 +80,7 @@ const ForgotPassword: React.FC = () => {
         theme: "light",
       });
     });
-
+    console.log(error)
   };
 
   return (

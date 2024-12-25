@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import styles from "./CreatGroup.module.scss";
 import Popup from 'reactjs-popup';
 import 'reactjs-popup/dist/index.css';
-import { Alert, Button } from '@mui/material';
 import locationService from '../services/location-service';
 import apiClient from '../services/api-client';
 import { useNavigate } from 'react-router-dom';
@@ -23,8 +22,6 @@ function CreatGroup() {
     const[Location,setLocation]=useState("");
     const[Link,setLink]=useState('');
     const[locations,setLocations]=useState<locationProp[]>([])
-    const[URLError,setURLError]=useState("");
-    const[NameError,setNameError]=useState("");
     const navigate=useNavigate();
 
     useEffect(() => {
@@ -53,23 +50,18 @@ function CreatGroup() {
                 Authorization: `Bearer ${localStorage.getItem("token")}`,
             }
         })
-         .then(res=>{console.log(res.data),setURLError(""),setNameError(""), navigate(`/main-group-window/${Title}`);})
+         .then(res=>{console.log(res.data),navigate(`/main-group-window/${Title}`);})
          .catch(err=>{console.log(err); 
             if(err.response&& err.response.data){
                 if (err.response.data["meeting_url"] && Array.isArray(err.response.data["meeting_url"]))
                 {
-                    setURLError(err.response.data["meeting_url"]?.[0]);
-                    
                     toast.error("Invalid URL")
-                    setNameError("");
                 }
                 else{
                     
-                    
-                    setURLError("");
                     if (Title!="")
                     {
-                        setNameError(err.response.data.toString());
+
                         toast.error("Group Title Already exists")
                     }
                     else{

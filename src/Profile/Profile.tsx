@@ -4,7 +4,7 @@ import userService from "../services/user-service";
 import locationService from "../services/location-service";
 import apiClient from "../services/api-client";
 import Popup from "reactjs-popup";
-import { Button, IconButton } from "@mui/material";
+import {  IconButton } from "@mui/material";
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import { ToastContainer, toast } from 'react-toastify';
@@ -33,7 +33,6 @@ function Profile() {
 
 
     const [locations, setLocations] = useState<LocationProps[]>([]);
-    const [Error, setError] = useState("");
     const [user, SetUser] = useState<UserProp | null>(null);
     const [BtnText, setBtnText] = useState("Edit Your Profile");
     const [Disable, SetDisable] = useState(true);
@@ -64,14 +63,13 @@ function Profile() {
     end_time: 0,
   });
   const [timeSlotPopupOpen, setTimeSlotPopupOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
+  
 
 
   const token = localStorage.getItem("token") || "";
 
 // Fetch time slots from the API
 const fetchTimeSlots = () => {
-  setLoading(true);
   apiClient
     .get(`/scheduling/user-time-slots/`, {
       headers: {
@@ -80,12 +78,10 @@ const fetchTimeSlots = () => {
     })
     .then((res) => {
       setTimeSlots(res.data);
-      setLoading(false);
     })
     .catch((err) => {
       console.error("Error fetching time slots:", err.message);
-      setError("Failed to fetch time slots.");
-      setLoading(false);
+
     });
 };
 
@@ -122,7 +118,6 @@ const addTimeSlot = () => {
     })
     .catch((err) => {
       console.error("Error adding time slot:", err.message);
-      setError("Failed to create time slot.");
       toast.error(err.response?.data, {
         position: "top-center",
         autoClose: 2000,
@@ -159,7 +154,6 @@ const deleteTimeSlot = (id: number) => {
     })
     .catch((err) => {
       console.error("Error deleting time slot:", err.message);
-      setError("Failed to delete time slot.");
       toast.error(err.response?.data, {
         position: "top-center",
         autoClose: 2000,
@@ -185,7 +179,7 @@ const deleteTimeSlot = (id: number) => {
   
     const HandelImageUpload = () => {
       if (!userimagefile) {
-        setError("Please select an image before uploading.");
+        console.log("Please select an image before uploading.");
         return;
       }
   
@@ -216,7 +210,6 @@ const deleteTimeSlot = (id: number) => {
         })
         .catch((err) => {
           console.log(err.message);
-          setError("Upload Failed. Please try again.");
         });
     };
 
@@ -325,7 +318,7 @@ const deleteTimeSlot = (id: number) => {
                             })
                             .catch((err) => {
                                 console.log(err.message);
-                                setError(err.message);
+                                
                               });
                               }}
                         style={{alignItems:"flex-start",width:"140px",height:"40px"}}>Yes</button>
