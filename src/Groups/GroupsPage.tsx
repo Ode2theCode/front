@@ -160,8 +160,8 @@ const GroupsPage: React.FC = () => {
       setLoading(true);
 
       if (action === 'join') {
-        let res;
-        res = await UserService.joinGroup(userToken, group.title);
+        //let res;
+        await UserService.joinGroup(userToken, group.title);
         // if(res.data === 'req'){
         //   setGroups((prevGroups) =>
         //     prevGroups.map((g) =>

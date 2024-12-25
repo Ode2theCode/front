@@ -1,4 +1,3 @@
-import React from "react";
 import styles from "./LandingPage.module.css";
 import LandingPagephoto1 from "./LandingPage.png";
 import PhoneImage from "./PhoneImage.png";
@@ -9,7 +8,6 @@ import { CgProfile } from "react-icons/cg";
 import { MdGroups } from "react-icons/md";
 import { BsFillChatLeftTextFill } from "react-icons/bs";
 import { BiHappyHeartEyes } from "react-icons/bi";
-import { ClassNames } from "@emotion/react";
 import Footer from "../Footer/Footer";
 import HeaderLanding from "../Header/HeaderLanding";
 

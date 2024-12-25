@@ -1,15 +1,5 @@
-import { useForm } from "react-hook-form";
 import "./SuccessPage.css";
-import {
-  Alert,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  TextField,
-  Button,
-} from "@mui/material";
+
 
 const SuccessPage = () => {
   return (
