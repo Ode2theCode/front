@@ -29,7 +29,7 @@ const HeaderLanding: React.FC = () => {
 
       <nav style={{display: "flex",flexWrap: "wrap", gap:"1.4rem", alignItems:"center",justifyContent:"center", width: "100%",maxWidth: "600px"}}>
         <Link
-          to="/dashboard"
+          to="/"
           style={{
             textDecoration: "none",
             color: "black",
