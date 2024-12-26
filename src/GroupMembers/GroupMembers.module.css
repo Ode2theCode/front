@@ -12,7 +12,8 @@
 }
 
 .button{
-    @apply bg-[rgb(235,175,141)] hover:bg-[rgb(198,111,92)] text-black font-bold py-2 px-4 rounded-full m-2 
+    @apply bg-[#6b8f93] hover:bg-[#7a9a9d] text-white font-bold py-2 px-4  m-2 ;
+    border-radius: 16px
 }
 .buttons{
     @apply flex flex-row 
@@ -24,7 +25,10 @@
 }
 
 .ListItem{
-    @apply   m-4  rounded-full h-14 flex flex-row text-black font-bold text-base align-middle justify-between w-11/12 
+    @apply   m-4  h-14 flex flex-row text-black font-bold text-base align-middle justify-between w-11/12 ;
+    border-bottom:0.1vw solid lightgray;
+    
+    
 }
 
 .line{
@@ -40,7 +44,7 @@
 }
 
 .HandleButton {
-    @apply bg-[rgb(235,175,141)] hover:bg-[rgb(198,111,92)] text-black font-bold py-2 px-4 rounded-full h-6 text-sm w-20 m-1  flex items-center justify-center text-center;
+    @apply bg-[#6b8f93] hover:bg-[#7a9a9d] text-white font-bold py-2 px-4 rounded-full h-6 text-sm w-20 m-1  flex items-center justify-center text-center;
   }
 
 .paginateButtons{
@@ -53,7 +57,7 @@
 }
 
 .profile{
-    @apply  mb-2 mr-2  w-11 h-11
+    @apply  mb-2 mr-2  w-11 h-11 bg-gray-400 rounded-full
 }
 
 .image{

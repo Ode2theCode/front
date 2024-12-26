@@ -41,7 +41,6 @@ function GroupProfile() {
 
   const [buttonText, SetButtonText] = useState("Edit Group Profile");
   const [Disable, SetDisable] = useState(true);
-  const [Error, setError] = useState("");
   const [group, setGroup] = useState<GroupProp | null>(null);
   const [level, setLevel] = useState("");
   const[Rerender,setRerender]=useState(false);
@@ -61,7 +60,6 @@ function GroupProfile() {
     end_time: 0,
   });
   const [timeSlotPopupOpen, setTimeSlotPopupOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [noticePopupOpen, setNoticePopupOpen] = useState<boolean>(false);
   const [noticeContent, setNoticeContent] = useState<string>("");
 
@@ -70,7 +68,6 @@ function GroupProfile() {
 
 // Fetch time slots from the API
 const fetchTimeSlots = () => {
-  setLoading(true);
   apiClient
     .get(`/scheduling/group-time-slots/${Title}/`, {
       headers: {
@@ -79,12 +76,10 @@ const fetchTimeSlots = () => {
     })
     .then((res) => {
       setTimeSlots(res.data);
-      setLoading(false);
     })
     .catch((err) => {
       console.error("Error fetching time slots:", err.message);
-      setError("Failed to fetch time slots.");
-      setLoading(false);
+
     });
 };
 
@@ -118,11 +113,9 @@ const addTimeSlot = () => {
         progress: undefined,
         theme: "light",
       });
-      setLoading(false);
     })
     .catch((err) => {
       console.log(err.response?.data);
-      setError(err.response?.data);
       toast.error(err.response?.data, {
         position: "top-center",
         autoClose: 2000,
@@ -159,7 +152,6 @@ const deleteTimeSlot = (id: number) => {
     })
     .catch((err) => {
       console.error("Error deleting time slot:", err.message);
-      setError("Failed to delete time slot.");
       toast.error(err.response?.data, {
         position: "top-center",
         autoClose: 2000,
@@ -198,7 +190,6 @@ const UpdateNotice = (newNoticeContent: string) => {
     })
     .catch((err) => {
       console.log(err.response?.data?.detail);
-      setError(err.message);
       toast.error(err.message, {
         position: "top-center",
         autoClose: 2000,
@@ -223,7 +214,7 @@ const UpdateNotice = (newNoticeContent: string) => {
   const HandelUploadImage=()=>{
       if(!ProfileFile)
       {
-          setError("Please select an image before uploading.")
+          console.log("Please select an image before uploading.")
           return;
       }
       const userToken=localStorage.getItem("token")??"";
@@ -253,7 +244,6 @@ const UpdateNotice = (newNoticeContent: string) => {
             })
             .catch((err) => {
                 console.log(err.message);
-                setError(err.message);
               });
   }
 
@@ -273,7 +263,6 @@ const UpdateNotice = (newNoticeContent: string) => {
       })
       .catch((err) => {
         console.log(err.message);
-        setError(err.message);
       });
   };
 
@@ -291,7 +280,7 @@ const UpdateNotice = (newNoticeContent: string) => {
   };
   
     
-
+  
   
 
   useEffect(() => {
@@ -353,14 +342,14 @@ const UpdateNotice = (newNoticeContent: string) => {
       })
       .catch((err) => {
         console.log(err.message);
-        setError(err.message);
+
       });
   };
 
   return (
     <div>
       <div className={styles.Font}>
-        <div className={styles.profileCard}>
+        <div className={styles.profileCard} style={hidden?{height:"650px"}:{height:"760px"}}>
         <div>
         <ToastContainer position="top-center" newestOnTop={true}  role="alert" limit={1}/>
               
@@ -400,7 +389,7 @@ const UpdateNotice = (newNoticeContent: string) => {
                             })
                             .catch((err) => {
                                 console.log(err.message);
-                                setError(err.message);
+                                
                               });
                               }}
                         style={{alignItems:"flex-start",width:"140px",height:"40px"}}>Yes</button>

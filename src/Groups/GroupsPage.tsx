@@ -156,6 +156,7 @@ const GroupsPage: React.FC = () => {
       setLoading(true);
 
       if (action === 'join') {
+
         if (group.requested) {
           // Cancel the join request
           const res = await UserService.cancelJoinRequest(userToken, group.title);
@@ -179,6 +180,7 @@ const GroupsPage: React.FC = () => {
             );
           }
         }
+
       } else if (action === 'leave') {
         await UserService.leaveGroup(userToken, group.title);
       }
