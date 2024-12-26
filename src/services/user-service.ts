@@ -94,6 +94,18 @@ class UserSerive {
           }
         );
       }
+
+      cancelJoinRequest(userToken: string, groupTitle: string) {
+        return apiClient.post(
+          `/groups/${groupTitle}/cancel/`,
+          {},
+          {
+            headers: {
+              Authorization: `Bearer ${userToken}`,
+            },
+          }
+        );
+      }
     
       leaveGroup(userToken: string, groupTitle: string) {
         return apiClient.post(
