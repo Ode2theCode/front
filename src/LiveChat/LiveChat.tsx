@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./LiveChat.module.css";
 import { useParams } from "react-router-dom";
+import axios from "axios";
+
 
 interface Message {
   message: string;
@@ -12,13 +14,26 @@ const LiveChat = () => {
   const socketRef = useRef<WebSocket | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
+  const [loggedInUser, setLoggedInUser] = useState("");
 
   const chatBoxRef = useRef<HTMLDivElement>(null);
   const { Title } = useParams<{ Title: string }>();
+  const token = localStorage.getItem("token") ?? "";
+
+  useEffect(() => {
+    axios
+      .get("https://freediscussion.liara.run/authentication/users/retrieve/", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      .then((res) => setLoggedInUser(res.data.username));
+
+  }, [])
   useEffect(() => {
     if (socketRef.current) return;
 
-    const token = localStorage.getItem("token") ?? "";
+    
     const socket = new WebSocket(
       `wss://freediscussion.liara.run/ws/chat/${Title}/${token}/`
     );
@@ -71,11 +86,10 @@ const LiveChat = () => {
         <h1>{Title}</h1>
       </div>
       <div className={styles.messageBox} ref={chatBoxRef}>
-      
         {messages.map((msg, index) => (
           <div key={index} className={styles.message}>
             <div className={styles.messageInfo}>
-              <strong>{msg.username}</strong>: {msg.message}{" "}
+              <strong>{loggedInUser === msg.username ? 'You' : msg.username}</strong>: {msg.message}{" "}
             </div>
             <span className={styles.timestamp}>
               {new Date(msg.timestamp).toLocaleTimeString()}
@@ -88,9 +102,15 @@ const LiveChat = () => {
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              sendMessage();
+            }
+          }}
           placeholder="Type a message"
           className={styles.inputField}
         />
+
         <button onClick={sendMessage} className={styles.sendButton}>
           Send
         </button>
