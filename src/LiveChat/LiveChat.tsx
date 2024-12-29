@@ -3,7 +3,6 @@ import styles from "./LiveChat.module.css";
 import { useParams } from "react-router-dom";
 import axios from "axios";
 
-
 interface Message {
   message: string;
   username: string;
@@ -28,12 +27,10 @@ const LiveChat = () => {
         },
       })
       .then((res) => setLoggedInUser(res.data.username));
-
-  }, [])
+  }, []);
   useEffect(() => {
     if (socketRef.current) return;
 
-    
     const socket = new WebSocket(
       `wss://freediscussion.liara.run/ws/chat/${Title}/${token}/`
     );
@@ -87,11 +84,22 @@ const LiveChat = () => {
       </div>
       <div className={styles.messageBox} ref={chatBoxRef}>
         {messages.map((msg, index) => (
-          <div key={index} className={styles.message}>
+          <div
+            key={index}
+            className={`${styles.message} ${
+              loggedInUser === msg.username
+                ? styles.myMessage
+                : styles.otherMessage
+            }`}
+          >
             <div className={styles.messageInfo}>
-              <strong>{loggedInUser === msg.username ? 'You' : msg.username}</strong>: {msg.message}{" "}
+              <strong>
+                {loggedInUser === msg.username ? "You" : msg.username}
+              </strong>
+              : {msg.message}
             </div>
             <span className={styles.timestamp}>
+              <div></div>
               {new Date(msg.timestamp).toLocaleTimeString()}
             </span>
           </div>
