@@ -4,11 +4,11 @@
   height: 150vh;
   display: flex;
   flex-direction: column;
-  border-radius: 15px
+  border-radius: 15px;
 }
 
-.header{
-  @apply text-center mx-5 ;
+.header {
+  @apply text-center mx-5;
 }
 
 .messageBox {
@@ -16,15 +16,27 @@
 }
 
 .message {
-  @apply mb-5 h-10 text-gray-700 w-2/3 bg-[rgb(235,175,141)] rounded flex flex-row justify-between;
+  @apply mb-2  p-2 text-gray-700 rounded flex flex-col;
+  max-width: 50%; /* Ensure messages don't take up the entire width */
+  word-wrap: break-word; /* Break long words to fit within the container */
 }
 
-.messageInfo{
-  @apply ml-3
+.otherMessage {
+  @apply bg-[rgb(235,175,141)] ;
 }
 
-.timestamp{
-  @apply mr-5
+.myMessage {
+  @apply bg-[#6b8f93];
+  margin-left: 560px;
+}
+
+.messageInfo {
+  @apply ml-2 mr-2;
+}
+
+.timestamp {
+  @apply text-gray-600 mt-1 flex flex-row justify-between;
+
 }
 
 .inputContainer {
@@ -38,5 +50,3 @@
 .sendButton {
   @apply bg-[rgb(235,175,141)] text-white rounded-lg px-4 py-2 hover:bg-orange-600;
 }
-
-
