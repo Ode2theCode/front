@@ -40,7 +40,7 @@
 }
 
 .inputContainer {
-  @apply flex gap-2;
+  @apply flex flex-row gap-2;
 }
 
 .inputField {
@@ -50,3 +50,11 @@
 .sendButton {
   @apply bg-[rgb(235,175,141)] text-white rounded-lg px-4 py-2 hover:bg-orange-600;
 }
+
+
+
+.emojiButton {
+  @apply bg-gray-200 text-gray-700 rounded-lg px-3 py-2 hover:bg-gray-300;
+  cursor: pointer;
+}
+
