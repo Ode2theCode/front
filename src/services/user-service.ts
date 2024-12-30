@@ -118,6 +118,10 @@ class UserSerive {
           }
         );
       }
+      error_generator(error:string) {
+        const controller = new AbortController();
+        return apiClient.get(`trigger_${error}`,{signal: controller.signal});
+      }
     
 }
 

@@ -3,7 +3,7 @@ import styles from "./CreatGroup.module.scss";
 import Popup from 'reactjs-popup';
 import 'reactjs-popup/dist/index.css';
 import locationService from '../services/location-service';
-import apiClient from '../services/api-client';
+import apiClient, { AxiosError } from '../services/api-client';
 import { useNavigate } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -28,9 +28,57 @@ function CreatGroup() {
         locationService
         .Getneighborhoods()
         .then((res) => setLocations(res.data))
-        .catch((err) => {
-            console.log(err.message);
-        });
+        .catch((error: AxiosError) => {
+            if (error.response) {
+              const statusCode = error.response.status;
+              // Navigate to the appropriate error page based on status code
+              switch (statusCode) {
+                case 400:
+                  navigate("/Error400");
+                  break;
+                case 401:
+                  navigate("/Error401");
+                  break;
+                case 403:
+                  navigate("/Error403");
+                  break;
+                case 404:
+                  navigate("/Error404");
+                  break;
+                case 500:
+                  navigate("/Error500");
+                  break;
+                default:
+                  // For other status codes, navigate to a generic error page or show a message
+                  navigate("/Error500");
+                  break;
+              }
+            } else if (error.request) {
+              // The request was made but no response was received
+              toast.error('No response received from the server.', {
+                position: "top-center",
+                autoClose: 2000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+                theme: "light",
+              });
+            } else {
+              // Something happened in setting up the request that triggered an Error
+              toast.error(`An unexpected error occurred: ${error.message}`, {
+                position: "top-center",
+                autoClose: 2000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+                theme: "light",
+              });
+            }
+          });
     
     }, []);  
     
@@ -51,9 +99,45 @@ function CreatGroup() {
             }
         })
          .then(res=>{console.log(res.data),navigate(`/main-group-window/${Title}`);})
-         .catch(err=>{console.log(err); 
-            if(err.response&& err.response.data){
-                if (err.response.data["meeting_url"] && Array.isArray(err.response.data["meeting_url"]))
+         .catch(error =>{console.log(error);     
+            if (error.response) {
+              const statusCode = error.response.status;
+              // Navigate to the appropriate error page based on status code
+              switch (statusCode) {
+                case 400:
+                  navigate("/Error400");
+                  break;
+                case 401:
+                  navigate("/Error401");
+                  break;
+                case 403:
+                  navigate("/Error403");
+                  break;
+                case 404:
+                  navigate("/Error404");
+                  break;
+                case 500:
+                  navigate("/Error500");
+                  break;
+                default:
+                  // For other status codes, navigate to a generic error page or show a message
+                  navigate("/Error500");
+                  break;
+              }
+            } else if (error.request) {
+              // The request was made but no response was received
+              toast.error('No response received from the server.', {
+                position: "top-center",
+                autoClose: 2000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+                theme: "light",
+              });
+            } else if(error.response&& error.response.data){
+                 if (error.response.data["meeting_url"] && Array.isArray(error.response.data["meeting_url"]))
                 {
                     toast.error("Invalid URL")
                 }
@@ -68,6 +152,17 @@ function CreatGroup() {
                         toast.error("Name field may not be blanck.")
                     }
                 }
+                              // Something happened in setting up the request that triggered an Error
+                toast.error(`An unexpected error occurred: ${error.message}`, {
+                    position: "top-center",
+                    autoClose: 2000,
+                    hideProgressBar: false,
+                    closeOnClick: true,
+                    pauseOnHover: true,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "light",
+                });
             }
          });
     }

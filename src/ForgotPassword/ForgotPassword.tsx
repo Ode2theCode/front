@@ -8,6 +8,7 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Header from "../Header/Header";
 import userService from "../services/user-service";
+import { useNavigate } from 'react-router-dom';
 
 const schema = z.object({
   password: z.string().min(12, { message: "Password must be at least 12 characters for safety" }),
@@ -25,6 +26,7 @@ const ForgotPassword: React.FC = () => {
   } = useForm<FormData>({ resolver: zodResolver(schema) });
 
   const [error, setError] = useState("");
+  const navigate=useNavigate();
 
   // Log uidb64 and token to the console
   useEffect(() => {
@@ -67,19 +69,58 @@ const ForgotPassword: React.FC = () => {
         theme: "light",
       });})
     
-      .catch((err)=> {
-        const errorMsg = err.response?.data?.detail || "failed to reset password";
-      toast.error(errorMsg, {
-        position: "top-center",
-        autoClose: 2000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
-      });
-    });
+      .catch((error)=> {
+        const errorMsg = error.response?.data?.detail || "failed to reset password";
+          if (error.response) {
+            const statusCode = error.response.status;
+            // Navigate to the appropriate error page based on status code
+            switch (statusCode) {
+              case 400:
+                navigate("/Error400");
+                break;
+              case 401:
+                navigate("/Error401");
+                break;
+              case 403:
+                navigate("/Error403");
+                break;
+              case 404:
+                navigate("/Error404");
+                break;
+              case 500:
+                navigate("/Error500");
+                break;
+              default:
+                // For other status codes, navigate to a generic error page or show a message
+                navigate("/Error500");
+                break;
+            }
+          } else if (error.request) {
+            // The request was made but no response was received
+            toast.error('No response received from the server.', {
+              position: "top-center",
+              autoClose: 2000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "light",
+            });
+          } else {
+            // Something happened in setting up the request that triggered an Error
+            toast.error(`An unexpected error occurred: ${errorMsg}`, {
+              position: "top-center",
+              autoClose: 2000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "light",
+            });
+          }
+        });
     console.log(error)
   };
 
