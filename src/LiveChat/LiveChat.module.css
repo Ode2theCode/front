@@ -17,8 +17,8 @@
 
 .message {
   @apply mb-2  p-2 text-gray-700 rounded flex flex-col;
-  max-width: 50%; /* Ensure messages don't take up the entire width */
-  word-wrap: break-word; /* Break long words to fit within the container */
+  max-width: 50%; 
+  word-wrap: break-word;
 }
 
 .otherMessage {
