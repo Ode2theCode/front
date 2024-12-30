@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import EmojiPicker, { EmojiClickData } from "emoji-picker-react";
-import  { useEffect, useRef, useState } from "react";
 import styles from "./LiveChat.module.css";
 import { useParams } from "react-router-dom";
 import axios from "axios";
