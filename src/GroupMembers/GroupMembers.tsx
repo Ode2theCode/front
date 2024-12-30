@@ -14,7 +14,7 @@ const GroupDetails: React.FC = () => {
 
   const userToken = localStorage.getItem("token") ?? ""; 
 
-  console.log('user token: ', userToken)
+  
 
 
   const [loggedInUser, setLoggedInUser] = useState("");

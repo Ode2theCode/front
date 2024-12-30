@@ -1,3 +1,5 @@
+import React, { useEffect, useRef, useState } from "react";
+import EmojiPicker, { EmojiClickData } from "emoji-picker-react";
 import  { useEffect, useRef, useState } from "react";
 import styles from "./LiveChat.module.css";
 import { useParams } from "react-router-dom";
@@ -14,7 +16,7 @@ const LiveChat = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loggedInUser, setLoggedInUser] = useState("");
-
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const chatBoxRef = useRef<HTMLDivElement>(null);
   const { Title } = useParams<{ Title: string }>();
   const token = localStorage.getItem("token") ?? "";
@@ -28,6 +30,7 @@ const LiveChat = () => {
       })
       .then((res) => setLoggedInUser(res.data.username));
   }, []);
+
   useEffect(() => {
     if (socketRef.current) return;
 
@@ -46,11 +49,15 @@ const LiveChat = () => {
       if (Array.isArray(data.messages)) {
         setMessages(data.messages.reverse());
       } else {
-        console.log("data: ", data);
-
         setMessages((prevMessages) => [...prevMessages, data]);
       }
     };
+
+    socket.onerror = (event) => {
+      console.log("error: ", event)
+
+    }
+    
 
     socket.onclose = (event) => {
       console.log("WebSocket connection closed:", event.code, event.reason);
@@ -77,8 +84,17 @@ const LiveChat = () => {
     setInput("");
   };
 
+  const handleEmojiClick = (emojiData: EmojiClickData) => {
+    setInput((prevInput) => prevInput + emojiData.emoji);
+  };
+
   return (
-    <div className={styles.chatContainer}>
+    <div className={styles.chatContainer} onKeyDown={(e) => {
+      if (e.key === "Escape") {
+        setShowEmojiPicker(false);
+      }
+       
+    }}>
       <div className={styles.header}>
         <h1>{Title}</h1>
       </div>
@@ -90,13 +106,16 @@ const LiveChat = () => {
               loggedInUser === msg.username
                 ? styles.myMessage
                 : styles.otherMessage
+
             }`}
           >
             <div className={styles.messageInfo}>
               <strong>
                 {loggedInUser === msg.username ? "You" : msg.username}
+
               </strong>
               : {msg.message}
+
             </div>
             <span className={styles.timestamp}>
               <div></div>
@@ -105,7 +124,20 @@ const LiveChat = () => {
           </div>
         ))}
       </div>
+      <div className={styles.InputEmoji}>
+      {showEmojiPicker && (
+          <div className={styles.emojiPicker}>
+            <EmojiPicker onEmojiClick={handleEmojiClick} />
+          </div>
+        )}
       <div className={styles.inputContainer}>
+        
+        <button
+          onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+          className={styles.emojiButton}
+        >
+          😊
+        </button>
         <input
           type="text"
           value={input}
@@ -113,7 +145,12 @@ const LiveChat = () => {
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               sendMessage();
+              setShowEmojiPicker(false);
+            } else if(e.key === "Escape") {
+              setShowEmojiPicker(false);
             }
+             
+
           }}
           placeholder="Type a message"
           className={styles.inputField}
@@ -122,6 +159,7 @@ const LiveChat = () => {
         <button onClick={sendMessage} className={styles.sendButton}>
           Send
         </button>
+      </div>
       </div>
     </div>
   );
