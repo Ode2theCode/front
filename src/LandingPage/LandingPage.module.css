@@ -1,20 +1,20 @@
 .LandingPage {
-  @apply h-[400vh] flex flex-col;
-  font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+  @apply h-[400vh]   flex flex-col;
+  font-family :'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif
 }
 
-/* Default styles remain unchanged */
-
 .FirstPage {
-  @apply h-screen bg-[rgb(235,175,141)] flex flex-row;
+  @apply h-screen bg-[rgb(235,175,141)] flex flex-row ;
+  
 }
 
 .Image {
-  @apply m-12 w-2/6 mt-32;
+  @apply m-12 w-2/6 mt-32 ;
 }
 
 .BigParagraphDiv {
   @apply m-12 w-4/6 flex flex-col ml-0 mt-32 mb-0;
+  
 }
 
 .Topic {
@@ -23,6 +23,7 @@
 
 .TopicHeader {
   @apply text-left text-7xl text-black decoration-8 m-10 mb-5;
+  
 }
 
 .TopicParagraph {
@@ -30,7 +31,7 @@
 }
 
 .Count {
-  @apply m-3 mt-0 h-1/3 flex flex-row;
+  @apply m-3 mt-0 h-1/3 flex flex-row  ;
 }
 
 .UserCount {
@@ -41,12 +42,16 @@
   @apply text-left text-4xl text-white ml-5 mt-5;
 }
 
+.GroupCountParagraph {
+  @apply text-left text-4xl text-white ml-5 mt-5;
+}
+
 .icon {
   @apply mt-3;
 }
 
 .icon2 {
-  @apply mt-3;
+  @apply mt-3
 }
 
 .GroupCount {
@@ -54,7 +59,7 @@
 }
 
 .SecondPage {
-  @apply h-screen m-12 flex flex-col;
+  @apply h-screen  m-12 flex flex-col;
 }
 
 .SecondPageColumns {
@@ -91,98 +96,4 @@
 
 .FourthPage {
   @apply h-screen m-12 flex flex-row;
-}
-
-/* Responsive styles */
-@media (max-width: 1024px) {
-  .FirstPage,
-  .SecondPage,
-  .ThirdPage,
-  .FourthPage {
-    @apply flex flex-col items-center;
-  }
-
-  .Image,
-  .Image2 {
-    @apply w-3/4 mt-10;
-  }
-
-  .BigParagraphDiv,
-  .BigParagraphDiv2 {
-    @apply w-full ml-0 text-center;
-  }
-
-  .TopicHeader,
-  .TopicHeader2 {
-    @apply text-5xl m-5;
-  }
-
-  .TopicParagraph,
-  .FeaturesParagraphs,
-  .FeaturesParagraphs2 {
-    @apply text-3xl m-5;
-  }
-
-  .Count {
-    @apply flex flex-col items-center;
-  }
-
-  .UserCount,
-  .GroupCount {
-    @apply w-full justify-center;
-  }
-
-  .SecondPageColumns {
-    @apply flex flex-col items-center;
-  }
-
-  .Features {
-    @apply w-full mb-5;
-  }
-}
-
-@media (max-width: 768px) {
-  .TopicHeader,
-  .TopicHeader2 {
-    @apply text-4xl m-5;
-  }
-
-  .TopicParagraph,
-  .FeaturesParagraphs,
-  .FeaturesParagraphs2 {
-    @apply text-2xl m-5;
-  }
-
-  .Image,
-  .Image2 {
-    @apply w-full mt-5;
-  }
-
-  .BigParagraphDiv,
-  .BigParagraphDiv2 {
-    @apply text-center w-full px-5;
-  }
-}
-
-@media (max-width: 480px) {
-  .TopicHeader,
-  .TopicHeader2 {
-    @apply text-3xl m-2;
-  }
-
-  .TopicParagraph,
-  .FeaturesParagraphs,
-  .FeaturesParagraphs2 {
-    @apply text-xl m-2;
-  }
-
-  .Image,
-  .Image2 {
-    @apply w-full mt-2;
-  }
-
-  .BigParagraphDiv,
-  .BigParagraphDiv2 {
-    @apply text-center w-full px-2;
-  }
 }
