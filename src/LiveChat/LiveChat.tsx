@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import EmojiPicker, { EmojiClickData } from "emoji-picker-react";
+import  { useEffect, useRef, useState } from "react";
 import styles from "./LiveChat.module.css";
 import { useParams } from "react-router-dom";
 import axios from "axios";
@@ -16,7 +17,6 @@ const LiveChat = () => {
   const [input, setInput] = useState("");
   const [loggedInUser, setLoggedInUser] = useState("");
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
-
   const chatBoxRef = useRef<HTMLDivElement>(null);
   const { Title } = useParams<{ Title: string }>();
   const token = localStorage.getItem("token") ?? "";
@@ -103,15 +103,22 @@ const LiveChat = () => {
           <div
             key={index}
             className={`${styles.message} ${
-              loggedInUser === msg.username ? styles.myMessage : styles.otherMessage
+              loggedInUser === msg.username
+                ? styles.myMessage
+                : styles.otherMessage
+
             }`}
           >
             <div className={styles.messageInfo}>
               <strong>
                 {loggedInUser === msg.username ? "You" : msg.username}
-              </strong>: {msg.message}
+
+              </strong>
+              : {msg.message}
+
             </div>
             <span className={styles.timestamp}>
+              <div></div>
               {new Date(msg.timestamp).toLocaleTimeString()}
             </span>
           </div>
@@ -143,10 +150,12 @@ const LiveChat = () => {
               setShowEmojiPicker(false);
             }
              
+
           }}
           placeholder="Type a message"
           className={styles.inputField}
         />
+
         <button onClick={sendMessage} className={styles.sendButton}>
           Send
         </button>

@@ -17,8 +17,10 @@
 
 .message {
   @apply mb-2  p-2 text-gray-700 rounded flex flex-col;
+
   max-width: 50%; 
   word-wrap: break-word;
+
 }
 
 .otherMessage {
@@ -50,6 +52,7 @@
 .sendButton {
   @apply bg-[rgb(235,175,141)] text-white rounded-lg px-4 py-2 hover:bg-orange-600;
 }
+
 
 
 

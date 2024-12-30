@@ -7,7 +7,6 @@ import AboutUs from './AboutUs/AboutUs';
 import LandingPage from './LandingPage/LandingPage';
 import MergedPage from './merge/mergedpage';
 import MainGroupWindow from "./MainGroupWindow/MainGroupWindow";
-import LiveChat from "./LiveChat/LiveChat";
 import { useEffect,useRef, useState } from "react";
 import { ToastContainer, toast } from 'react-toastify';
 import Team from "./Team/Team";

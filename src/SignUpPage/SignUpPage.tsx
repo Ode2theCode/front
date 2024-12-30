@@ -36,7 +36,6 @@ const SignUpPage = () => {
     handleSubmit,
     formState: { errors },
   } = useForm<FormData>({ resolver: zodResolver(schema) });
-  const [error, setError] = useState("");
   const [isLoading, setLoading] = useState(false);
   const [showVerifyEmail, setShowVerifyEmail] = useState(false);
   const [isModalOpen, setModalOpen] = useState(false);
@@ -52,7 +51,6 @@ const SignUpPage = () => {
     const confirmPassword = document.querySelector('#confirm-password') as HTMLInputElement;
     if (user.password != confirmPassword.value) {
         const errorMsg = "password dont match";
-        setError(errorMsg);
         setLoading(false);
         toast.error(`${errorMsg}`, {
           position: "top-center",
@@ -87,7 +85,6 @@ const SignUpPage = () => {
       })
       .catch((err) => {
         const errorMsg = err.response.data['non_field_errors'][0] || 'An error occurred';
-        setError(errorMsg);
         setLoading(false);
         toast.error(`${errorMsg}`, {
           position: "top-center",
@@ -135,7 +132,6 @@ const SignUpPage = () => {
       })
       .catch(() => {
         const errorMsg = `Invalid verification code.`;
-        setError(errorMsg);
         toast.error(`${errorMsg}`, {
           position: "top-center",
           autoClose: 2000,

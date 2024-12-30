@@ -4,10 +4,9 @@ import { useForm } from "react-hook-form";
 import userService from "../services/user-service";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Alert, CircularProgress, Dialog, DialogTitle, DialogContent, DialogActions, Button } from "@mui/material";
+import { Alert, CircularProgress, Dialog, DialogTitle, DialogContent } from "@mui/material";
 import { toast, ToastContainer } from "react-toastify";
 import "./LoginPage.css";
-import Footer from "../Footer/Footer";
 
 interface resetConfirmEmail {
   email: string,
@@ -36,7 +35,7 @@ const LoginPage: React.FC = () => {
     reset: resetEmailForm,
   } = useForm<EmailFormData>({ resolver: zodResolver(emailSchema) });
 
-  const [error, setError] = useState("");
+
   const [isLoading, setLoading] = useState(false);
   const [isDialogOpen, setDialogOpen] = useState(false);
   const navigate = useNavigate();
@@ -73,7 +72,6 @@ const LoginPage: React.FC = () => {
       .catch((err) => {
         //console.log(err)
         const errorMsg = err.response?.data?.detail || err.response?.data||err.response?.data?.password;
-        setError(errorMsg);
         setLoading(false);
         toast.error(`${errorMsg}`, {
           position: "top-center",
