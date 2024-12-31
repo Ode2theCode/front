@@ -1,6 +1,6 @@
 import React from "react";
 import "./ProfileCard.css";
-import { FaLinkedin, FaTelegram } from "react-icons/fa";
+import { FaGithub, FaLinkedin, FaTelegram } from "react-icons/fa";
 
 interface ProfileCardProps {
   name: string;
@@ -8,6 +8,7 @@ interface ProfileCardProps {
   description: string;
   linkedin: string;
   telegram: string;
+  github: string;
   image: string;
 }
 
@@ -17,6 +18,7 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
   description,
   linkedin,
   telegram,
+  github,
   image,
 }) => {
   return (
@@ -33,6 +35,9 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
             </a>
             <a href={telegram} className="social-icon" aria-label="Telegram">
               <FaTelegram />
+            </a>
+            <a href={github} className="social-icon" aria-label="Github">
+              <FaGithub />
             </a>
           </div>
         </div>
