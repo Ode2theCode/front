@@ -85,6 +85,7 @@ const LoginPage: React.FC = () => {
           throw new Error("Token not found in response");
         }
         localStorage.setItem("token", token);
+
         toast.success("Login Successful", {
           position: "top-center",
           autoClose: 2000,
