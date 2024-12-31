@@ -3,6 +3,7 @@ import EmojiPicker, { EmojiClickData } from "emoji-picker-react";
 import styles from "./LiveChat.module.css";
 import { useParams } from "react-router-dom";
 import axios from "axios";
+import DeleteGroup from "../DeleteGroup/DeleteGroup";
 
 interface Message {
   message: string;
@@ -94,8 +95,12 @@ const LiveChat = () => {
       }
        
     }}>
-      <div className={styles.header}>
-        <h1>{Title}</h1>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'relative' }} className={styles.header}>
+        <h1 style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)' }}>{Title}</h1>
+        <div style={{marginLeft:"auto",marginTop:"1%"}}>
+          <DeleteGroup/>
+          <div style={{height:"12px"}}/>
+        </div>
       </div>
       <div className={styles.messageBox} ref={chatBoxRef}>
         {messages.map((msg, index) => (

@@ -47,7 +47,7 @@ function GroupProfile() {
 
   const[ownerusername,SetOwnerusername]=useState("a");
   const[localusername,setLocalusername]=useState('b');
-  const[hidden,Sethidden]=useState(true)
+  const[hidden,Sethidden]=useState(true);
   const[profilePopupOpen,setprofilePopupOpen]=useState(false);
   
 

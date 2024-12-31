@@ -1,0 +1,38 @@
+
+.btn {
+    transition: all 0.3s ease-in-out;
+    font-family: "Dosis", sans-serif;
+  }
+  
+  .btn {
+    width: 100px;
+    height: 40px;
+    border-radius: 50px;
+    background-color: #6b8f93;
+    outline: none;
+    cursor: pointer;
+    border: none;
+    font-size: 16px;
+    color: white;
+  }
+  
+  .btn:hover {
+    transform: translateY(3px);
+    box-shadow: none;
+  }
+  
+  .btn:active {
+    opacity: 0.5;
+  }
+
+
+
+ .ResetPass
+ {
+    cursor: pointer;
+    line-Height:45px;
+    font-Size:14px;
+    color:Grey;
+    text-decoration:underline; 
+ }
+
