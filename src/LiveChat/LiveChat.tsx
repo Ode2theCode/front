@@ -3,6 +3,7 @@ import EmojiPicker, { EmojiClickData } from "emoji-picker-react";
 import styles from "./LiveChat.module.css";
 import { useParams } from "react-router-dom";
 import axios from "axios";
+import NoticeBoard from "../NoticeBoard/NoticeBoard";
 
 interface Message {
   message: string;
@@ -96,6 +97,7 @@ const LiveChat = () => {
     }}>
       <div className={styles.header}>
         <h1>{Title}</h1>
+        <div className="noticeButton"><NoticeBoard /></div>
       </div>
       <div className={styles.messageBox} ref={chatBoxRef}>
         {messages.map((msg, index) => (

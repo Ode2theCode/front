@@ -61,3 +61,30 @@
   cursor: pointer;
 }
 
+
+
+.title {
+  @apply text-xl font-bold; /* Keep the title styling */
+
+}
+
+.header {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: right;
+  padding: 0 20px;
+  height: 60px;
+  background-color: #f8f9fa;
+}
+
+.header h1 {
+  margin: 0;
+}
+
+.noticeButton {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+}
