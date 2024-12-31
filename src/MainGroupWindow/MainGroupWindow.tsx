@@ -10,7 +10,7 @@ function MainGroupWindow() {
       <Header />
       <div className={styles.wholePage}>
         
-    
+          
           <div style={{ marginRight: "-6px", marginTop: "-30px" }}>
             <GroupProfile />
           </div>
