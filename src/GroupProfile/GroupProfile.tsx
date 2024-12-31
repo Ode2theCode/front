@@ -249,7 +249,11 @@ const UpdateNotice = (newNoticeContent: string) => {
 
   const GetGroupInfo = () => {
     apiClient
-      .get<GroupProp>(`/groups/${Title}/`)
+      .get<GroupProp>(`/groups/${Title}/`,{
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      })
       .then((res) => {
         setGroup(res.data);
         setGrouplocation(res.data.neighborhood || "");
