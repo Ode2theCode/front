@@ -4,6 +4,7 @@ import Footer from "../Footer/Footer";
 import ProfileCard from "../ProfileCard/ProfileCard";
 import Header from "../Header/Header";
 import AmirSaeidPic from "./AmirSaeid.jpg"
+import MahzyarPic from "./Mahzyar.jpg"
 
 const Team: React.FC = () => {
   // Example data for the team members
@@ -14,7 +15,7 @@ const Team: React.FC = () => {
       description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent euism Lorem ipsum dolor sit amet.",
       linkedin: "https://www.linkedin.com/in/tina-mohammadpour-b9541627a",
       telegram: "https://t.me/tin_mp",
-      github: "unkonw",
+      github: "https://github.com/tinamohammadpour",
       image: "https://www.pngall.com/wp-content/uploads/16/Inside-Out-Sadness-PNG-Photo.png",
     },
     {
@@ -23,7 +24,7 @@ const Team: React.FC = () => {
       description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent euism Lorem ipsum dolor sit amet.",
       linkedin: "https://linkedin.com/in/amirsaeed-haftbaradaran-290a14343",
       telegram: "https://t.me/Amirsaeed7bn",
-      github: "unkonw",
+      github: "https://github.com/Amirsaeed7",
       image: AmirSaeidPic,
     },
     {
@@ -48,19 +49,19 @@ const Team: React.FC = () => {
       name: "Kian Yari",
       role: "Backend Developer",
       description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent euism Lorem ipsum dolor sit amet.",
-      linkedin: "unkown",
-      telegram: "unkown",
-      github: "unkonw",
+      linkedin: "https://www.linkedin.com/in/kian-yari-006093279?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app",
+      telegram: "https://t.me/kianyari",
+      github: "https://github.com/KianYari",
       image: "https://www.pngall.com/wp-content/uploads/16/Inside-Out-Joy-PNG-HD-Image.png",
     },
     {
       name: "Mahziar Mirazimi",
       role: "Backend Developer",
       description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent euism Lorem ipsum dolor sit amet.",
-      linkedin: "unkown",
-      telegram: "unkown",
-      github: "unkonw",
-      image: "https://mr.assets.gameloft.com/images/hi-res/section3/minion-bob.png",
+      linkedin: "https://linkedin.com/in/mahziar-mirazimi",
+      telegram: "https://t.me/SMM_1383",
+      github: "https://github.com/smm-1383/",
+      image: MahzyarPic,
     },
   ];
 
