@@ -13,6 +13,7 @@ import Team from "./Team/Team";
 import userService from "./services/user-service";
 import apiClient from "./services/api-client";
 import CircularProgress from "@mui/material/CircularProgress";
+import Profile from "./Profile/Profile";
 //import 'react-toastify/dist/ReactToastify.css';
 
 
