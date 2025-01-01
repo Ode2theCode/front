@@ -8,7 +8,7 @@ interface GroupProps {
   lastMessage: string;
   time: string;
   avatarUrl: string;
-  actionLabel?: string;
+  actionLabel?: React.ReactNode;
   onAction?: (e:MouseEvent<HTMLButtonElement>) => void;
 }
 

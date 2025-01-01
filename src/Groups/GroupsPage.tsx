@@ -1,5 +1,3 @@
-// src/GroupsPage/GroupsPage.tsx
-
 import React, { useState, useEffect, useCallback } from 'react';
 import Group from '../Group/Group';
 import './GroupsPage.css';
@@ -11,6 +9,7 @@ import { debounce } from 'lodash';
 import { CircularProgress } from '@mui/material';
 import CreatGroup from '../CreatGroup/CreatGroup';
 import { useNavigate } from 'react-router-dom';
+import apiClient from '../services/api-client';
 
 interface GroupType {
   id: number;
@@ -24,6 +23,7 @@ interface GroupType {
   private: boolean;
   member_count: string;
   requested: boolean;
+  owner_username: string; // Added to track the group's owner
 }
 
 type Tab = 'allGroups' | 'myGroups' | 'suggestions';
@@ -39,6 +39,8 @@ const GroupsPage: React.FC = () => {
   const [hasMoreGroups, setHasMoreGroups] = useState<boolean>(true);
   const [sortField, setSortField] = useState<string>('title');
   const [sortOrder, setSortOrder] = useState<string>('asc');
+  const [localUsername, setLocalUsername] = useState<string>(''); // Stores the logged-in user's username
+  const [groupOwners, setGroupOwners] = useState<{ [key: string]: string }>({}); // Stores owner usernames for each group
   const navigate = useNavigate();
   const debouncedSearchTerm = useCallback(
     debounce((value: string) => {
@@ -103,6 +105,11 @@ const GroupsPage: React.FC = () => {
         );
         setGroups(filteredResults);
         setHasMoreGroups(filteredResults.length > 0);
+
+        // Fetch owner usernames for each group
+        filteredResults.forEach((group: { title: string; }) => {
+          GetGroupInfo(group.title);
+        });
       } else {
         setGroups([]);
         setHasMoreGroups(false);
@@ -117,8 +124,44 @@ const GroupsPage: React.FC = () => {
     }
   };
 
+  const fetchUserInfo = async () => {
+    try {
+      const userToken = localStorage.getItem('token');
+      if (!userToken) {
+        setError('User is not authenticated. Please log in.');
+        return;
+      }
+
+      const response = await UserService.UserProfileInfo(userToken);
+      setLocalUsername(response.data.username); // Store the logged-in user's username
+    } catch (err: any) {
+      console.error('Error fetching user info:', err.message);
+      setError('Failed to fetch user info.');
+    }
+  };
+
+  const GetGroupInfo = (Title: string) => {
+    apiClient
+      .get(`/groups/${Title}/`, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('token')}`,
+        },
+      })
+      .then((res) => {
+        // Update the groupOwners state with the owner username for this group
+        setGroupOwners((prev) => ({
+          ...prev,
+          [Title]: res.data.owner_username,
+        }));
+      })
+      .catch((err) => {
+        console.error('Error fetching group info:', err.message);
+      });
+  };
+
   useEffect(() => {
-    fetchGroups();
+    fetchUserInfo(); // Fetch the logged-in user's information
+    fetchGroups(); // Fetch the groups
   }, [activeTab, level, searchTerm, currentPage, sortField, sortOrder]);
 
   const goToNextPage = () => {
@@ -156,11 +199,8 @@ const GroupsPage: React.FC = () => {
       setLoading(true);
 
       if (action === 'join') {
-
         if (group.requested) {
-          // Cancel the join request
           const res = await UserService.cancelJoinRequest(userToken, group.title);
-          console.log(res.data);
           if (res.data === 'Request canceled successfully') {
             setGroups((prevGroups) =>
               prevGroups.map((g) =>
@@ -169,9 +209,7 @@ const GroupsPage: React.FC = () => {
             );
           }
         } else {
-          // Send a join request
           const res = await UserService.joinGroup(userToken, group.title);
-          console.log(res.data);
           if (res.data === 'Request sent successfully') {
             setGroups((prevGroups) =>
               prevGroups.map((g) =>
@@ -180,7 +218,6 @@ const GroupsPage: React.FC = () => {
             );
           }
         }
-
       } else if (action === 'leave') {
         await UserService.leaveGroup(userToken, group.title);
       }
@@ -190,12 +227,7 @@ const GroupsPage: React.FC = () => {
       setLoading(false);
     } catch (err: any) {
       console.error('Error performing group action:', err);
-      const errorMessage =
-        err.response?.data?.detail ||
-        err.response?.data?.message ||
-        err.response?.data ||
-        'Failed to perform action on group.';
-      setError(errorMessage);
+      setError('Failed to perform action on group.');
       setLoading(false);
     }
   };
@@ -306,7 +338,9 @@ const GroupsPage: React.FC = () => {
                 time={new Date(group.created_at).toLocaleString()}
                 avatarUrl="https://mr.assets.gameloft.com/images/hi-res/section3/minion-bob.png"
                 actionLabel={
-                  activeTab === 'myGroups'
+                  groupOwners[group.title] === localUsername // Check if the user is the owner
+                    ? 'Owner' // Show "Owner" badge
+                    : activeTab === 'myGroups'
                     ? 'Leave'
                     : group.requested
                     ? 'Requested'
@@ -314,10 +348,12 @@ const GroupsPage: React.FC = () => {
                 }
                 onAction={(e) => {
                   e.stopPropagation();
-                  handleGroupAction(
-                    group,
-                    activeTab === 'myGroups' ? 'leave' : 'join'
-                  );
+                  if (groupOwners[group.title] !== localUsername) {
+                    handleGroupAction(
+                      group,
+                      activeTab === 'myGroups' ? 'leave' : 'join'
+                    );
+                  }
                 }}
               />
             </div>
