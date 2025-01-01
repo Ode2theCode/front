@@ -13,7 +13,7 @@ import Team from "./Team/Team";
 import userService from "./services/user-service";
 import apiClient from "./services/api-client";
 import CircularProgress from "@mui/material/CircularProgress";
-import Profile from "./Profile/Profile";
+import GroupProfile from "./GroupProfile/GroupProfile";
 //import 'react-toastify/dist/ReactToastify.css';
 
 
@@ -112,6 +112,7 @@ function App() {
         <Route path="/AboutUs" element={<AboutUs Heading='About us'/>}/>
         <Route path="/main-group-window/:Title" element={<PrivateRoute />}/>
         <Route path="/team" element={<Team/>}/>
+        <Route path="/profile" element={<GroupProfile/>}/>
       </Routes>
     </Router>
   );
