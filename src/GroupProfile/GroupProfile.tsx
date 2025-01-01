@@ -574,7 +574,9 @@ const UpdateNotice = (newNoticeContent: string) => {
           <span>
             {slot.day_of_week}: {slot.start_time} - {slot.end_time}
           </span>
-          <button
+          {!hidden && (
+                <button className={styles.btn}
+                hidden={hidden}
             onClick={() => deleteTimeSlot(slot.id)}
             style={{
               background: "red",
@@ -587,13 +589,14 @@ const UpdateNotice = (newNoticeContent: string) => {
           >
             Remove
           </button>
+          )}
         </div>
       ))}
     </div>
   ) : (
     <p>No time slots added yet.</p>
   )}
-  <div>
+  <div hidden={hidden}> 
     <label style={{ display: "block", marginBottom: "5px" }}>Day of Week:</label>
     <select
       value={newTimeSlot.day_of_week}
@@ -661,8 +664,10 @@ const UpdateNotice = (newNoticeContent: string) => {
       }}
     />
 
-    <button
-      onClick={addTimeSlot}
+    {!hidden && (
+        <button className={styles.btn}
+        hidden={hidden}
+        onClick={addTimeSlot}
       style={{
         background: "#007BFF",
         color: "white",
@@ -675,9 +680,9 @@ const UpdateNotice = (newNoticeContent: string) => {
       }}
     >
       Add Time Slot
-    </button>
+    </button>)}
   </div>
-
+    
   <button
     onClick={() => setTimeSlotPopupOpen(false)}
     style={{
