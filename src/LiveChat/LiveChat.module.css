@@ -61,3 +61,32 @@
   cursor: pointer;
 }
 
+
+
+.title {
+  @apply text-xl font-bold; /* Keep the title styling */
+
+}
+
+.header {
+  position: relative;
+  display: flex;
+  justify-content: center; /* Center the title horizontally */
+  align-items: center; /* Center items vertically */
+  padding: 0 20px;
+  height: 60px;
+  background-color: #f8f9fa;
+}
+
+.header h1 {
+  margin: 0;
+  flex: 1; /* Allow the title to take up available space for proper centering */
+  text-align: center; /* Ensure the title text is centered */
+}
+
+.noticeButton {
+  position: absolute;
+  right: 20px; /* Place the notice board at the rightmost */
+  top: 50%; /* Center vertically */
+  transform: translateY(-50%);
+}
