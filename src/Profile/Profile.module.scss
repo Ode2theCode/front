@@ -74,17 +74,17 @@
 
 
 .Profile{
-    width: 55%;
-    aspect-ratio: 1 / 1;
+    width: 60%;
+    //aspect-ratio: 1 / 1;
+    height: 60%;
     text-align: center;
-    margin: 0 auto;
-    //display: 'flex';
-    //align-items: 'center';
-    //justify-content: "center";    
+    margin: 0 auto; 
     background-color: #888;
-    border-radius: 500px;
-    //margin-inline-end:auto
-    
+    width: 11.5vw; 
+    height: 11.5vw;
+    border-radius: 50%; 
+    max-width: 200px; 
+    max-height: 200px;
 }
 
 .EditButton
