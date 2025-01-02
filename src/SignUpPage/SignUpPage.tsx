@@ -19,6 +19,7 @@ import { Link } from "react-router-dom";
 // import { Bounce, toast, ToastContainer } from ;
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
+import { AxiosError } from "axios";
 interface verifyEmailProps  {
   otp: string,
 }
@@ -36,7 +37,6 @@ const SignUpPage = () => {
     handleSubmit,
     formState: { errors },
   } = useForm<FormData>({ resolver: zodResolver(schema) });
-  const [error, setError] = useState("");
   const [isLoading, setLoading] = useState(false);
   const [showVerifyEmail, setShowVerifyEmail] = useState(false);
   const [isModalOpen, setModalOpen] = useState(false);
@@ -52,7 +52,6 @@ const SignUpPage = () => {
     const confirmPassword = document.querySelector('#confirm-password') as HTMLInputElement;
     if (user.password != confirmPassword.value) {
         const errorMsg = "password dont match";
-        setError(errorMsg);
         setLoading(false);
         toast.error(`${errorMsg}`, {
           position: "top-center",
@@ -85,21 +84,56 @@ const SignUpPage = () => {
         setLoading(false);
         setShowVerifyEmail(true);
       })
-      .catch((err) => {
-        const errorMsg = err.response.data['non_field_errors'][0] || 'An error occurred';
-        setError(errorMsg);
-        setLoading(false);
-        toast.error(`${errorMsg}`, {
-          position: "top-center",
-          autoClose: 2000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
-          theme: "light",
-          // transition: {Bounce},
+      .catch((error: AxiosError) => {
+        if (error.response) {
+          const statusCode = error.response.status;
+          // Navigate to the appropriate error page based on status code
+          switch (statusCode) {
+            case 400:
+              navigate("/Error400");
+              break;
+            case 401:
+              navigate("/Error401");
+              break;
+            case 403:
+              navigate("/Error403");
+              break;
+            case 404:
+              navigate("/Error404");
+              break;
+            case 500:
+              navigate("/Error500");
+              break;
+            default:
+              // For other status codes, navigate to a generic error page or show a message
+              navigate("/Error500");
+              break;
+          }
+        } else if (error.request) {
+          // The request was made but no response was received
+          toast.error('No response received from the server.', {
+            position: "top-center",
+            autoClose: 2000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "light",
           });
+        } else {
+          // Something happened in setting up the request that triggered an Error
+          toast.error(`An unexpected error occurred: ${error.message}`, {
+            position: "top-center",
+            autoClose: 2000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "light",
+          });
+        };
       });
   };
 
@@ -133,20 +167,56 @@ const SignUpPage = () => {
         closeModal();
         navigate("/success");
       })
-      .catch(() => {
-        const errorMsg = `Invalid verification code.`;
-        setError(errorMsg);
-        toast.error(`${errorMsg}`, {
-          position: "top-center",
-          autoClose: 2000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
-          theme: "light",
-          // transition: {Bounce},
+      .catch((error) => {
+        if (error.response) {
+          const statusCode = error.response.status;
+          // Navigate to the appropriate error page based on status code
+          switch (statusCode) {
+            case 400:
+              navigate("/Error400");
+              break;
+            case 401:
+              navigate("/Error401");
+              break;
+            case 403:
+              navigate("/Error403");
+              break;
+            case 404:
+              navigate("/Error404");
+              break;
+            case 500:
+              navigate("/Error500");
+              break;
+            default:
+              // For other status codes, navigate to a generic error page or show a message
+              navigate("/Error500");
+              break;
+          }
+        } else if (error.request) {
+          // The request was made but no response was received
+          toast.error('No response received from the server.', {
+            position: "top-center",
+            autoClose: 2000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "light",
           });
+        } else {
+          // Something happened in setting up the request that triggered an Error
+          toast.error(`An unexpected error occurred: ${error.message}`, {
+            position: "top-center",
+            autoClose: 2000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "light",
+          });
+        };
       });
   }
   const openModal = () => setModalOpen(true);
@@ -235,7 +305,7 @@ const SignUpPage = () => {
         </form>
 
         <p className="sign-up">
-          Already have an account? <Link to="/">Login</Link>
+          Already have an account? <Link to="/login">Login</Link>
         </p>
 
         <Dialog

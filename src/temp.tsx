@@ -4,23 +4,6 @@ import "./temp.css"; // Add your styles here
 const LoginPage: React.FC = () => {
 
 
-  // useEffect(() => {
-  //   const controller = new AbortController();
-  //   console.log('downloaded');
-  //   setLoading(true)
-  //   axios.post('https://free-discussion.liara.run/authentication/register/', {signal: controller.signal})
-  //   .then(() => {
-  //     console.log('complete');
-  //     setLoading(false);
-  //   })
-  //   .catch( (err) => {
-  //     if (err === AxiosError.ERR_NETWORK) return;
-  //     setError(err.message);
-  //     setLoading(false);});
-  //   return controller.abort(); // cleanup
-  // },[]) // executed once, not dependant on anything
-
-
   return (
     <div className="login-page">
        <div className="welcome-section">

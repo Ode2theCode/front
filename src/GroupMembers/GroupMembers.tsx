@@ -2,6 +2,9 @@ import React, { useState, useEffect } from "react";
 import styles from "./GroupMembers.module.css";
 import axios from "axios";
 import { useParams } from "react-router-dom";
+import { useNavigate } from 'react-router-dom';
+import { toast } from "react-toastify";
+
 
 
 interface User {
@@ -11,7 +14,11 @@ interface User {
 }
 
 const GroupDetails: React.FC = () => {
-  const userToken = localStorage.getItem("Token") ?? "";
+
+  const userToken = localStorage.getItem("token") ?? ""; 
+
+  
+
 
   const [loggedInUser, setLoggedInUser] = useState("");
 
@@ -21,6 +28,8 @@ const GroupDetails: React.FC = () => {
 
   const [owner_username, setOwner_username] = useState("");
   const{Title}=useParams();
+  const navigate=useNavigate();
+
 
   useEffect(() => {
     axios
@@ -122,12 +131,17 @@ const GroupDetails: React.FC = () => {
         },
       })
       .then((res) => {
-        setCurrentPageUrl(res.data.next);
-        return axios.get(res.data.next, {
-          headers: {
-            Authorization: `Bearer ${userToken}`,
-          },
-        });
+        if (res.data.next) {
+          setCurrentPageUrl(res.data.next);
+          return axios.get(res.data.next, {
+            headers: {
+              Authorization: `Bearer ${userToken}`,
+            },
+          });
+        } else {
+          // Do nothing if res.data.next is null
+          return Promise.reject("No more pages");
+        }
       })
       .then((res) => {
         if (ShowList) {
@@ -135,9 +149,12 @@ const GroupDetails: React.FC = () => {
         } else {
           setRequested(res.data.results);
         }
+      })
+      .catch((error) => {
+        console.error(error); // Optional: log an error if necessary
       });
   };
-
+  
   const previous = () => {
     axios
       .get(currentPageUrl, {
@@ -146,12 +163,17 @@ const GroupDetails: React.FC = () => {
         },
       })
       .then((res) => {
-        setCurrentPageUrl(res.data.previous);
-        return axios.get(res.data.previous, {
-          headers: {
-            Authorization: `Bearer ${userToken}`,
-          },
-        });
+        if (res.data.previous) {
+          setCurrentPageUrl(res.data.previous);
+          return axios.get(res.data.previous, {
+            headers: {
+              Authorization: `Bearer ${userToken}`,
+            },
+          });
+        } else {
+          // Do nothing if res.data.previous is null
+          return Promise.reject("No more pages");
+        }
       })
       .then((res) => {
         if (ShowList) {
@@ -159,8 +181,12 @@ const GroupDetails: React.FC = () => {
         } else {
           setRequested(res.data.results);
         }
+      })
+      .catch((error) => {
+        console.error(error); // Optional: log an error if necessary
       });
   };
+  
 
   useEffect(() => {
     if (selectedPaginate === "next") {
@@ -198,7 +224,57 @@ const GroupDetails: React.FC = () => {
       )
       .catch((error) => {
         console.error("Error accepting user:", error);
-      });
+          if (error.response) {
+            const statusCode = error.response.status;
+            // Navigate to the appropriate error page based on status code
+            switch (statusCode) {
+              case 400:
+                navigate("/Error400");
+                break;
+              case 401:
+                navigate("/Error401");
+                break;
+              case 403:
+                navigate("/Error403");
+                break;
+              case 404:
+                navigate("/Error404");
+                break;
+              case 500:
+                navigate("/Error500");
+                break;
+              default:
+                // For other status codes, navigate to a generic error page or show a message
+                navigate("/Error500");
+                break;
+            }
+          } else if (error.request) {
+            // The request was made but no response was received
+            toast.error('No response received from the server.', {
+              position: "top-center",
+              autoClose: 2000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "light",
+            });
+          } else {
+            // Something happened in setting up the request that triggered an Error
+            toast.error(`An unexpected error occurred: ${error.message}`, {
+              position: "top-center",
+              autoClose: 2000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "light",
+            });
+          }
+        });
+
     axios
       .get(`https://freediscussion.liara.run/groups/${Title}/members/`, {
         headers: {
@@ -233,6 +309,55 @@ const GroupDetails: React.FC = () => {
       )
       .catch((error) => {
         console.error("Error declining user:", error);
+        if (error.response) {
+          const statusCode = error.response.status;
+          // Navigate to the appropriate error page based on status code
+          switch (statusCode) {
+            case 400:
+              navigate("/Error400");
+              break;
+            case 401:
+              navigate("/Error401");
+              break;
+            case 403:
+              navigate("/Error403");
+              break;
+            case 404:
+              navigate("/Error404");
+              break;
+            case 500:
+              navigate("/Error500");
+              break;
+            default:
+              // For other status codes, navigate to a generic error page or show a message
+              navigate("/Error500");
+              break;
+          }
+        } else if (error.request) {
+          // The request was made but no response was received
+          toast.error('No response received from the server.', {
+            position: "top-center",
+            autoClose: 2000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "light",
+          });
+        } else {
+          // Something happened in setting up the request that triggered an Error
+          toast.error(`An unexpected error occurred: ${error.message}`, {
+            position: "top-center",
+            autoClose: 2000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "light",
+          });
+        }
       });
   };
 
@@ -260,6 +385,55 @@ const GroupDetails: React.FC = () => {
       )
       .catch((error) => {
         console.error("Error kicking user:", error);
+        if (error.response) {
+          const statusCode = error.response.status;
+          // Navigate to the appropriate error page based on status code
+          switch (statusCode) {
+            case 400:
+              navigate("/Error400");
+              break;
+            case 401:
+              navigate("/Error401");
+              break;
+            case 403:
+              navigate("/Error403");
+              break;
+            case 404:
+              navigate("/Error404");
+              break;
+            case 500:
+              navigate("/Error500");
+              break;
+            default:
+              // For other status codes, navigate to a generic error page or show a message
+              navigate("/Error500");
+              break;
+          }
+        } else if (error.request) {
+          // The request was made but no response was received
+          toast.error('No response received from the server.', {
+            position: "top-center",
+            autoClose: 2000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "light",
+          });
+        } else {
+          // Something happened in setting up the request that triggered an Error
+          toast.error(`An unexpected error occurred: ${error.message}`, {
+            position: "top-center",
+            autoClose: 2000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "light",
+          });
+        }
       });
   };
 

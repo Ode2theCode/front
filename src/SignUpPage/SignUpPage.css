@@ -31,9 +31,8 @@
   
   .heading {
     display: inline-block;
-    padding-bottom: 1px; 
     border-bottom: 5px outset #2b3147;
-  
+    padding-top: 40px;
   }
   .welcome-section h1 {
     font-size: 2rem;

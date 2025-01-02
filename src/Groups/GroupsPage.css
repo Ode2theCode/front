@@ -7,12 +7,12 @@
   height: 100%;
 }
 
-.header {
+/* .header {
   display: flex;
   justify-content: center;
   align-items: center;
   margin-bottom: 20px;
-}
+} */
 
 .search-bar {
   width: 60%;
@@ -37,6 +37,7 @@
   background-color: #ddd;
   border-radius: 25px;
   padding: 5px 15px;
+  margin-bottom: 5%;
 }
 
 .search-icon {
@@ -131,6 +132,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-bottom: 5%;
 }
 
 .level-filter label,
@@ -188,6 +190,7 @@
 
 .circular_progress {
   padding-top: 10%;
+  margin-left: 70px;
 }
 
 .loader {
@@ -300,4 +303,15 @@
 
 .group-action-button.leave-button:focus {
   box-shadow: 0 0 4px rgba(220, 53, 69, 0.5);
+}
+
+.owner-badge {
+  background-color: #d3d3d3; /* Light gray */
+  color: #555; /* Darker gray for text */
+  font-size: 12px; /* Smaller font size */
+  padding: 5px 10px; /* Adjust padding for smaller size */
+  border-radius: 5px; /* Rounded corners */
+  border: none; /* Remove border */
+  cursor: default; /* Disable pointer cursor */
+  text-transform: uppercase; /* Optional: Make text uppercase */
 }

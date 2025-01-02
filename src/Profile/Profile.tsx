@@ -4,12 +4,13 @@ import userService from "../services/user-service";
 import locationService from "../services/location-service";
 import apiClient from "../services/api-client";
 import Popup from "reactjs-popup";
-import { Button, IconButton } from "@mui/material";
+import {  IconButton } from "@mui/material";
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import DeleteIcon from '@mui/icons-material/Delete';
+import { useNavigate } from 'react-router-dom';
 
 
 interface UserProp {
@@ -33,7 +34,6 @@ function Profile() {
 
 
     const [locations, setLocations] = useState<LocationProps[]>([]);
-    const [Error, SetError] = useState("");
     const [user, SetUser] = useState<UserProp | null>(null);
     const [BtnText, setBtnText] = useState("Edit Your Profile");
     const [Disable, SetDisable] = useState(true);
@@ -54,6 +54,245 @@ function Profile() {
     const[ConfirmPass,SetConfirmPass]=useState("");    
     const[profilePopupOpen,setprofilePopupOpen]=useState(false)
     const[render,Setrender]=useState(false);
+    const navigate = useNavigate();
+
+// Add these states at the top of the `GroupProfile` component
+  const [timeSlots, setTimeSlots] = useState<{ id: number; day_of_week: string; start_time: number; end_time: number }[]>([]);
+  const [newTimeSlot, setNewTimeSlot] = useState<{ day_of_week: string; start_time: number; end_time: number }>({
+    day_of_week: "",
+    start_time: 0,
+    end_time: 0,
+  });
+  const [timeSlotPopupOpen, setTimeSlotPopupOpen] = useState(false);
+  
+
+
+  const token = localStorage.getItem("token") || "";
+
+// Fetch time slots from the API
+const fetchTimeSlots = () => {
+  apiClient
+    .get(`/scheduling/user-time-slots/`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+    .then((res) => {
+      setTimeSlots(res.data);
+    })
+    .catch((error) => {
+      if (error.response) {
+        const statusCode = error.response.status;
+        // Navigate to the appropriate error page based on status code
+        switch (statusCode) {
+          case 400:
+            navigate("/Error400");
+            break;
+          case 401:
+            navigate("/Error401");
+            break;
+          case 403:
+            navigate("/Error403");
+            break;
+          case 404:
+            navigate("/Error404");
+            break;
+          case 500:
+            navigate("/Error500");
+            break;
+          default:
+            // For other status codes, navigate to a generic error page or show a message
+            navigate("/Error500");
+            break;
+        }
+      } else if (error.request) {
+        // The request was made but no response was received
+        toast.error('No response received from the server.', {
+          position: "top-center",
+          autoClose: 2000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+        });
+      } else {
+        // Something happened in setting up the request that triggered an Error
+        toast.error(`An unexpected error occurred: ${error.message}`, {
+          position: "top-center",
+          autoClose: 2000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+        });
+      };
+    });
+};
+
+// Add a new time slot via API
+const addTimeSlot = () => {
+  if (!newTimeSlot.day_of_week || newTimeSlot.start_time >= newTimeSlot.end_time) {
+    alert("Please provide valid time slot details.");
+    return;
+  }
+
+  apiClient
+    .post(
+      `/scheduling/user-time-slots/create/`,
+      newTimeSlot,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    )
+    .then((res) => {
+      setTimeSlots((prev) => [...prev, res.data]); // Add the new time slot to the state
+      setNewTimeSlot({ day_of_week: "", start_time: 0, end_time: 0 }); // Reset input fields
+      toast.success("Time added successfully", {
+        position: "top-center",
+        autoClose: 2000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
+    })
+    .catch((error) => {
+      if (error.response) {
+        const statusCode = error.response.status;
+        // Navigate to the appropriate error page based on status code
+        switch (statusCode) {
+          case 400:
+            navigate("/Error400");
+            break;
+          case 401:
+            navigate("/Error401");
+            break;
+          case 403:
+            navigate("/Error403");
+            break;
+          case 404:
+            navigate("/Error404");
+            break;
+          case 500:
+            navigate("/Error500");
+            break;
+          default:
+            // For other status codes, navigate to a generic error page or show a message
+            navigate("/Error500");
+            break;
+        }
+      } else if (error.request) {
+        // The request was made but no response was received
+        toast.error('No response received from the server.', {
+          position: "top-center",
+          autoClose: 2000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+        });
+      } else {
+        // Something happened in setting up the request that triggered an Error
+        toast.error(error.response?.data, {
+          position: "top-center",
+          autoClose: 2000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+        });
+      };
+      
+    });
+};
+
+// Delete a time slot via API
+const deleteTimeSlot = (id: number) => {
+  apiClient
+    .delete(`/scheduling/user-time-slots/${id}/delete/`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+    .then(() => {
+      setTimeSlots((prev) => prev.filter((slot) => slot.id !== id)); // Remove the deleted time slot
+      toast.success("Time deleted successfully", {
+        position: "top-center",
+        autoClose: 2000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
+    })
+    .catch((error) => {     if (error.response) {
+      const statusCode = error.response.status;
+      // Navigate to the appropriate error page based on status code
+      switch (statusCode) {
+        case 400:
+          navigate("/Error400");
+          break;
+        case 401:
+          navigate("/Error401");
+          break;
+        case 403:
+          navigate("/Error403");
+          break;
+        case 404:
+          navigate("/Error404");
+          break;
+        case 500:
+          navigate("/Error500");
+          break;
+        default:
+          // For other status codes, navigate to a generic error page or show a message
+          navigate("/Error500");
+          break;
+      }
+    } else if (error.request) {
+      // The request was made but no response was received
+      toast.error('No response received from the server.', {
+        position: "top-center",
+        autoClose: 2000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
+    } else {
+      // Something happened in setting up the request that triggered an Error
+      toast.error(error.response?.data, {
+        position: "top-center",
+        autoClose: 2000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
+    };
+  
+    });
+};
+
+
   
     const HandelImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
@@ -65,7 +304,7 @@ function Profile() {
   
     const HandelImageUpload = () => {
       if (!userimagefile) {
-        SetError("Please select an image before uploading.");
+        console.log("Please select an image before uploading.");
         return;
       }
   
@@ -94,9 +333,56 @@ function Profile() {
           setUserimagefile(null);
           Setrender(prev=>!prev)
         })
-        .catch((err) => {
-          console.log(err.message);
-          SetError("Upload Failed. Please try again.");
+        .catch((error) => {
+          if (error.response) {
+            const statusCode = error.response.status;
+            // Navigate to the appropriate error page based on status code
+            switch (statusCode) {
+              case 400:
+                navigate("/Error400");
+                break;
+              case 401:
+                navigate("/Error401");
+                break;
+              case 403:
+                navigate("/Error403");
+                break;
+              case 404:
+                navigate("/Error404");
+                break;
+              case 500:
+                navigate("/Error500");
+                break;
+              default:
+                // For other status codes, navigate to a generic error page or show a message
+                navigate("/Error500");
+                break;
+            }
+          } else if (error.request) {
+            // The request was made but no response was received
+            toast.error('No response received from the server.', {
+              position: "top-center",
+              autoClose: 2000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "light",
+            });
+          } else {
+            // Something happened in setting up the request that triggered an Error
+            toast.error(`An unexpected error occurred: ${error.message}`, {
+              position: "top-center",
+              autoClose: 2000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "light",
+            });
+          };
         });
     };
 
@@ -112,19 +398,116 @@ function Profile() {
             setUserLocation(res.data.neighborhood);
             setUserimageUrl(res.data.profile_image);
         })
-        .catch((err) => {
-            console.log(err.message);
+        .catch((error) => {
+          if (error.response) {
+            const statusCode = error.response.status;
+            // Navigate to the appropriate error page based on status code
+            switch (statusCode) {
+              case 400:
+                navigate("/Error400");
+                break;
+              case 401:
+                navigate("/Error401");
+                break;
+              case 403:
+                navigate("/Error403");
+                break;
+              case 404:
+                navigate("/Error404");
+                break;
+              case 500:
+                navigate("/Error500");
+                break;
+              default:
+                // For other status codes, navigate to a generic error page or show a message
+                navigate("/Error500");
+                break;
+            }
+          } else if (error.request) {
+            // The request was made but no response was received
+            toast.error('No response received from the server.', {
+              position: "top-center",
+              autoClose: 2000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "light",
+            });
+          } else {
+            // Something happened in setting up the request that triggered an Error
+            toast.error(`An unexpected error occurred: ${error.message}`, {
+              position: "top-center",
+              autoClose: 2000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "light",
+            });
+          };
         });
     };
 
 
     useEffect(() => {
         GetUserInfo();
+        fetchTimeSlots();
         locationService
         .Getneighborhoods()
         .then((res) => setLocations(res.data))
-        .catch((err) => {
-            console.log(err.message);
+        .catch((error) => {
+          if (error.response) {
+            const statusCode = error.response.status;
+            // Navigate to the appropriate error page based on status code
+            switch (statusCode) {
+              case 400:
+                navigate("/Error400");
+                break;
+              case 401:
+                navigate("/Error401");
+                break;
+              case 403:
+                navigate("/Error403");
+                break;
+              case 404:
+                navigate("/Error404");
+                break;
+              case 500:
+                navigate("/Error500");
+                break;
+              default:
+                // For other status codes, navigate to a generic error page or show a message
+                navigate("/Error500");
+                break;
+            }
+          } else if (error.request) {
+            // The request was made but no response was received
+            toast.error('No response received from the server.', {
+              position: "top-center",
+              autoClose: 2000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "light",
+            });
+          } else {
+            // Something happened in setting up the request that triggered an Error
+            toast.error(`An unexpected error occurred: ${error.message}`, {
+              position: "top-center",
+              autoClose: 2000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "light",
+            });
+          };
         });
     
     }, [render]);  
@@ -158,8 +541,56 @@ function Profile() {
             SetDisable(true);
             setBtnText("Edit Your Profile");
         })
-        .catch((err) => {
-            console.log(err.message);
+        .catch((error) => {
+          if (error.response) {
+            const statusCode = error.response.status;
+            // Navigate to the appropriate error page based on status code
+            switch (statusCode) {
+              case 400:
+                navigate("/Error400");
+                break;
+              case 401:
+                navigate("/Error401");
+                break;
+              case 403:
+                navigate("/Error403");
+                break;
+              case 404:
+                navigate("/Error404");
+                break;
+              case 500:
+                navigate("/Error500");
+                break;
+              default:
+                // For other status codes, navigate to a generic error page or show a message
+                navigate("/Error500");
+                break;
+            }
+          } else if (error.request) {
+            // The request was made but no response was received
+            toast.error('No response received from the server.', {
+              position: "top-center",
+              autoClose: 2000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "light",
+            });
+          } else {
+            // Something happened in setting up the request that triggered an Error
+            toast.error(`An unexpected error occurred: ${error.message}`, {
+              position: "top-center",
+              autoClose: 2000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "light",
+            });
+          };
         });
     };
 
@@ -167,10 +598,8 @@ function Profile() {
 
     return (
       <>
-        <ToastContainer position="bottom-right" newestOnTop={true} role="alert" limit={4}/>
-        <div className={styles.Font}>
           <div className={styles.profileCard}>
-          <IconButton onClick={()=>setprofilePopupOpen(true)} style={{position:"absolute",marginLeft:"-65px",backgroundColor:"white",width:"35px",height:"35px",marginTop:"5px",border: "1px solid #b92d2c"}} aria-label="delete" size="large" >
+          <IconButton onClick={()=>setprofilePopupOpen(true)} style={{position:"absolute",backgroundColor:"white",maxWidth:"40px",width:"9%",marginLeft:"12px ",height:"1%",border: "1px solid #b92d2c",borderRadius:"100px",marginTop:"-3px"}} aria-label="delete" size="large" >
                   <DeleteIcon style={{color:"#b92d2c"}} />
               </IconButton>
               <Popup contentStyle={{position:"absolute",top:"10%",marginLeft:"1220px",width:"300px"}} open={profilePopupOpen} onClose={()=>setprofilePopupOpen(false)} >
@@ -202,9 +631,56 @@ function Profile() {
                               setUserimageUrl(res.data.profile_image)
                               setUserimagefile(null);
                             })
-                            .catch((err) => {
-                                console.log(err.message);
-                                SetError(err.message);
+                            .catch((error) => {
+                              if (error.response) {
+                                const statusCode = error.response.status;
+                                // Navigate to the appropriate error page based on status code
+                                switch (statusCode) {
+                                  case 400:
+                                    navigate("/Error400");
+                                    break;
+                                  case 401:
+                                    navigate("/Error401");
+                                    break;
+                                  case 403:
+                                    navigate("/Error403");
+                                    break;
+                                  case 404:
+                                    navigate("/Error404");
+                                    break;
+                                  case 500:
+                                    navigate("/Error500");
+                                    break;
+                                  default:
+                                    // For other status codes, navigate to a generic error page or show a message
+                                    navigate("/Error500");
+                                    break;
+                                }
+                              } else if (error.request) {
+                                // The request was made but no response was received
+                                toast.error('No response received from the server.', {
+                                  position: "top-center",
+                                  autoClose: 2000,
+                                  hideProgressBar: false,
+                                  closeOnClick: true,
+                                  pauseOnHover: true,
+                                  draggable: true,
+                                  progress: undefined,
+                                  theme: "light",
+                                });
+                              } else {
+                                // Something happened in setting up the request that triggered an Error
+                                toast.error(`An unexpected error occurred: ${error.message}`, {
+                                  position: "top-center",
+                                  autoClose: 2000,
+                                  hideProgressBar: false,
+                                  closeOnClick: true,
+                                  pauseOnHover: true,
+                                  draggable: true,
+                                  progress: undefined,
+                                  theme: "light",
+                                });
+                              };
                               });
                               }}
                         style={{alignItems:"flex-start",width:"140px",height:"40px"}}>Yes</button>
@@ -218,7 +694,7 @@ function Profile() {
               <input type="file" id="fileInput" accept="image/*" style={{ display: "none"}} onChange={HandelImageChange}/>
               <div style={{height:"12px"}}/>
                   <div>
-                      <button onClick={HandelImageUpload} style={{borderRadius: "15px",boxShadow: "0 0 6px #2b3147",fontWeight: "bold"}} className={styles.btn}>Upload</button>
+                      <button onClick={HandelImageUpload} style={{borderRadius: "15px",fontWeight: "bold",width:"50%",fontSize:"1rem"}} className={styles.btn}>Upload</button>
                   </div>
               
               </div>
@@ -249,8 +725,8 @@ function Profile() {
               <label className={styles.label} htmlFor="location">Location</label>
               <select id="location" value={UserLocation} onChange={(e) => setUserLocation(e.target.value)} className={styles.input} disabled={Disable}>
               <option key={0} value={""}></option>
-              {locations.map((location) => (
-                <option  value={location.neighborhoods}>
+              {locations.map((location,index) => (
+                <option key={index} value={location.neighborhoods}>
                   {Object.values(location)}
                   </option>
               ))}
@@ -268,13 +744,173 @@ function Profile() {
               SetDisable((prevState) => !prevState);
               setBtnText(BtnText === "Edit Your Profile" ? "Save Changes" : "Edit Your Profile");
             }}
-            style={{borderRadius: "15px",marginTop: "12px",boxShadow: "0 0 6px #2b3147",fontWeight: "bold",width:"150px"}}
+            style={{borderRadius: "15px",marginTop: "12px",fontWeight: "bold",width:"50%",fontSize:"1rem"}}
             className={styles.btn}
             > {BtnText}</button>
+          <ToastContainer style={{marginTop:"40px"}} limit={1} position="top-center"/>
+
+
+<Popup
+  open={timeSlotPopupOpen}
+  onClose={() => setTimeSlotPopupOpen(false)}
+  contentStyle={{
+    width: "400px",
+    padding: "20px",
+    borderRadius: "10px",
+    boxShadow: "0 0 10px rgba(0,0,0,0.2)",
+    backgroundColor: "#fff",
+  }}
+>
+  <h2 style={{ textAlign: "center", marginBottom: "20px" }}>Manage Time Slots</h2>
+  {timeSlots.length > 0 ? (
+    <div style={{ marginBottom: "20px" }}>
+      {timeSlots.map((slot) => (
+        <div
+          key={slot.id}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginBottom: "10px",
+            padding: "10px",
+            background: "#f9f9f9",
+            borderRadius: "5px",
+          }}
+        >
+          <span>
+            {slot.day_of_week}: {slot.start_time} - {slot.end_time}
+          </span>
+          <button
+            onClick={() => deleteTimeSlot(slot.id)}
+            style={{
+              background: "red",
+              color: "white",
+              border: "none",
+              borderRadius: "5px",
+              padding: "5px 10px",
+              cursor: "pointer",
+            }}
+          >
+            Remove
+          </button>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <p>No time slots added yet.</p>
+  )}
+  <div>
+    <label style={{ display: "block", marginBottom: "5px" }}>Day of Week:</label>
+    <select
+      value={newTimeSlot.day_of_week}
+      onChange={(e) =>
+        setNewTimeSlot((prev) => ({ ...prev, day_of_week: e.target.value }))
+      }
+      style={{
+        display: "block",
+        width: "100%",
+        padding: "8px",
+        marginBottom: "10px",
+        borderRadius: "5px",
+        border: "1px solid #ccc",
+      }}
+    >
+      <option value="">Select a Day</option>
+      <option value="Monday">Monday</option>
+      <option value="Tuesday">Tuesday</option>
+      <option value="Wednesday">Wednesday</option>
+      <option value="Thursday">Thursday</option>
+      <option value="Friday">Friday</option>
+      <option value="Saturday">Saturday</option>
+      <option value="Sunday">Sunday</option>
+    </select>
+
+    <label style={{ display: "block", marginBottom: "5px" }}>Start Time:</label>
+    <input
+      type="number"
+      value={newTimeSlot.start_time || ""}
+      onChange={(e) =>
+        setNewTimeSlot((prev) => ({
+          ...prev,
+          start_time: parseInt(e.target.value, 10) || 0,
+        }))
+      }
+      placeholder="Start time (e.g., 2)"
+      style={{
+        display: "block",
+        width: "100%",
+        padding: "8px",
+        marginBottom: "10px",
+        borderRadius: "5px",
+        border: "1px solid #ccc",
+      }}
+    />
+
+    <label style={{ display: "block", marginBottom: "5px" }}>End Time:</label>
+    <input
+      type="number"
+      value={newTimeSlot.end_time || ""}
+      onChange={(e) =>
+        setNewTimeSlot((prev) => ({
+          ...prev,
+          end_time: parseInt(e.target.value, 10) || 0,
+        }))
+      }
+      placeholder="End time (e.g., 5)"
+      style={{
+        display: "block",
+        width: "100%",
+        padding: "8px",
+        marginBottom: "10px",
+        borderRadius: "5px",
+        border: "1px solid #ccc",
+      }}
+    />
+
+    <button
+      onClick={addTimeSlot}
+      style={{
+        background: "#007BFF",
+        color: "white",
+        border: "none",
+        borderRadius: "5px",
+        padding: "10px 15px",
+        cursor: "pointer",
+        width: "100%",
+        marginBottom: "10px",
+      }}
+    >
+      Add Time Slot
+    </button>
+  </div>
+
+  <button
+    onClick={() => setTimeSlotPopupOpen(false)}
+    style={{
+      background: "#6c757d",
+      color: "white",
+      border: "none",
+      borderRadius: "5px",
+      padding: "10px 15px",
+      cursor: "pointer",
+      width: "100%",
+    }}
+  >
+    Close
+  </button>
+</Popup>
+              <button
+          style={{borderRadius: "15px", marginTop: "12px",fontWeight: "bold",width: "50%",fontSize:"1rem",height:"2.9rem"}}
+          className={styles.btn}
+            onClick={() => {setTimeSlotPopupOpen(true);fetchTimeSlots(); }}
+          >
+            Manage Time Slots
+          </button>
+
           <div>
               <span onClick={()=>SetPassPopupOpen(true)} className={styles.ResetPass}>Change Password</span>
-              <Popup contentStyle={{ width: '500px',height:"500px" }} position="center center" onClose={()=>SetPassPopupOpen(false)} open={PassPopupOpen} >
-                <Button style={{color:"black"}} onClick={()=>SetPassPopupOpen(false)}>Close</Button>
+              <Popup contentStyle={{ width: '500px',height:"520px",marginTop:"80px",borderRadius:"30px",padding:"30px" }} position="center center" onClose={()=>SetPassPopupOpen(false)} open={PassPopupOpen} >
+                <button style={{color:"black",padding:"0px",width:"20px",height:"20px"}} onClick={()=>SetPassPopupOpen(false)} className="btn-close" aria-label="Close" ></button>
                 <h1 style={{fontSize:"25px" ,marginTop:"20px",display:"flex",justifyContent:"space-evenly"}}>Change Password</h1>
                 <div style={{ marginTop: "20px", position: "relative" }}>
                       <label style={{marginTop:"40px",fontWeight:"bold",fontSize:"16px"}} className={styles.label} htmlFor="oldpass">Current Password</label>
@@ -299,8 +935,9 @@ function Profile() {
                       {ShowConfirmpass?<RemoveRedEyeIcon className={styles.Eye}></RemoveRedEyeIcon>:<VisibilityOffIcon  className={styles.Eye}></VisibilityOffIcon>}
                       </svg>
                 </div>
-                <div>
-                      <button className={styles.btn} style={{borderRadius: "15px",boxShadow: "0 0 6px #2b3147",width:"150px",fontWeight: "bold",marginLeft:"170px",marginTop:"35px"}}
+                <div >
+
+                      <button className={styles.btn} style={{borderRadius: "15px",width:"150px",fontWeight: "bold",marginLeft:"160px",marginTop:"27px"}}
                       onClick={()=>{
                         if(NewPass!=ConfirmPass)
                         {
@@ -322,8 +959,56 @@ function Profile() {
                                   Authorization: `Bearer ${localStorage.getItem("token")}`,
                                 },
                               }).then(()=>{SetPassPopupOpen(false),toast.success("password changed successfully")})
-                              .catch(err=>{
-                                toast.error(err.message)
+                              .catch((error)=>{
+                                if (error.response) {
+                                  const statusCode = error.response.status;
+                                  // Navigate to the appropriate error page based on status code
+                                  switch (statusCode) {
+                                    case 400:
+                                      navigate("/Error400");
+                                      break;
+                                    case 401:
+                                      navigate("/Error401");
+                                      break;
+                                    case 403:
+                                      navigate("/Error403");
+                                      break;
+                                    case 404:
+                                      navigate("/Error404");
+                                      break;
+                                    case 500:
+                                      navigate("/Error500");
+                                      break;
+                                    default:
+                                      // For other status codes, navigate to a generic error page or show a message
+                                      navigate("/Error500");
+                                      break;
+                                  }
+                                } else if (error.request) {
+                                  // The request was made but no response was received
+                                  toast.error('No response received from the server.', {
+                                    position: "top-center",
+                                    autoClose: 2000,
+                                    hideProgressBar: false,
+                                    closeOnClick: true,
+                                    pauseOnHover: true,
+                                    draggable: true,
+                                    progress: undefined,
+                                    theme: "light",
+                                  });
+                                } else {
+                                  // Something happened in setting up the request that triggered an Error
+                                  toast.error(`An unexpected error occurred: ${error.message}`, {
+                                    position: "top-center",
+                                    autoClose: 2000,
+                                    hideProgressBar: false,
+                                    closeOnClick: true,
+                                    pauseOnHover: true,
+                                    draggable: true,
+                                    progress: undefined,
+                                    theme: "light",
+                                  });
+                                };
                               })
                         }
                       }}
@@ -332,7 +1017,7 @@ function Profile() {
               </Popup>
           </div>
           </div>
-        </div>
+
       </>
     );
     }

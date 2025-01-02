@@ -1,5 +1,3 @@
-// src/GroupsPage/GroupsPage.tsx
-
 import React, { useState, useEffect, useCallback } from 'react';
 import Group from '../Group/Group';
 import './GroupsPage.css';
@@ -10,6 +8,8 @@ import UserService from '../services/user-service';
 import { debounce } from 'lodash';
 import { CircularProgress } from '@mui/material';
 import CreatGroup from '../CreatGroup/CreatGroup';
+import { useNavigate } from 'react-router-dom';
+import apiClient from '../services/api-client';
 
 interface GroupType {
   id: number;
@@ -22,6 +22,8 @@ interface GroupType {
   meeting_url: string;
   private: boolean;
   member_count: string;
+  requested: boolean;
+  owner_username: string; // Added to track the group's owner
 }
 
 type Tab = 'allGroups' | 'myGroups' | 'suggestions';
@@ -37,7 +39,9 @@ const GroupsPage: React.FC = () => {
   const [hasMoreGroups, setHasMoreGroups] = useState<boolean>(true);
   const [sortField, setSortField] = useState<string>('title');
   const [sortOrder, setSortOrder] = useState<string>('asc');
-
+  const [localUsername, setLocalUsername] = useState<string>(''); // Stores the logged-in user's username
+  const [groupOwners, setGroupOwners] = useState<{ [key: string]: string }>({}); // Stores owner usernames for each group
+  const navigate = useNavigate();
   const debouncedSearchTerm = useCallback(
     debounce((value: string) => {
       setSearchTerm(value);
@@ -47,10 +51,13 @@ const GroupsPage: React.FC = () => {
 
   const handleTabChange = (tab: Tab) => {
     setActiveTab(tab);
-    setCurrentPage(1); // Reset the page number to 1 when changing tabs
+    setCurrentPage(1);
   };
 
-  // Function to fetch groups (moved outside useEffect to be callable elsewhere)
+  const handleGroupClick = (groupTitle: string) => {
+    navigate(`/main-group-window/${groupTitle}`);
+  };
+
   const fetchGroups = async () => {
     try {
       setLoading(true);
@@ -65,9 +72,9 @@ const GroupsPage: React.FC = () => {
 
       let response;
       const params: Record<string, any> = {
-        ordering: sortOrder === 'asc' ? sortField : `-${sortField}`, // Adjust ordering based on sort order
+        ordering: sortOrder === 'asc' ? sortField : `-${sortField}`,
         page: currentPage,
-        page_size: 1,
+        page_size: 4,
       };
 
       if (searchTerm.trim()) {
@@ -93,8 +100,16 @@ const GroupsPage: React.FC = () => {
       }
 
       if (response.data.results) {
-        setGroups(response.data.results);
-        setHasMoreGroups(response.data.results.length > 0);
+        const filteredResults = response.data.results.filter((group: GroupType) =>
+          group.title.toLowerCase().startsWith(searchTerm.toLowerCase())
+        );
+        setGroups(filteredResults);
+        setHasMoreGroups(filteredResults.length > 0);
+
+        // Fetch owner usernames for each group
+        filteredResults.forEach((group: { title: string; }) => {
+          GetGroupInfo(group.title);
+        });
       } else {
         setGroups([]);
         setHasMoreGroups(false);
@@ -109,9 +124,44 @@ const GroupsPage: React.FC = () => {
     }
   };
 
+  const fetchUserInfo = async () => {
+    try {
+      const userToken = localStorage.getItem('token');
+      if (!userToken) {
+        setError('User is not authenticated. Please log in.');
+        return;
+      }
+
+      const response = await UserService.UserProfileInfo(userToken);
+      setLocalUsername(response.data.username); // Store the logged-in user's username
+    } catch (err: any) {
+      console.error('Error fetching user info:', err.message);
+      setError('Failed to fetch user info.');
+    }
+  };
+
+  const GetGroupInfo = (Title: string) => {
+    apiClient
+      .get(`/groups/${Title}/`, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('token')}`,
+        },
+      })
+      .then((res) => {
+        // Update the groupOwners state with the owner username for this group
+        setGroupOwners((prev) => ({
+          ...prev,
+          [Title]: res.data.owner_username,
+        }));
+      })
+      .catch((err) => {
+        console.error('Error fetching group info:', err.message);
+      });
+  };
+
   useEffect(() => {
-    // Call fetchGroups when dependencies change
-    fetchGroups();
+    fetchUserInfo(); // Fetch the logged-in user's information
+    fetchGroups(); // Fetch the groups
   }, [activeTab, level, searchTerm, currentPage, sortField, sortOrder]);
 
   const goToNextPage = () => {
@@ -124,7 +174,6 @@ const GroupsPage: React.FC = () => {
     setCurrentPage((prev) => Math.max(prev - 1, 1));
   };
 
-  // Sort groups based on selected field and order
   const sortedGroups = [...groups].sort((a, b) => {
     const fieldA = a[sortField as keyof GroupType];
     const fieldB = b[sortField as keyof GroupType];
@@ -139,11 +188,9 @@ const GroupsPage: React.FC = () => {
     return 0;
   });
 
-  // Handler for joining or leaving a group
-  const handleGroupAction = async (groupTitle: string, action: 'join' | 'leave') => {
+  const handleGroupAction = async (group: GroupType, action: 'join' | 'leave') => {
     try {
       const userToken = localStorage.getItem('token');
-
       if (!userToken) {
         setError('User is not authenticated. Please log in.');
         return;
@@ -152,85 +199,93 @@ const GroupsPage: React.FC = () => {
       setLoading(true);
 
       if (action === 'join') {
-        await UserService.joinGroup(userToken, groupTitle);
+        if (group.requested) {
+          const res = await UserService.cancelJoinRequest(userToken, group.title);
+          if (res.data === 'Request canceled successfully') {
+            setGroups((prevGroups) =>
+              prevGroups.map((g) =>
+                g.id === group.id ? { ...g, requested: false } : g
+              )
+            );
+          }
+        } else {
+          const res = await UserService.joinGroup(userToken, group.title);
+          if (res.data === 'Request sent successfully') {
+            setGroups((prevGroups) =>
+              prevGroups.map((g) =>
+                g.id === group.id ? { ...g, requested: true } : g
+              )
+            );
+          }
+        }
       } else if (action === 'leave') {
-        await UserService.leaveGroup(userToken, groupTitle);
+        await UserService.leaveGroup(userToken, group.title);
       }
 
-      // After joining or leaving, re-fetch the groups to update the list
       await fetchGroups();
 
       setLoading(false);
     } catch (err: any) {
       console.error('Error performing group action:', err);
-    
-      const errorMessage =
-        err.response?.data?.detail ||
-        err.response?.data?.message ||
-        err.response?.data ||
-        'Failed to perform action on group.';
-    
-      setError(errorMessage);
+      setError('Failed to perform action on group.');
       setLoading(false);
     }
   };
 
   return (
     <div className="groups-page">
-      <div className="header">
-        <div className="filters">
-          <div className="search-container">
-            <SearchIcon className="search-icon" />
-            <input
-              type="text"
-              className="search-bar"
-              placeholder="Search"
-              onChange={(e) => {
-                debouncedSearchTerm(e.target.value);
-              }}
-            />
-          </div>
-          {(activeTab === 'allGroups' || activeTab === 'myGroups') && (
-            <div className="level-filter">
-              <label htmlFor="level-select">Level:</label>
-              <select
-                id="level-select"
-                value={level}
-                onChange={(e) => setLevel(e.target.value)}
-              >
-                <option value="">All Levels</option>
-                <option value="A1">A1</option>
-                <option value="A2">A2</option>
-                <option value="B1">B1</option>
-                <option value="B2">B2</option>
-                <option value="C1">C1</option>
-                <option value="C2">C2</option>
-              </select>
-            </div>
-          )}
-          <div className="name-sort">
-            <label htmlFor="sort-field" className="sort-name-label">
-              Sort
-            </label>
+      <div className="filters">
+        <div className="search-container">
+          <SearchIcon className="search-icon" />
+          <input
+            type="text"
+            className="search-bar"
+            placeholder="Search"
+            onChange={(e) => {
+              debouncedSearchTerm(e.target.value);
+            }}
+          />
+        </div>
+        {(activeTab === 'allGroups' || activeTab === 'myGroups') && (
+          <div className="level-filter">
+            <label htmlFor="level-select">Level:</label>
             <select
-              id="sort-field"
-              value={sortField}
-              onChange={(e) => setSortField(e.target.value)}
+              id="level-select"
+              value={level}
+              onChange={(e) => setLevel(e.target.value)}
             >
-              <option value="title">Name</option>
-              <option value="level">Level</option>
+              <option value="">All Levels</option>
+              <option value="A1">A1</option>
+              <option value="A2">A2</option>
+              <option value="B1">B1</option>
+              <option value="B2">B2</option>
+              <option value="C1">C1</option>
+              <option value="C2">C2</option>
             </select>
+          </div>
+        )}
+        <div className="name-sort">
+          <label htmlFor="sort-field" className="sort-name-label">
+            Sort
+          </label>
+          <select
+            id="sort-field"
+            value={sortField}
+            onChange={(e) => setSortField(e.target.value)}
+          >
+            <option value="title">Name</option>
+            <option value="level">Level</option>
+          </select>
 
-            <label htmlFor="sort-order">Order:</label>
-            <select
-              id="sort-order"
-              value={sortOrder}
-              onChange={(e) => setSortOrder(e.target.value)}
-            >
-              <option value="asc">Ascending</option>
-              <option value="desc">Descending</option>
-            </select>
-          </div>
+          <label htmlFor="sort-order">Order:</label>
+          <select
+            id="sort-order"
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value)}
+          >
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+          </select>
         </div>
       </div>
 
@@ -269,23 +324,39 @@ const GroupsPage: React.FC = () => {
         {!loading &&
           !error &&
           sortedGroups.map((group) => (
-            <Group
+            <div
               key={group.id}
-              id={group.id}
-              name={group.title}
-              lastMessage={group.description}
-              time={new Date(group.created_at).toLocaleString()}
-              avatarUrl="https://mr.assets.gameloft.com/images/hi-res/section3/minion-bob.png"
-              actionLabel={
-                activeTab === 'myGroups' ? 'Leave' : activeTab === 'suggestions' || activeTab === 'allGroups' ? 'Join' : undefined
+              onClick={() =>
+                activeTab === 'myGroups' ? handleGroupClick(group.title) : null
               }
-              onAction={() =>
-                handleGroupAction(
-                  group.title,
-                  activeTab === 'myGroups' ? 'leave' : 'join'
-                )
-              }
-            />
+              style={{ cursor: 'pointer' }}
+            >
+              <Group
+                id={group.id}
+                name={group.title}
+                lastMessage={group.description}
+                time={new Date(group.created_at).toLocaleString()}
+                avatarUrl="https://mr.assets.gameloft.com/images/hi-res/section3/minion-bob.png"
+                actionLabel={
+                  groupOwners[group.title] === localUsername // Check if the user is the owner
+                    ? 'Owner' // Show "Owner" badge
+                    : activeTab === 'myGroups'
+                    ? 'Leave'
+                    : group.requested
+                    ? 'Requested'
+                    : 'Join'
+                }
+                onAction={(e) => {
+                  e.stopPropagation();
+                  if (groupOwners[group.title] !== localUsername) {
+                    handleGroupAction(
+                      group,
+                      activeTab === 'myGroups' ? 'leave' : 'join'
+                    );
+                  }
+                }}
+              />
+            </div>
           ))}
       </div>
 

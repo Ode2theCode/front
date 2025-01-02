@@ -39,6 +39,18 @@ class UserSerive {
         return apiClient.post('/authentication/verify-email/', otp, {signal: controller.signal});
     }
 
+    PasswrodResetConfirm(otp :verifyEmailProps){
+      const controller = new AbortController();
+      console.log("verifying", otp);
+      return apiClient.post('/authentication/password-reset-confirm/', otp, {signal: controller.signal});
+  }
+
+  
+  ResendVerificatonEmail(email:resetConfirmEmail){
+    const controller = new AbortController();
+    return apiClient.post('authentication/password-reset/', email, {signal: controller.signal});
+}
+
     UserProfileInfo(userToken:string)
     {
 
@@ -48,6 +60,9 @@ class UserSerive {
             },
         });  
     }
+
+  
+
 
     resetConfirmPassword(email:resetConfirmEmail){
         const controller = new AbortController();
@@ -94,6 +109,18 @@ class UserSerive {
           }
         );
       }
+
+      cancelJoinRequest(userToken: string, groupTitle: string) {
+        return apiClient.post(
+          `/groups/${groupTitle}/cancel/`,
+          {},
+          {
+            headers: {
+              Authorization: `Bearer ${userToken}`,
+            },
+          }
+        );
+      }
     
       leaveGroup(userToken: string, groupTitle: string) {
         return apiClient.post(
@@ -105,6 +132,10 @@ class UserSerive {
             },
           }
         );
+      }
+      error_generator(error:string) {
+        const controller = new AbortController();
+        return apiClient.get(`trigger_${error}`,{signal: controller.signal});
       }
     
 }
