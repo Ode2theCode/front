@@ -13,12 +13,10 @@ import Team from "./Team/Team";
 import userService from "./services/user-service";
 import apiClient from "./services/api-client";
 import CircularProgress from "@mui/material/CircularProgress";
-import Error500 from "./Errors/Error500";
-import Error400 from "./Errors/Error400";
-import Error401 from "./Errors/Error401";
-import Error403 from "./Errors/Error403";
 import Error404 from "./Errors/Error404";
 import SuccessPage from "./Success copy/SuccessPage";
+import GroupProfile from "./GroupProfile/GroupProfile";
+
 //import 'react-toastify/dist/ReactToastify.css';
 
 
@@ -117,12 +115,9 @@ function App() {
         <Route path="/AboutUs" element={<AboutUs Heading='About us'/>}/>
         <Route path="/main-group-window/:Title" element={<PrivateRoute />}/>
         <Route path="/team" element={<Team/>}/>
-        <Route path="/Error400" element={<Error400/>}/>
-        <Route path="/Error401" element={<Error401/>}/>
-        <Route path="/Error403" element={<Error403/>}/>
         <Route path="/Error404" element={<Error404/>}/>
-        <Route path="/Error500" element={<Error500/>}/>
         <Route path="/Errors" element={<SuccessPage/>}/>
+        <Route path="/profile" element={<GroupProfile/>}/>
       </Routes>
     </Router>
   );

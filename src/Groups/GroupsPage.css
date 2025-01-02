@@ -304,3 +304,14 @@
 .group-action-button.leave-button:focus {
   box-shadow: 0 0 4px rgba(220, 53, 69, 0.5);
 }
+
+.owner-badge {
+  background-color: #d3d3d3; /* Light gray */
+  color: #555; /* Darker gray for text */
+  font-size: 12px; /* Smaller font size */
+  padding: 5px 10px; /* Adjust padding for smaller size */
+  border-radius: 5px; /* Rounded corners */
+  border: none; /* Remove border */
+  cursor: default; /* Disable pointer cursor */
+  text-transform: uppercase; /* Optional: Make text uppercase */
+}
