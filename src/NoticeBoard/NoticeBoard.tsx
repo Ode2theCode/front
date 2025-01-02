@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import styles from "./NoticeBoard.module.scss";
 import apiClient from "../services/api-client";
 import userService from "../services/user-service";
 import { useParams } from "react-router-dom";
 import Popup from "reactjs-popup";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 
 
 interface GroupProp {
@@ -24,9 +24,9 @@ function NoticeBoard() {
   
 
   const [Notice, setnotice] = useState<string>("");
-  const [Disable, SetDisable] = useState(true);
-  const [group, setGroup] = useState<GroupProp | null>(null);
-  const[Rerender,setRerender]=useState(false);
+  const [, SetDisable] = useState(true);
+  const [, setGroup] = useState<GroupProp | null>(null);
+  const[Rerender,]=useState(false);
 
   const[ownerusername,SetOwnerusername]=useState("a");
   const[localusername,setLocalusername]=useState('b');
