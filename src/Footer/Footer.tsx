@@ -11,7 +11,7 @@ import {
 } from "react-icons/fa";
 import "./Footer.css";
 
-const Footer: React.FC = () => {
+const Footer = () => {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -45,7 +45,7 @@ const Footer: React.FC = () => {
 
         {/* About Section */}
         <div className="footer-about">
-          <h3>About the company</h3>
+          <h3>About the Company</h3>
           <p>
             Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce
             euismod convallis velit, eu auctor lacus vehicula sit amet.
@@ -54,26 +54,28 @@ const Footer: React.FC = () => {
 
         {/* Social Media Section */}
         <div className="footer-social">
-          <div>Social Media</div>
-          <a href="#" className="footer-social-link">
-            <FaFacebook size={24} />
-          </a>
-          <a href="#" className="footer-social-link">
-            <FaTwitter size={24} />
-          </a>
-          <a href="#" className="footer-social-link">
-            <FaLinkedin size={24} />
-          </a>
-          <a href="#" className="footer-social-link">
-            <FaGithub size={24} />
-          </a>
+          <h3>Social Media</h3>
+          <div className="social-links">
+            <a href="#" className="footer-social-link" aria-label="Facebook">
+              <FaFacebook size={24} />
+            </a>
+            <a href="#" className="footer-social-link" aria-label="Twitter">
+              <FaTwitter size={24} />
+            </a>
+            <a href="#" className="footer-social-link" aria-label="LinkedIn">
+              <FaLinkedin size={24} />
+            </a>
+            <a href="#" className="footer-social-link" aria-label="GitHub">
+              <FaGithub size={24} />
+            </a>
+          </div>
         </div>
-
-        {/* Scroll to Top Button */}
-        <button className="scroll-to-top" onClick={scrollToTop}>
-          <FaChevronUp size={20} />
-        </button>
+      <button className="scroll-to-top" onClick={scrollToTop} aria-label="Scroll to Top">
+        <FaChevronUp size={20} />
+      </button>
       </div>
+
+
     </footer>
   );
 };

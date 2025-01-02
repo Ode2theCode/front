@@ -13,6 +13,7 @@ import Team from "./Team/Team";
 import userService from "./services/user-service";
 import apiClient from "./services/api-client";
 import CircularProgress from "@mui/material/CircularProgress";
+import NoticeBoard from "./NoticeBoard/NoticeBoard";
 import Error404 from "./Errors/Error404";
 import SuccessPage from "./Success copy/SuccessPage";
 import GroupProfile from "./GroupProfile/GroupProfile";
@@ -122,6 +123,7 @@ function App() {
         <Route path="/Error400" element={<Error400/>}/>
         <Route path="/Error401" element={<Error401/>}/>
         <Route path="/Error403" element={<Error403/>}/>
+        <Route path="/notice" element={<NoticeBoard/>}/>
         <Route path="/Error404" element={<Error404/>}/>
         <Route path="/Error500" element={<Error500/>}/>
         <Route path="/Errors" element={<SuccessPage/>}/>
