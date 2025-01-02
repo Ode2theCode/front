@@ -43,13 +43,13 @@ function Profile() {
 
     const [userimageUrl, setUserimageUrl] = useState("");
     const [userimagefile, setUserimagefile] = useState<File | null>(null);
-    const[Showpass,SetShowpass]=useState(false);
+    // const[Showpass,SetShowpass]=useState(false);
     const[ShowNewPass,SetShowNewPass]=useState(false);
     const[ShowConfirmpass,SetShowConfirmpass]=useState(false);
 
     const[PassPopupOpen,SetPassPopupOpen]=useState(false)
 
-    const[Pass,SetPass]=useState("");
+    // const[Pass,SetPass]=useState("");
     const[NewPass,SetNewpass]=useState("");
     const[ConfirmPass,SetConfirmPass]=useState("");    
     const[profilePopupOpen,setprofilePopupOpen]=useState(false)
@@ -909,16 +909,16 @@ const deleteTimeSlot = (id: number) => {
 
           <div>
               <span onClick={()=>SetPassPopupOpen(true)} className={styles.ResetPass}>Change Password</span>
-              <Popup contentStyle={{ width: '500px',height:"520px",marginTop:"80px",borderRadius:"30px",padding:"30px" }} position="center center" onClose={()=>SetPassPopupOpen(false)} open={PassPopupOpen} >
+              <Popup contentStyle={{ width: '500px',height:"auto",marginTop:"80px",borderRadius:"30px",padding:"30px" }} position="center center" onClose={()=>SetPassPopupOpen(false)} open={PassPopupOpen} >
                 <button style={{color:"black",padding:"0px",width:"20px",height:"20px"}} onClick={()=>SetPassPopupOpen(false)} className="btn-close" aria-label="Close" ></button>
                 <h1 style={{fontSize:"25px" ,marginTop:"20px",display:"flex",justifyContent:"space-evenly"}}>Change Password</h1>
-                <div style={{ marginTop: "20px", position: "relative" }}>
+                {/* <div style={{ marginTop: "20px", position: "relative" }}>
                       <label style={{marginTop:"40px",fontWeight:"bold",fontSize:"16px"}} className={styles.label} htmlFor="oldpass">Current Password</label>
                       <input onChange={e=>SetPass(e.target.value)} type={Showpass?"text":"password"} id="oldpass" className={styles.input1}/>
                       <svg onClick={()=>SetShowpass(prev=>!prev)} className={styles.Eye}>
                           {Showpass?<RemoveRedEyeIcon className={styles.Eye}></RemoveRedEyeIcon>:<VisibilityOffIcon  className={styles.Eye}></VisibilityOffIcon>}
                       </svg>
-                </div>
+                </div> */}
                 <div  style={{ marginTop: "20px", position: "relative" }}>
                       <label style={{marginTop:"20px",fontWeight:"bold",fontSize:"16px"}} className={styles.label} htmlFor="NewPass">New Password</label>
                       <input onChange={e=>SetNewpass(e.target.value)} type={ShowNewPass?"text":"password"} id="NewPass" className={styles.input1}/>
@@ -950,7 +950,7 @@ const deleteTimeSlot = (id: number) => {
                         else
                         {
                             const UpdatedPass={
-                              old_password:Pass,
+                              // old_password:Pass,
                               new_password:NewPass
                             }
                             apiClient.patch('/authentication/change-password/',UpdatedPass,
