@@ -85,43 +85,43 @@ const SignUpPage = () => {
         setShowVerifyEmail(true);
       })
       .catch((error: AxiosError) => {
-        if (error.response) {
-          const statusCode = error.response.status;
-          // Navigate to the appropriate error page based on status code
-          switch (statusCode) {
-            case 400:
-              navigate("/Error400");
-              break;
-            case 401:
-              navigate("/Error401");
-              break;
-            case 403:
-              navigate("/Error403");
-              break;
-            case 404:
-              navigate("/Error404");
-              break;
-            case 500:
-              navigate("/Error500");
-              break;
-            default:
-              // For other status codes, navigate to a generic error page or show a message
-              navigate("/Error500");
-              break;
-          }
-        } else if (error.request) {
-          // The request was made but no response was received
-          toast.error('No response received from the server.', {
-            position: "top-center",
-            autoClose: 2000,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: true,
-            progress: undefined,
-            theme: "light",
-          });
-        } else {
+        // if (error.response) {
+        //   const statusCode = error.response.status;
+        //   // Navigate to the appropriate error page based on status code
+        //   switch (statusCode) {
+        //     case 400:
+        //       navigate("/Error400");
+        //       break;
+        //     case 401:
+        //       navigate("/Error401");
+        //       break;
+        //     case 403:
+        //       navigate("/Error403");
+        //       break;
+        //     case 404:
+        //       navigate("/Error404");
+        //       break;
+        //     case 500:
+        //       navigate("/Error500");
+        //       break;
+        //     default:
+        //       // For other status codes, navigate to a generic error page or show a message
+        //       navigate("/Error500");
+        //       break;
+        //   }
+        // } else if (error.request) {
+        //   // The request was made but no response was received
+        //   toast.error('No response received from the server.', {
+        //     position: "top-center",
+        //     autoClose: 2000,
+        //     hideProgressBar: false,
+        //     closeOnClick: true,
+        //     pauseOnHover: true,
+        //     draggable: true,
+        //     progress: undefined,
+        //     theme: "light",
+        //   });
+        // } else {
           // Something happened in setting up the request that triggered an Error
           toast.error(`An unexpected error occurred: ${error.message}`, {
             position: "top-center",
@@ -133,7 +133,7 @@ const SignUpPage = () => {
             progress: undefined,
             theme: "light",
           });
-        };
+        // };
       });
   };
 
@@ -168,43 +168,43 @@ const SignUpPage = () => {
         navigate("/success");
       })
       .catch((error) => {
-        if (error.response) {
-          const statusCode = error.response.status;
-          // Navigate to the appropriate error page based on status code
-          switch (statusCode) {
-            case 400:
-              navigate("/Error400");
-              break;
-            case 401:
-              navigate("/Error401");
-              break;
-            case 403:
-              navigate("/Error403");
-              break;
-            case 404:
-              navigate("/Error404");
-              break;
-            case 500:
-              navigate("/Error500");
-              break;
-            default:
-              // For other status codes, navigate to a generic error page or show a message
-              navigate("/Error500");
-              break;
-          }
-        } else if (error.request) {
-          // The request was made but no response was received
-          toast.error('No response received from the server.', {
-            position: "top-center",
-            autoClose: 2000,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: true,
-            progress: undefined,
-            theme: "light",
-          });
-        } else {
+        // if (error.response) {
+        //   const statusCode = error.response.status;
+        //   // Navigate to the appropriate error page based on status code
+        //   switch (statusCode) {
+        //     case 400:
+        //       navigate("/Error400");
+        //       break;
+        //     case 401:
+        //       navigate("/Error401");
+        //       break;
+        //     case 403:
+        //       navigate("/Error403");
+        //       break;
+        //     case 404:
+        //       navigate("/Error404");
+        //       break;
+        //     case 500:
+        //       navigate("/Error500");
+        //       break;
+        //     default:
+        //       // For other status codes, navigate to a generic error page or show a message
+        //       navigate("/Error500");
+        //       break;
+        //   }
+        // } else if (error.request) {
+        //   // The request was made but no response was received
+        //   toast.error('No response received from the server.', {
+        //     position: "top-center",
+        //     autoClose: 2000,
+        //     hideProgressBar: false,
+        //     closeOnClick: true,
+        //     pauseOnHover: true,
+        //     draggable: true,
+        //     progress: undefined,
+        //     theme: "light",
+        //   });
+        // } else {
           // Something happened in setting up the request that triggered an Error
           toast.error(`An unexpected error occurred: ${error.message}`, {
             position: "top-center",
@@ -216,7 +216,7 @@ const SignUpPage = () => {
             progress: undefined,
             theme: "light",
           });
-        };
+        // };
       });
   }
   const openModal = () => setModalOpen(true);
