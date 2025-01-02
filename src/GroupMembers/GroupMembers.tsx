@@ -17,7 +17,7 @@ const GroupDetails: React.FC = () => {
 
   const userToken = localStorage.getItem("token") ?? ""; 
 
-  console.log('user token: ', userToken)
+  
 
 
   const [loggedInUser, setLoggedInUser] = useState("");
@@ -131,12 +131,17 @@ const GroupDetails: React.FC = () => {
         },
       })
       .then((res) => {
-        setCurrentPageUrl(res.data.next);
-        return axios.get(res.data.next, {
-          headers: {
-            Authorization: `Bearer ${userToken}`,
-          },
-        });
+        if (res.data.next) {
+          setCurrentPageUrl(res.data.next);
+          return axios.get(res.data.next, {
+            headers: {
+              Authorization: `Bearer ${userToken}`,
+            },
+          });
+        } else {
+          // Do nothing if res.data.next is null
+          return Promise.reject("No more pages");
+        }
       })
       .then((res) => {
         if (ShowList) {
@@ -144,9 +149,12 @@ const GroupDetails: React.FC = () => {
         } else {
           setRequested(res.data.results);
         }
-      });   
+      })
+      .catch((error) => {
+        console.error(error); // Optional: log an error if necessary
+      });
   };
-
+  
   const previous = () => {
     axios
       .get(currentPageUrl, {
@@ -155,12 +163,17 @@ const GroupDetails: React.FC = () => {
         },
       })
       .then((res) => {
-        setCurrentPageUrl(res.data.previous);
-        return axios.get(res.data.previous, {
-          headers: {
-            Authorization: `Bearer ${userToken}`,
-          },
-        });
+        if (res.data.previous) {
+          setCurrentPageUrl(res.data.previous);
+          return axios.get(res.data.previous, {
+            headers: {
+              Authorization: `Bearer ${userToken}`,
+            },
+          });
+        } else {
+          // Do nothing if res.data.previous is null
+          return Promise.reject("No more pages");
+        }
       })
       .then((res) => {
         if (ShowList) {
@@ -168,8 +181,12 @@ const GroupDetails: React.FC = () => {
         } else {
           setRequested(res.data.results);
         }
+      })
+      .catch((error) => {
+        console.error(error); // Optional: log an error if necessary
       });
   };
+  
 
   useEffect(() => {
     if (selectedPaginate === "next") {

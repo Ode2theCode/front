@@ -49,7 +49,7 @@ function GroupProfile() {
 
   const[ownerusername,SetOwnerusername]=useState("a");
   const[localusername,setLocalusername]=useState('b');
-  const[hidden,Sethidden]=useState(true)
+  const[hidden,Sethidden]=useState(true);
   const[profilePopupOpen,setprofilePopupOpen]=useState(false);
   
 
@@ -465,7 +465,11 @@ const UpdateNotice = (newNoticeContent: string) => {
 
   const GetGroupInfo = () => {
     apiClient
-      .get<GroupProp>(`/groups/${Title}/`)
+      .get<GroupProp>(`/groups/${Title}/`,{
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      })
       .then((res) => {
         setGroup(res.data);
         setGrouplocation(res.data.neighborhood || "");
@@ -755,12 +759,11 @@ const UpdateNotice = (newNoticeContent: string) => {
 
   return (
     <div>
-      <div className={styles.Font}>
-        <div className={styles.profileCard} style={hidden?{height:"650px"}:{height:"760px"}}>
+        <div className={styles.profileCard} style={hidden?{height:"auto"}:{height:"auto"}}>
         <div>
         <ToastContainer position="top-center" newestOnTop={true}  role="alert" limit={1}/>
               
-              <IconButton hidden={hidden}  onClick={()=>setprofilePopupOpen(true)} style={{position:"absolute",marginLeft:"-65px",backgroundColor:"white",width:"35px",height:"35px",marginTop:"5px",border: "1px solid #b92d2c"}} aria-label="delete" size="large" >
+              <IconButton hidden={hidden}  onClick={()=>setprofilePopupOpen(true)} style={{position:"absolute",backgroundColor:"white",maxWidth:"40px",width:"9%",marginLeft:"12px ",height:"1%",border: "1px solid #b92d2c",borderRadius:"100px",marginTop:"-3px"}} aria-label="delete" size="large" >
                   <DeleteIcon style={{color:"#b92d2c"}} />
               </IconButton>
               <Popup contentStyle={{position:"absolute",top:"10%",marginLeft:"1220px",width:"300px"}} open={profilePopupOpen} onClose={()=>setprofilePopupOpen(false)} >
@@ -859,10 +862,7 @@ const UpdateNotice = (newNoticeContent: string) => {
             <div style={{ height: "12px" }} />
             <div>
               <button hidden={hidden}  onClick={HandelUploadImage}
-                style={{
-                  borderRadius: "15px",
-                  fontWeight: "bold",
-                }}
+                style={{borderRadius: "15px",fontWeight: "bold",width:"50%",fontSize:"1rem"}}
                 className={styles.btn}
               >
                 Upload
@@ -879,7 +879,7 @@ const UpdateNotice = (newNoticeContent: string) => {
             <label className={styles.label} htmlFor="Notice">Notice Board</label>
             <button
               className={styles.btn}
-              style={{borderRadius: "15px", marginTop: "2px",fontWeight: "bold",width: "100px",}}
+              style={{borderRadius: "15px",fontWeight: "bold",width:"50%",fontSize:"1rem",marginTop:"2px"}}
               onClick={() => {
                 setNoticeContent(Notice);
                 setNoticePopupOpen(true);
@@ -1165,14 +1165,13 @@ const UpdateNotice = (newNoticeContent: string) => {
             {buttonText}
           </button>
           <button
-          style={{borderRadius: "15px", marginTop: "12px",fontWeight: "bold",width: "155px",}}
+          style={{borderRadius: "15px",marginTop: "12px",fontWeight: "bold",width:"50%",fontSize:"1rem"}}
           className={styles.btn}
             onClick={() => {setTimeSlotPopupOpen(true);fetchTimeSlots(); }}
           >
             Manage Time Slots
           </button>
         </div>
-      </div>
     </div>
   );
 }
