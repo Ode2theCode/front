@@ -128,6 +128,7 @@ function App() {
         <Route path="/Error500" element={<Error500/>}/>
         <Route path="/Errors" element={<SuccessPage/>}/>
         <Route path="/profile" element={<GroupProfile/>}/>
+        <Route path="*" element={<Error404 />} />
       </Routes>
     </Router>
   );
