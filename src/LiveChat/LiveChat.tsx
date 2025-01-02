@@ -102,7 +102,7 @@ const LiveChat = () => {
                 <div style={{marginLeft:"auto",marginTop:"1%"}}>
           <DeleteGroup/>
           <div style={{height:"12px"}}/>
-        </div
+        </div>
       </div>
       <div className={styles.messageBox} ref={chatBoxRef}>
         {messages.map((msg, index) => (
