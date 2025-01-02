@@ -14,6 +14,10 @@ import userService from "./services/user-service";
 import apiClient from "./services/api-client";
 import CircularProgress from "@mui/material/CircularProgress";
 import NoticeBoard from "./NoticeBoard/NoticeBoard";
+import Error404 from "./Errors/Error404";
+import SuccessPage from "./Success copy/SuccessPage";
+import GroupProfile from "./GroupProfile/GroupProfile";
+
 //import 'react-toastify/dist/ReactToastify.css';
 
 
@@ -113,6 +117,9 @@ function App() {
         <Route path="/main-group-window/:Title" element={<PrivateRoute />}/>
         <Route path="/team" element={<Team/>}/>
         <Route path="/notice" element={<NoticeBoard/>}/>
+        <Route path="/Error404" element={<Error404/>}/>
+        <Route path="/Errors" element={<SuccessPage/>}/>
+        <Route path="/profile" element={<GroupProfile/>}/>
       </Routes>
     </Router>
   );

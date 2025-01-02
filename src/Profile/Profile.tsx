@@ -10,6 +10,7 @@ import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import DeleteIcon from '@mui/icons-material/Delete';
+import { useNavigate } from 'react-router-dom';
 
 
 interface UserProp {
@@ -53,7 +54,7 @@ function Profile() {
     const[ConfirmPass,SetConfirmPass]=useState("");    
     const[profilePopupOpen,setprofilePopupOpen]=useState(false)
     const[render,Setrender]=useState(false);
-    
+    const navigate = useNavigate();
 
 // Add these states at the top of the `GroupProfile` component
   const [timeSlots, setTimeSlots] = useState<{ id: number; day_of_week: string; start_time: number; end_time: number }[]>([]);
@@ -79,9 +80,56 @@ const fetchTimeSlots = () => {
     .then((res) => {
       setTimeSlots(res.data);
     })
-    .catch((err) => {
-      console.error("Error fetching time slots:", err.message);
-
+    .catch((error) => {
+      if (error.response) {
+        const statusCode = error.response.status;
+        // Navigate to the appropriate error page based on status code
+        switch (statusCode) {
+          case 400:
+            navigate("/Error400");
+            break;
+          case 401:
+            navigate("/Error401");
+            break;
+          case 403:
+            navigate("/Error403");
+            break;
+          case 404:
+            navigate("/Error404");
+            break;
+          case 500:
+            navigate("/Error500");
+            break;
+          default:
+            // For other status codes, navigate to a generic error page or show a message
+            navigate("/Error500");
+            break;
+        }
+      } else if (error.request) {
+        // The request was made but no response was received
+        toast.error('No response received from the server.', {
+          position: "top-center",
+          autoClose: 2000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+        });
+      } else {
+        // Something happened in setting up the request that triggered an Error
+        toast.error(`An unexpected error occurred: ${error.message}`, {
+          position: "top-center",
+          autoClose: 2000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+        });
+      };
     });
 };
 
@@ -116,18 +164,57 @@ const addTimeSlot = () => {
         theme: "light",
       });
     })
-    .catch((err) => {
-      console.error("Error adding time slot:", err.message);
-      toast.error(err.response?.data, {
-        position: "top-center",
-        autoClose: 2000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
-      });
+    .catch((error) => {
+      if (error.response) {
+        const statusCode = error.response.status;
+        // Navigate to the appropriate error page based on status code
+        switch (statusCode) {
+          case 400:
+            navigate("/Error400");
+            break;
+          case 401:
+            navigate("/Error401");
+            break;
+          case 403:
+            navigate("/Error403");
+            break;
+          case 404:
+            navigate("/Error404");
+            break;
+          case 500:
+            navigate("/Error500");
+            break;
+          default:
+            // For other status codes, navigate to a generic error page or show a message
+            navigate("/Error500");
+            break;
+        }
+      } else if (error.request) {
+        // The request was made but no response was received
+        toast.error('No response received from the server.', {
+          position: "top-center",
+          autoClose: 2000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+        });
+      } else {
+        // Something happened in setting up the request that triggered an Error
+        toast.error(error.response?.data, {
+          position: "top-center",
+          autoClose: 2000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+        });
+      };
+      
     });
 };
 
@@ -152,9 +239,33 @@ const deleteTimeSlot = (id: number) => {
         theme: "light",
       });
     })
-    .catch((err) => {
-      console.error("Error deleting time slot:", err.message);
-      toast.error(err.response?.data, {
+    .catch((error) => {     if (error.response) {
+      const statusCode = error.response.status;
+      // Navigate to the appropriate error page based on status code
+      switch (statusCode) {
+        case 400:
+          navigate("/Error400");
+          break;
+        case 401:
+          navigate("/Error401");
+          break;
+        case 403:
+          navigate("/Error403");
+          break;
+        case 404:
+          navigate("/Error404");
+          break;
+        case 500:
+          navigate("/Error500");
+          break;
+        default:
+          // For other status codes, navigate to a generic error page or show a message
+          navigate("/Error500");
+          break;
+      }
+    } else if (error.request) {
+      // The request was made but no response was received
+      toast.error('No response received from the server.', {
         position: "top-center",
         autoClose: 2000,
         hideProgressBar: false,
@@ -164,6 +275,20 @@ const deleteTimeSlot = (id: number) => {
         progress: undefined,
         theme: "light",
       });
+    } else {
+      // Something happened in setting up the request that triggered an Error
+      toast.error(error.response?.data, {
+        position: "top-center",
+        autoClose: 2000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
+    };
+  
     });
 };
 
@@ -208,8 +333,56 @@ const deleteTimeSlot = (id: number) => {
           setUserimagefile(null);
           Setrender(prev=>!prev)
         })
-        .catch((err) => {
-          console.log(err.message);
+        .catch((error) => {
+          if (error.response) {
+            const statusCode = error.response.status;
+            // Navigate to the appropriate error page based on status code
+            switch (statusCode) {
+              case 400:
+                navigate("/Error400");
+                break;
+              case 401:
+                navigate("/Error401");
+                break;
+              case 403:
+                navigate("/Error403");
+                break;
+              case 404:
+                navigate("/Error404");
+                break;
+              case 500:
+                navigate("/Error500");
+                break;
+              default:
+                // For other status codes, navigate to a generic error page or show a message
+                navigate("/Error500");
+                break;
+            }
+          } else if (error.request) {
+            // The request was made but no response was received
+            toast.error('No response received from the server.', {
+              position: "top-center",
+              autoClose: 2000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "light",
+            });
+          } else {
+            // Something happened in setting up the request that triggered an Error
+            toast.error(`An unexpected error occurred: ${error.message}`, {
+              position: "top-center",
+              autoClose: 2000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "light",
+            });
+          };
         });
     };
 
@@ -225,8 +398,56 @@ const deleteTimeSlot = (id: number) => {
             setUserLocation(res.data.neighborhood);
             setUserimageUrl(res.data.profile_image);
         })
-        .catch((err) => {
-            console.log(err.message);
+        .catch((error) => {
+          if (error.response) {
+            const statusCode = error.response.status;
+            // Navigate to the appropriate error page based on status code
+            switch (statusCode) {
+              case 400:
+                navigate("/Error400");
+                break;
+              case 401:
+                navigate("/Error401");
+                break;
+              case 403:
+                navigate("/Error403");
+                break;
+              case 404:
+                navigate("/Error404");
+                break;
+              case 500:
+                navigate("/Error500");
+                break;
+              default:
+                // For other status codes, navigate to a generic error page or show a message
+                navigate("/Error500");
+                break;
+            }
+          } else if (error.request) {
+            // The request was made but no response was received
+            toast.error('No response received from the server.', {
+              position: "top-center",
+              autoClose: 2000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "light",
+            });
+          } else {
+            // Something happened in setting up the request that triggered an Error
+            toast.error(`An unexpected error occurred: ${error.message}`, {
+              position: "top-center",
+              autoClose: 2000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "light",
+            });
+          };
         });
     };
 
@@ -237,8 +458,56 @@ const deleteTimeSlot = (id: number) => {
         locationService
         .Getneighborhoods()
         .then((res) => setLocations(res.data))
-        .catch((err) => {
-            console.log(err.message);
+        .catch((error) => {
+          if (error.response) {
+            const statusCode = error.response.status;
+            // Navigate to the appropriate error page based on status code
+            switch (statusCode) {
+              case 400:
+                navigate("/Error400");
+                break;
+              case 401:
+                navigate("/Error401");
+                break;
+              case 403:
+                navigate("/Error403");
+                break;
+              case 404:
+                navigate("/Error404");
+                break;
+              case 500:
+                navigate("/Error500");
+                break;
+              default:
+                // For other status codes, navigate to a generic error page or show a message
+                navigate("/Error500");
+                break;
+            }
+          } else if (error.request) {
+            // The request was made but no response was received
+            toast.error('No response received from the server.', {
+              position: "top-center",
+              autoClose: 2000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "light",
+            });
+          } else {
+            // Something happened in setting up the request that triggered an Error
+            toast.error(`An unexpected error occurred: ${error.message}`, {
+              position: "top-center",
+              autoClose: 2000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "light",
+            });
+          };
         });
     
     }, [render]);  
@@ -272,8 +541,56 @@ const deleteTimeSlot = (id: number) => {
             SetDisable(true);
             setBtnText("Edit Your Profile");
         })
-        .catch((err) => {
-            console.log(err.message);
+        .catch((error) => {
+          if (error.response) {
+            const statusCode = error.response.status;
+            // Navigate to the appropriate error page based on status code
+            switch (statusCode) {
+              case 400:
+                navigate("/Error400");
+                break;
+              case 401:
+                navigate("/Error401");
+                break;
+              case 403:
+                navigate("/Error403");
+                break;
+              case 404:
+                navigate("/Error404");
+                break;
+              case 500:
+                navigate("/Error500");
+                break;
+              default:
+                // For other status codes, navigate to a generic error page or show a message
+                navigate("/Error500");
+                break;
+            }
+          } else if (error.request) {
+            // The request was made but no response was received
+            toast.error('No response received from the server.', {
+              position: "top-center",
+              autoClose: 2000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "light",
+            });
+          } else {
+            // Something happened in setting up the request that triggered an Error
+            toast.error(`An unexpected error occurred: ${error.message}`, {
+              position: "top-center",
+              autoClose: 2000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+              theme: "light",
+            });
+          };
         });
     };
 
@@ -281,10 +598,8 @@ const deleteTimeSlot = (id: number) => {
 
     return (
       <>
-        {/* <ToastContainer position="bottom-right" newestOnTop={true} role="alert" limit={4}/> */}
-        <div className={styles.Font}>
           <div className={styles.profileCard}>
-          <IconButton onClick={()=>setprofilePopupOpen(true)} style={{position:"absolute",marginLeft:"-65px",backgroundColor:"white",width:"35px",height:"35px",marginTop:"5px",border: "1px solid #b92d2c"}} aria-label="delete" size="large" >
+          <IconButton onClick={()=>setprofilePopupOpen(true)} style={{position:"absolute",backgroundColor:"white",maxWidth:"40px",width:"9%",marginLeft:"12px ",height:"1%",border: "1px solid #b92d2c",borderRadius:"100px",marginTop:"-3px"}} aria-label="delete" size="large" >
                   <DeleteIcon style={{color:"#b92d2c"}} />
               </IconButton>
               <Popup contentStyle={{position:"absolute",top:"10%",marginLeft:"1220px",width:"300px"}} open={profilePopupOpen} onClose={()=>setprofilePopupOpen(false)} >
@@ -316,9 +631,56 @@ const deleteTimeSlot = (id: number) => {
                               setUserimageUrl(res.data.profile_image)
                               setUserimagefile(null);
                             })
-                            .catch((err) => {
-                                console.log(err.message);
-                                
+                            .catch((error) => {
+                              if (error.response) {
+                                const statusCode = error.response.status;
+                                // Navigate to the appropriate error page based on status code
+                                switch (statusCode) {
+                                  case 400:
+                                    navigate("/Error400");
+                                    break;
+                                  case 401:
+                                    navigate("/Error401");
+                                    break;
+                                  case 403:
+                                    navigate("/Error403");
+                                    break;
+                                  case 404:
+                                    navigate("/Error404");
+                                    break;
+                                  case 500:
+                                    navigate("/Error500");
+                                    break;
+                                  default:
+                                    // For other status codes, navigate to a generic error page or show a message
+                                    navigate("/Error500");
+                                    break;
+                                }
+                              } else if (error.request) {
+                                // The request was made but no response was received
+                                toast.error('No response received from the server.', {
+                                  position: "top-center",
+                                  autoClose: 2000,
+                                  hideProgressBar: false,
+                                  closeOnClick: true,
+                                  pauseOnHover: true,
+                                  draggable: true,
+                                  progress: undefined,
+                                  theme: "light",
+                                });
+                              } else {
+                                // Something happened in setting up the request that triggered an Error
+                                toast.error(`An unexpected error occurred: ${error.message}`, {
+                                  position: "top-center",
+                                  autoClose: 2000,
+                                  hideProgressBar: false,
+                                  closeOnClick: true,
+                                  pauseOnHover: true,
+                                  draggable: true,
+                                  progress: undefined,
+                                  theme: "light",
+                                });
+                              };
                               });
                               }}
                         style={{alignItems:"flex-start",width:"140px",height:"40px"}}>Yes</button>
@@ -332,7 +694,7 @@ const deleteTimeSlot = (id: number) => {
               <input type="file" id="fileInput" accept="image/*" style={{ display: "none"}} onChange={HandelImageChange}/>
               <div style={{height:"12px"}}/>
                   <div>
-                      <button onClick={HandelImageUpload} style={{borderRadius: "15px",fontWeight: "bold"}} className={styles.btn}>Upload</button>
+                      <button onClick={HandelImageUpload} style={{borderRadius: "15px",fontWeight: "bold",width:"50%",fontSize:"1rem"}} className={styles.btn}>Upload</button>
                   </div>
               
               </div>
@@ -382,7 +744,7 @@ const deleteTimeSlot = (id: number) => {
               SetDisable((prevState) => !prevState);
               setBtnText(BtnText === "Edit Your Profile" ? "Save Changes" : "Edit Your Profile");
             }}
-            style={{borderRadius: "15px",marginTop: "12px",fontWeight: "bold",width:"150px"}}
+            style={{borderRadius: "15px",marginTop: "12px",fontWeight: "bold",width:"50%",fontSize:"1rem"}}
             className={styles.btn}
             > {BtnText}</button>
           <ToastContainer style={{marginTop:"40px"}} limit={1} position="top-center"/>
@@ -538,7 +900,7 @@ const deleteTimeSlot = (id: number) => {
   </button>
 </Popup>
               <button
-          style={{borderRadius: "15px", marginTop: "12px",fontWeight: "bold",width: "150px",}}
+          style={{borderRadius: "15px", marginTop: "12px",fontWeight: "bold",width: "50%",fontSize:"1rem",height:"2.9rem"}}
           className={styles.btn}
             onClick={() => {setTimeSlotPopupOpen(true);fetchTimeSlots(); }}
           >
@@ -573,7 +935,8 @@ const deleteTimeSlot = (id: number) => {
                       {ShowConfirmpass?<RemoveRedEyeIcon className={styles.Eye}></RemoveRedEyeIcon>:<VisibilityOffIcon  className={styles.Eye}></VisibilityOffIcon>}
                       </svg>
                 </div>
-                <div>
+                <div >
+
                       <button className={styles.btn} style={{borderRadius: "15px",width:"150px",fontWeight: "bold",marginLeft:"160px",marginTop:"27px"}}
                       onClick={()=>{
                         if(NewPass!=ConfirmPass)
@@ -596,8 +959,56 @@ const deleteTimeSlot = (id: number) => {
                                   Authorization: `Bearer ${localStorage.getItem("token")}`,
                                 },
                               }).then(()=>{SetPassPopupOpen(false),toast.success("password changed successfully")})
-                              .catch(err=>{
-                                toast.error(err.message)
+                              .catch((error)=>{
+                                if (error.response) {
+                                  const statusCode = error.response.status;
+                                  // Navigate to the appropriate error page based on status code
+                                  switch (statusCode) {
+                                    case 400:
+                                      navigate("/Error400");
+                                      break;
+                                    case 401:
+                                      navigate("/Error401");
+                                      break;
+                                    case 403:
+                                      navigate("/Error403");
+                                      break;
+                                    case 404:
+                                      navigate("/Error404");
+                                      break;
+                                    case 500:
+                                      navigate("/Error500");
+                                      break;
+                                    default:
+                                      // For other status codes, navigate to a generic error page or show a message
+                                      navigate("/Error500");
+                                      break;
+                                  }
+                                } else if (error.request) {
+                                  // The request was made but no response was received
+                                  toast.error('No response received from the server.', {
+                                    position: "top-center",
+                                    autoClose: 2000,
+                                    hideProgressBar: false,
+                                    closeOnClick: true,
+                                    pauseOnHover: true,
+                                    draggable: true,
+                                    progress: undefined,
+                                    theme: "light",
+                                  });
+                                } else {
+                                  // Something happened in setting up the request that triggered an Error
+                                  toast.error(`An unexpected error occurred: ${error.message}`, {
+                                    position: "top-center",
+                                    autoClose: 2000,
+                                    hideProgressBar: false,
+                                    closeOnClick: true,
+                                    pauseOnHover: true,
+                                    draggable: true,
+                                    progress: undefined,
+                                    theme: "light",
+                                  });
+                                };
                               })
                         }
                       }}
@@ -607,7 +1018,6 @@ const deleteTimeSlot = (id: number) => {
           </div>
           </div>
 
-        </div>
       </>
     );
     }

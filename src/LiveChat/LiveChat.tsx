@@ -4,6 +4,7 @@ import styles from "./LiveChat.module.css";
 import { useParams } from "react-router-dom";
 import axios from "axios";
 import NoticeBoard from "../NoticeBoard/NoticeBoard";
+import DeleteGroup from "../DeleteGroup/DeleteGroup";
 
 interface Message {
   message: string;
@@ -98,6 +99,10 @@ const LiveChat = () => {
       <div className={styles.header}>
         <h1>{Title}</h1>
         <div className="noticeButton"><NoticeBoard /></div>
+                <div style={{marginLeft:"auto",marginTop:"1%"}}>
+          <DeleteGroup/>
+          <div style={{height:"12px"}}/>
+        </div
       </div>
       <div className={styles.messageBox} ref={chatBoxRef}>
         {messages.map((msg, index) => (
