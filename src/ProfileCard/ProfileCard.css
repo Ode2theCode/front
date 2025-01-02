@@ -1,64 +1,103 @@
+/* Profile Card Styles */
+
 .profile-card {
-    width: 600px; /* Adjust width of the profile card */
-    padding: 20px;
-    padding-bottom: 50px;
-    background-color: #ffff;
-    border-radius: 8px;
-    /* box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); */
-    display: flex;
-    justify-content: center;
+  width: 100%;
+  max-width: 600px;
+  padding: 20px;
+  background-color: #fff;
+  border-radius: 8px;
+}
+
+.profile-content {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.avatar {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 16px;
+}
+
+.details {
+  flex: 1;
+  text-align: left;
+}
+
+.name {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.role {
+  font-size: 1.2rem;
+  color: #666;
+  margin-bottom: 12px;
+}
+
+.description {
+  font-size: 1rem;
+  color: #777;
+  margin-bottom: 15px;
+}
+
+.icons {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.social-icon {
+  font-size: 1.5rem;
+  color: #0073b1; /* LinkedIn color */
+  transition: transform 0.3s;
+}
+
+.social-icon:hover {
+  transform: scale(1.2);
+}
+
+/* Responsive Adjustments */
+
+@media (max-width: 600px) {
+  .profile-content {
+    flex-direction: column;
     align-items: center;
   }
-  
-  .profile-content {
-    display: flex;
-    align-items: center; /* Align avatar and details vertically centered */
-  }
-  
+
   .avatar {
-    width: 150px; /* Set width */
-    height: 150px; /* Set height */
-    border-radius: 50%; /* Make it circular */
-    object-fit: cover; /* Ensure the image covers the area */
-    margin-right: 16px; /* Space between image and text */
+    margin-right: 0;
+    margin-bottom: 16px;
   }
 
   .details {
-    flex: 1; /* Take remaining space for details */
-    text-align: left; /* Align text to the left */
+    text-align: center;
   }
-  
+
   .name {
-    font-size: 1.5rem;
-    font-weight: bold;
-    margin-bottom: 8px;
+    font-size: 1.3rem;
   }
-  
+
   .role {
-    font-size: 1.2rem;
-    color: #666;
-    margin-bottom: 12px;
+    font-size: 1.1rem;
   }
-  
+
   .description {
-    font-size: 1rem;
-    color: #777;
-    margin-bottom: 15px;
+    font-size: 0.95rem;
   }
-  
+}
+
+/* Responsive Adjustments for Narrow Screens */
+@media (max-width: 600px) {
+  .profile-content {
+    align-items: center; /* Ensure all content is centered */
+  }
+
   .icons {
-    display: flex;
-    gap: 10px; /* Space between icons */
-    margin-top: 10px;
+    justify-content: center; /* Explicitly center icons */
   }
-  
-  .social-icon {
-    font-size: 1.5rem; /* Increase icon size */
-    color: #0073b1; /* LinkedIn color example */
-    transition: transform 0.3s;
-  }
-  
-  .social-icon:hover {
-    transform: scale(1.2);
-  }
-  
+}
