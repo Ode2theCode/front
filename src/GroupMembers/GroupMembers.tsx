@@ -608,6 +608,9 @@ const GroupDetails: React.FC = () => {
                     <div>{member.username}</div>
                     <div className={styles.level}>{member.level}</div>
                   </div>
+                  {(member.username === owner_username) && (<div className={styles.HandleButton}>
+                  owner
+                </div>)}
                 </div>
               </li>
             ))}
