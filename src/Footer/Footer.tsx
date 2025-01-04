@@ -1,3 +1,5 @@
+// Footer.tsx
+import React from "react";
 import {
   FaMapMarkerAlt,
   FaPhoneAlt,
@@ -12,14 +14,14 @@ import "./Footer.css";
 
 const Footer = () => {
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
     <footer className="footer">
       <div className="footer-container">
         {/* Contact Section */}
-        <div className="footer-contact">
+        <div className="footer-section footer-contact">
           <ul>
             <li className="footer-item">
               <FaMapMarkerAlt className="footer-icon" />
@@ -43,7 +45,7 @@ const Footer = () => {
         </div>
 
         {/* About Section */}
-        <div className="footer-about">
+        <div className="footer-section footer-about">
           <h3>About the Company</h3>
           <p>
             Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce
@@ -52,8 +54,8 @@ const Footer = () => {
         </div>
 
         {/* Social Media Section */}
-        <div className="footer-social">
-          <h3>Social Media</h3>
+        <div className="footer-section footer-social">
+          <h3>Follow Us</h3>
           <div className="social-links">
             <a href="#" className="footer-social-link" aria-label="Facebook">
               <FaFacebook size={24} />
@@ -69,12 +71,16 @@ const Footer = () => {
             </a>
           </div>
         </div>
-      <button className="scroll-to-top" onClick={scrollToTop} aria-label="Scroll to Top">
-        <FaChevronUp size={20} />
-      </button>
+
+        {/* Scroll to Top Button */}
+        <button
+          className="scroll-to-top"
+          onClick={scrollToTop}
+          aria-label="Scroll to Top"
+        >
+          <FaChevronUp size={20} />
+        </button>
       </div>
-
-
     </footer>
   );
 };
