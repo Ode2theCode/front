@@ -781,7 +781,7 @@ const deleteTimeSlot = (id: number) => {
             <div style={{ height: "12px" }} />
             <div>
               <button hidden={hidden}  onClick={HandelUploadImage}
-                style={{borderRadius: "15px",fontWeight: "bold",width:"50%",fontSize:"1rem"}}
+                style={{borderRadius: "15px",fontWeight: "bold",width:"35%",fontSize:"1rem"}}
                 className={styles.btn}
               >
                 Upload
@@ -989,7 +989,7 @@ const deleteTimeSlot = (id: number) => {
           <button
 
             hidden={hidden} 
-            style={{borderRadius: "15px", marginTop: "12px",fontWeight: "bold",width: "150px",}}
+            style={{borderRadius: "15px", marginTop: "12px",fontWeight: "bold",width: "63%",}}
             
             className={styles.btn}
             onClick={() => {
@@ -1007,7 +1007,7 @@ const deleteTimeSlot = (id: number) => {
             {buttonText}
           </button>
           <button
-          style={{borderRadius: "15px",marginTop: "12px",fontWeight: "bold",width:"50%",fontSize:"1rem"}}
+          style={{borderRadius: "15px",marginTop: "12px",fontWeight: "bold",width:"63%",fontSize:"1rem",height:"2.6rem"}}
           className={styles.btn}
             onClick={() => {setTimeSlotPopupOpen(true);fetchTimeSlots(); }}
           >
