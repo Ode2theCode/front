@@ -10,7 +10,6 @@ import MainGroupWindow from "./MainGroupWindow/MainGroupWindow";
 import { useEffect,useRef, useState } from "react";
 import { ToastContainer, toast } from 'react-toastify';
 import Team from "./Team/Team";
-import userService from "./services/user-service";
 import apiClient from "./services/api-client";
 import CircularProgress from "@mui/material/CircularProgress";
 import NoticeBoard from "./NoticeBoard/NoticeBoard";
@@ -21,9 +20,6 @@ import Error400 from "./Errors/Error400";
 import Error401 from "./Errors/Error401";
 import Error403 from "./Errors/Error403";
 import Error500 from "./Errors/Error500";
-
-//import 'react-toastify/dist/ReactToastify.css';
-
 
 function App() {
   const socketRef = useRef<WebSocket | null>(null);
@@ -52,57 +48,33 @@ function App() {
   
 
   const PrivateRoute = () => {
-    interface GroupMemberProp 
-    {
-      username: string;
-      profile_image: string;
-      level: string;
-    }
     const { Title } = useParams<{ Title: string }>();
-    const [isMember, setIsMember] = useState(false);
-    const [localUsername, setLocalUsername] = useState("");
-    const [groupMembers, setGroupMembers] = useState<GroupMemberProp[]>([]);
-    const [loading, setLoading] = useState(true);
-
+    const [isMember, setIsMember] = useState<boolean | null>(null); 
+  
     useEffect(() => {
-      userService
-        .UserProfileInfo(localStorage.getItem("token") ?? "")
-        .then((res) => {
-          setLocalUsername(res.data.username);
-        })
-        .catch((err) => {
-          console.error(err.message);
-        });
-    }, []);
-
-    useEffect(() => {
-      apiClient
-        .get(`/groups/${Title}/members`, {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-        })
-        .then((res) => {
-          setGroupMembers(res.data.results);
-        })
-        .catch((err) => {
-          console.error(err.message);
-        });
+      const checkMembership = async () => {
+        try {
+          await apiClient.get(`/groups/${Title}/members`, {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+          });
+          setIsMember(true);
+        } catch (error:any) {
+          if (error.response && error.response.status === 403) {
+            setIsMember(false);
+          }
+        }
+      };
+  
+      checkMembership();
     }, [Title]);
-
-    useEffect(() => {
-      if (localUsername && groupMembers.length > 0) {
-        const isUserMember = groupMembers.some(
-          (member) => member.username === localUsername
-        );
-        setIsMember(isUserMember);
-        setLoading(false);
-      }
-    }, [localUsername, groupMembers]);
-
-    if (loading) return <CircularProgress style={{marginTop:"350px",marginLeft:"750px"}} />;
-
-    return isMember ? <MainGroupWindow /> : <Navigate to="/dashboard" />;
+  
+    if (isMember === null) {
+    return <CircularProgress style={{marginTop:"350px",marginLeft:"750px"}} />;
+    }
+  
+    return isMember ? <MainGroupWindow /> : <Navigate to="/Error403" />;
   };
 
   

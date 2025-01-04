@@ -155,8 +155,7 @@ const GroupsPage: React.FC = () => {
           [Title]: res.data.owner_username,
         }));
       })
-      .catch((err) => {
-        console.error('Error fetching group info:', err.message);
+      .catch(() => {
       });
   };
 
