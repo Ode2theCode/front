@@ -1,3 +1,4 @@
+// GroupsPage.tsx
 import React, { useState, useEffect, useCallback } from 'react';
 import Group from '../Group/Group';
 import './GroupsPage.css';
@@ -107,7 +108,7 @@ const GroupsPage: React.FC = () => {
         setHasMoreGroups(filteredResults.length > 0);
 
         // Fetch owner usernames for each group
-        filteredResults.forEach((group: { title: string; }) => {
+        filteredResults.forEach((group: { title: string }) => {
           GetGroupInfo(group.title);
         });
       } else {

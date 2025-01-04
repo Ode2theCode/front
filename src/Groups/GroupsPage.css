@@ -1,4 +1,6 @@
-/* Existing styles for the groups page */
+/* GroupsPage.css */
+
+/* Styles for the groups page */
 .groups-page {
   font-family: Arial, sans-serif;
   padding: 20px;
@@ -7,25 +9,7 @@
   height: 100%;
 }
 
-/* .header {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 20px;
-} */
-
-.search-bar {
-  width: 60%;
-  padding: 10px 15px;
-  border-radius: 25px;
-  border: 1px solid #ccc;
-  background-color: #ddd;
-  background-repeat: no-repeat;
-  background-position: 10px center;
-  padding-left: 40px; /* Adjust for icon space */
-  outline: none;
-}
-
+/* Search bar styles */
 .search-container {
   display: flex;
   align-items: center;
@@ -41,7 +25,7 @@
 }
 
 .search-icon {
-  margin-right: -30px; /* Add distance between icon and text */
+  margin-right: -30px;
   color: #333;
 }
 
@@ -51,20 +35,14 @@
   outline: none;
   background-color: transparent;
   font-size: 16px;
+  padding-left: 40px; /* Adjust for icon space */
 }
 
 .search-bar::placeholder {
   color: black;
 }
 
-.create-group-button {
-  padding: 10px 20px;
-  border: none;
-  border-radius: 20px;
-  background-color: #ccc;
-  cursor: pointer;
-}
-
+/* Tabs and create group button */
 .tabs {
   display: flex;
   justify-content: space-between;
@@ -74,6 +52,20 @@
 
 .tab-buttons {
   display: flex;
+}
+
+.tab {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 20px;
+  background-color: #ccc;
+  margin-right: 10px;
+  cursor: pointer;
+}
+
+.tab.active {
+  background-color: #333;
+  color: #fff;
 }
 
 .create-group-button {
@@ -99,20 +91,6 @@
   color: white;
   border-radius: 50%;
   margin-right: 8px;
-}
-
-.tab {
-  padding: 10px 20px;
-  border: none;
-  border-radius: 20px;
-  background-color: #ccc;
-  margin-right: 10px;
-  cursor: pointer;
-}
-
-.tab.active {
-  background-color: #333;
-  color: #fff;
 }
 
 .group-list {
@@ -171,6 +149,7 @@
   box-shadow: 0 0 4px rgba(0, 123, 255, 0.5);
 }
 
+/* Pagination styles */
 .pagination {
   display: flex;
   align-items: center;
@@ -188,20 +167,28 @@
   margin: 0 15px;
 }
 
+/* Loading and error styles */
 .circular_progress {
   padding-top: 10%;
   margin-left: 70px;
 }
 
+.error {
+  color: red;
+  text-align: center;
+  margin-top: 20px;
+}
+
+/* Loader animation */
 .loader {
   width: 100px;
   height: 100px;
   background: linear-gradient(
-      165deg,
-      rgba(255, 255, 255, 1) 0%,
-      rgb(220, 220, 220) 40%,
-      rgb(170, 170, 170) 98%,
-      rgb(10, 10, 10) 100%
+    165deg,
+    rgba(255, 255, 255, 1) 0%,
+    rgb(220, 220, 220) 40%,
+    rgb(170, 170, 170) 98%,
+    rgb(10, 10, 10) 100%
   );
   border-radius: 50%;
   position: relative;
@@ -215,94 +202,16 @@
   border-radius: 100%;
   border-bottom: 0 solid #ffffff05;
   box-shadow: 0 -10px 20px 20px #ffffff40 inset,
-      0 -5px 15px 10px #ffffff50 inset, 0 -2px 5px #ffffff80 inset,
-      0 -3px 2px #ffffffbb inset, 0 2px 0px #ffffff, 0 2px 3px #ffffff,
-      0 5px 5px #ffffff90, 0 10px 15px #ffffff60, 0 10px 20px 20px #ffffff40;
+    0 -5px 15px 10px #ffffff50 inset,
+    0 -2px 5px #ffffff80 inset,
+    0 -3px 2px #ffffffbb inset,
+    0 2px 0px #ffffff,
+    0 2px 3px #ffffff,
+    0 5px 5px #ffffff90,
+    0 10px 15px #ffffff60,
+    0 10px 20px 20px #ffffff40;
   filter: blur(3px);
   animation: 2s rotate linear infinite;
-}
-
-@keyframes rotate {
-  100% {
-      transform: rotate(360deg);
-  }
-}
-
-/* Existing styles for the Group component */
-.group {
-  display: flex;
-  align-items: center;
-  margin-bottom: 15px;
-  padding: 10px;
-  border-bottom: 1px solid #ddd;
-}
-
-.group-avatar img {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-}
-
-.group-info {
-  flex: 1;
-  margin-left: 15px;
-}
-
-.group-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.group-name {
-  font-size: 18px;
-  font-weight: bold;
-  margin: 0;
-}
-
-.group-time {
-  font-size: 12px;
-  color: #999;
-}
-
-.group-last-message {
-  margin-top: 5px;
-  color: #666;
-}
-
-/* Styles for the Join and Leave buttons */
-.group-action-button {
-  padding: 8px 16px;
-  background-color: #007bff; /* Blue color for Join button */
-  color: #fff;
-  border: none;
-  border-radius: 20px;
-  cursor: pointer;
-  font-size: 14px;
-  margin-left: auto; /* Pushes the button to the right */
-  transition: background-color 0.3s ease;
-}
-
-.group-action-button:hover {
-  background-color: #0056b3; /* Darker blue on hover */
-}
-
-.group-action-button:focus {
-  outline: none;
-  box-shadow: 0 0 4px rgba(0, 123, 255, 0.5);
-}
-
-/* Styles specifically for the Leave button */
-.group-action-button.leave-button {
-  background-color: #dc3545; /* Red color for Leave button */
-}
-
-.group-action-button.leave-button:hover {
-  background-color: #c82333; /* Darker red on hover */
-}
-
-.group-action-button.leave-button:focus {
-  box-shadow: 0 0 4px rgba(220, 53, 69, 0.5);
 }
 
 .owner-badge {
@@ -314,4 +223,12 @@
   border: none; /* Remove border */
   cursor: default; /* Disable pointer cursor */
   text-transform: uppercase; /* Optional: Make text uppercase */
+  display: inline-block; /* Ensure proper spacing */
+  margin-bottom: 5px; /* Add space between badge and time */
+}
+
+@keyframes rotate {
+  100% {
+    transform: rotate(360deg);
+  }
 }
