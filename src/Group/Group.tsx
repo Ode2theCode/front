@@ -9,7 +9,7 @@ interface GroupProps {
   time: string;
   avatarUrl: string;
   actionLabel?: React.ReactNode;
-  onAction?: (e:MouseEvent<HTMLButtonElement>) => void;
+  onAction?: (e: MouseEvent<HTMLButtonElement>) => void;
 }
 
 const Group: React.FC<GroupProps> = ({
@@ -21,8 +21,9 @@ const Group: React.FC<GroupProps> = ({
   actionLabel,
   onAction,
 }) => {
-  // Determine if the action is 'Leave'
+  // Determine if the action is 'Leave' or 'Owner'
   const isLeaveAction = actionLabel === 'Leave';
+  const isOwner = actionLabel === 'Owner';
 
   return (
     <div className="group" key={id}>
@@ -36,16 +37,27 @@ const Group: React.FC<GroupProps> = ({
         <div className="group-last-message">{lastMessage}</div>
       </div>
       <div className="group-action-area">
-        {/* Include the Join/Leave button with conditional class */}
-        {actionLabel && onAction && (
-          <button
-            className={`group-action-button ${isLeaveAction ? 'leave-button' : ''}`}
-            onClick={onAction}
-          >
-            {actionLabel}
-          </button>
+        {/* Conditionally render the Owner badge or the Join/Leave button */}
+        {isOwner ? (
+          <span className="owner-badge">{actionLabel}</span>
+        ) : (
+          actionLabel &&
+          onAction && (
+            <button
+              className={`group-action-button ${
+                isLeaveAction
+                  ? 'leave-button'
+                  : actionLabel === 'Requested'
+                  ? 'requested-button'
+                  : ''
+              }`}
+              onClick={onAction}
+            >
+              {actionLabel}
+            </button>
+          )
         )}
-        {/* Display the date and time under the button */}
+        {/* Display the date and time under the button or badge */}
         <span className="group-time">{time}</span>
       </div>
     </div>
