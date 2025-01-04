@@ -35,7 +35,6 @@ function GroupProfile() {
   const [Locations, setLocations] = useState<LocationProps[]>([]);
 
   const [Grouplocation, setGrouplocation] = useState<string>("");
-  const [Notice, setnotice] = useState<string>("");
   const [Link, setLink] = useState<URL|undefined>();
 
   const [ProfileUrl, setProfileUrl] = useState("");
@@ -62,8 +61,7 @@ function GroupProfile() {
     end_time: 0,
   });
   const [timeSlotPopupOpen, setTimeSlotPopupOpen] = useState(false);
-  const [noticePopupOpen, setNoticePopupOpen] = useState<boolean>(false);
-  const [noticeContent, setNoticeContent] = useState<string>("");
+
 
 
   const token = localStorage.getItem("token") || "";
@@ -294,82 +292,6 @@ const deleteTimeSlot = (id: number) => {
     });
 };
 
-const UpdateNotice = (newNoticeContent: string) => {
-  // Prepare the updated data
-  const updatedData = {
-    description: newNoticeContent,
-  };
-
-  apiClient
-    .patch(`/groups/${Title}/update/`, updatedData, {
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
-      },
-    })
-    .then((res) => {
-      setnotice(res.data.description);
-      setGroup((prevGroup) =>
-        prevGroup ? { ...prevGroup, description: res.data.description } : null
-      );
-      GetGroupInfo();
-      setNoticePopupOpen(false);
-      SetDisable(true);
-      SetButtonText("Edit Group Profile");
-      
-    })
-    .catch((error) => {
-      console.log(error.response?.data?.detail);
-      if (error.response) {
-        const statusCode = error.response.status;
-        // Navigate to the appropriate error page based on status code
-        switch (statusCode) {
-          case 400:
-            navigate("/Error400");
-            break;
-          case 401:
-            navigate("/Error401");
-            break;
-          case 403:
-            navigate("/Error403");
-            break;
-          case 404:
-            navigate("/Error404");
-            break;
-          case 500:
-            navigate("/Error500");
-            break;
-          default:
-            // For other status codes, navigate to a generic error page or show a message
-            navigate("/Error500");
-            break;
-        }
-      } else if (error.request) {
-        // The request was made but no response was received
-        toast.error('No response received from the server.', {
-          position: "top-center",
-          autoClose: 2000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
-          theme: "light",
-        });
-      } else {
-        // Something happened in setting up the request that triggered an Error
-        toast.error(`An unexpected error occurred: ${error.message}`, {
-          position: "top-center",
-          autoClose: 2000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
-          theme: "light",
-        });
-      };
-    });
-};
 
     const HandelChangeImage = (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
@@ -474,7 +396,6 @@ const UpdateNotice = (newNoticeContent: string) => {
         setGroup(res.data);
         setGrouplocation(res.data.neighborhood || "");
         setLink(res.data.meeting_url ? new URL(res.data.meeting_url) : undefined);
-        setnotice(res.data.description || "");
         setLevel(res.data.level || "");
         setProfileUrl(res.data.image);
         SetOwnerusername(res.data.owner_username);
@@ -664,11 +585,10 @@ const UpdateNotice = (newNoticeContent: string) => {
   }, [Rerender, localusername, ownerusername]);
   
 
-  const UpdateGroup = (newlocation: string,newlevel: string,newDescription: string,newLink:URL|undefined) => 
+  const UpdateGroup = (newlocation: string,newlevel: string,newLink:URL|undefined) => 
     {
     const Updated = {
       //title: newtitle,
-      description: newDescription || Notice,
       level: newlevel || level,
       neighborhood: newlocation || Grouplocation,
       meeting_url: newLink?.toString() || null,
@@ -699,7 +619,6 @@ const UpdateNotice = (newNoticeContent: string) => {
         //setGrouptitle(res.data.title);
         setLevel(res.data.level);
         setLink(res.data.meeting_url ? new URL(res.data.meeting_url) : undefined);
-        setnotice(res.data.description);
         SetDisable(true);
         SetButtonText("Edit Group Profile");
         console.log(res.data);
@@ -1075,7 +994,7 @@ const UpdateNotice = (newNoticeContent: string) => {
             className={styles.btn}
             onClick={() => {
               if (buttonText == "Save Changes") {
-                UpdateGroup(Grouplocation, level, Notice,Link);
+                UpdateGroup(Grouplocation, level, Link);
               }
               SetDisable((prev) => !prev);
               SetButtonText(
