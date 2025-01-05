@@ -30,7 +30,10 @@ interface LocationProps {
 
 
 function GroupProfile() {
+  
   const{Title}=useParams();
+
+  const[title,settitle]=useState(Title);
   const navigate = useNavigate();
   //console.log(Title);
   
@@ -47,6 +50,9 @@ function GroupProfile() {
   const [group, setGroup] = useState<GroupProp | null>(null);
   const [level, setLevel] = useState("");
   const[Rerender,setRerender]=useState(false);
+  useEffect(() => {
+    GetGroupInfo();
+  }, [Title,Rerender]);
 
   const[ownerusername,SetOwnerusername]=useState("a");
   const[localusername,setLocalusername]=useState('b');
@@ -93,7 +99,6 @@ const fetchTimeSlots = () => {
             navigate("/Error403");
             break;
           case 404:
-            navigate("/Error404");
             break;
           case 500:
             navigate("/Error500");
@@ -179,7 +184,6 @@ const addTimeSlot = () => {
             navigate("/Error403");
             break;
           case 404:
-            navigate("/Error404");
             break;
           case 500:
             navigate("/Error500");
@@ -253,7 +257,6 @@ const deleteTimeSlot = (id: number) => {
             navigate("/Error403");
             break;
           case 404:
-            navigate("/Error404");
             break;
           case 500:
             navigate("/Error500");
@@ -346,7 +349,6 @@ const deleteTimeSlot = (id: number) => {
                     navigate("/Error403");
                     break;
                   case 404:
-                    navigate("/Error404");
                     break;
                   case 500:
                     navigate("/Error500");
@@ -398,7 +400,7 @@ const deleteTimeSlot = (id: number) => {
         setProfileUrl(res.data.image);
         SetOwnerusername(res.data.owner_username);
         Setisprivate(res.data.private);
-       
+        settitle(res.data.title);
       })
       .catch((error) => {
         if (error.response) {
@@ -414,7 +416,6 @@ const deleteTimeSlot = (id: number) => {
               navigate("/Error403");
               break;
             case 404:
-              navigate("/Error404");
               break;
             case 500:
               navigate("/Error500");
@@ -473,7 +474,6 @@ const deleteTimeSlot = (id: number) => {
               navigate("/Error403");
               break;
             case 404:
-              navigate("/Error404");
               break;
             case 500:
               navigate("/Error500");
@@ -539,7 +539,6 @@ const deleteTimeSlot = (id: number) => {
               navigate("/Error403");
               break;
             case 404:
-              navigate("/Error404");
               break;
             case 500:
               navigate("/Error500");
@@ -580,13 +579,14 @@ const deleteTimeSlot = (id: number) => {
   }, [Rerender, localusername, ownerusername]);
 
 
-  const UpdateGroup = (newlocation: string,newlevel: string,newLink:URL|undefined) => 
+  const UpdateGroup = (newlocation: string,newlevel: string,newLink:URL|undefined,newtitle:string) => 
     {
     const Updated = {
       //title: newtitle,
       level: newlevel || level,
       neighborhood: newlocation || Grouplocation,
       meeting_url: newLink?.toString() || null,
+      title:newtitle||Title
     };
     apiClient
       .patch(`/groups/${Title}/update/`, Updated, {
@@ -600,7 +600,7 @@ const deleteTimeSlot = (id: number) => {
           prevGroup
             ? {
                 ...prevGroup,
-                //title: res.data.title,
+                title: res.data.title,
                 level: res.data.level,
                 description: res.data.description,
                 image:res.data.image,
@@ -609,14 +609,17 @@ const deleteTimeSlot = (id: number) => {
               }
             : null
         );
+        settitle(res.data.title);
         setRerender(prev=>!prev);
         setGrouplocation(res.data.neighborhood);
-        //setGrouptitle(res.data.title);
         setLevel(res.data.level);
         setLink(res.data.meeting_url ? new URL(res.data.meeting_url) : undefined);
+        navigate(`/main-group-window/${title}/`);
         SetDisable(true);
         SetButtonText("Edit Group Profile");
         console.log(res.data);
+        
+        
       })
       .catch((error) => {
     if (error.response) {
@@ -633,7 +636,6 @@ const deleteTimeSlot = (id: number) => {
                   navigate("/Error403");
                   break;
                 case 404:
-                  navigate("/Error404");
                   break;
                 case 500:
                   navigate("/Error500");
@@ -781,7 +783,6 @@ const deleteTimeSlot = (id: number) => {
                                     navigate("/Error403");
                                     break;
                                   case 404:
-                                    navigate("/Error404");
                                     break;
                                   case 500:
                                     navigate("/Error500");
@@ -841,7 +842,7 @@ const deleteTimeSlot = (id: number) => {
 
           <div className={styles.formGroup}>
             <label className={styles.label} htmlFor="name" >Group name</label>
-            <input id="name" value={Title} className={styles.input}  disabled={true}/>
+            <input id="name" value={title} onChange={(e)=>settitle(e.target.value)}  className={styles.input}  disabled={Disable}/>
           </div>
 
            
@@ -1044,7 +1045,7 @@ const deleteTimeSlot = (id: number) => {
             className={styles.btn}
             onClick={() => {
               if (buttonText == "Save Changes") {
-                UpdateGroup(Grouplocation, level, Link);
+                UpdateGroup(Grouplocation, level, Link,title||"");
               }
               SetDisable((prev) => !prev);
               SetButtonText(
