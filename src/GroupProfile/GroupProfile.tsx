@@ -9,6 +9,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import Popup from "reactjs-popup";
 import { toast, ToastContainer } from "react-toastify";
 import { useNavigate } from 'react-router-dom';
+import { FaLock, FaUnlock } from "react-icons/fa";
 
 
 interface GroupProp {
@@ -18,6 +19,7 @@ interface GroupProp {
   level: string;
   neighborhood: string;
   meeting_url: URL|null;
+  private:boolean;
   owner_username: string;
   
 }
@@ -50,10 +52,9 @@ function GroupProfile() {
   const[localusername,setLocalusername]=useState('b');
   const[hidden,Sethidden]=useState(true);
   const[profilePopupOpen,setprofilePopupOpen]=useState(false);
-  
+  const[isprivate,Setisprivate]=useState(true);
 
 
-// Add these states at the top of the `GroupProfile` component
   const [timeSlots, setTimeSlots] = useState<{ id: number; day_of_week: string; start_time: number; end_time: number }[]>([]);
   const [newTimeSlot, setNewTimeSlot] = useState<{ day_of_week: string; start_time: number; end_time: number }>({
     day_of_week: "",
@@ -66,7 +67,6 @@ function GroupProfile() {
 
   const token = localStorage.getItem("token") || "";
 
-// Fetch time slots from the API
 const fetchTimeSlots = () => {
   apiClient
     .get(`/scheduling/group-time-slots/${Title}/`, {
@@ -217,7 +217,6 @@ const addTimeSlot = () => {
     });
 };
 
-// Delete a time slot via API
 const deleteTimeSlot = (id: number) => {
   apiClient
     .delete(`/scheduling/group-time-slots/${Title}/${id}/delete/`, {
@@ -370,7 +369,6 @@ const deleteTimeSlot = (id: number) => {
                   theme: "light",
                 });
               } else {
-                // Something happened in setting up the request that triggered an Error
                 toast.error(`An unexpected error occurred: ${error.message}`, {
                   position: "top-center",
                   autoClose: 2000,
@@ -399,13 +397,12 @@ const deleteTimeSlot = (id: number) => {
         setLevel(res.data.level || "");
         setProfileUrl(res.data.image);
         SetOwnerusername(res.data.owner_username);
-  
+        Setisprivate(res.data.private);
        
       })
       .catch((error) => {
         if (error.response) {
           const statusCode = error.response.status;
-          // Navigate to the appropriate error page based on status code
           switch (statusCode) {
             case 400:
               navigate("/Error400");
@@ -423,12 +420,10 @@ const deleteTimeSlot = (id: number) => {
               navigate("/Error500");
               break;
             default:
-              // For other status codes, navigate to a generic error page or show a message
               navigate("/Error500");
               break;
           }
         } else if (error.request) {
-          // The request was made but no response was received
           toast.error('No response received from the server.', {
             position: "top-center",
             autoClose: 2000,
@@ -581,9 +576,9 @@ const deleteTimeSlot = (id: number) => {
         };
       });
   
-    fetchTimeSlots(); // Fetch time slots when the component loads
+    fetchTimeSlots(); 
   }, [Rerender, localusername, ownerusername]);
-  
+
 
   const UpdateGroup = (newlocation: string,newlevel: string,newLink:URL|undefined) => 
     {
@@ -675,11 +670,66 @@ const deleteTimeSlot = (id: number) => {
             };
       });
   };
-
+  
+  const handleToggle = () => {
+    const newPrivateState = !isprivate; 
+    Setisprivate(newPrivateState); 
+    updateprivacy(newPrivateState);
+    console.log(newPrivateState); 
+  }
+  const updateprivacy = (newpri: boolean) => {
+    const Updated = {
+      private: newpri,
+    };
+  
+    apiClient
+      .patch(`/groups/${Title}/update/`, Updated, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      })
+      .then((res) => {
+        console.log(res);
+        setGroup((prevGroup) =>
+          prevGroup
+            ? {
+                ...prevGroup,
+                private: res.data.private,
+              }
+            : null
+        );
+        setRerender((prev) => !prev);
+        GetGroupInfo(); 
+      })
+      .catch((err) => {
+        console.error(err.message);
+      });
+  };
   return (
     <div>
-        <div className={styles.profileCard} style={hidden?{height:"auto"}:{height:"auto"}}>
+        <div className={styles.profileCard} style={{height:"auto"}}>
         <div>
+        <button
+      onClick={handleToggle}
+      disabled={hidden}
+      style={{
+        height:"2.5rem",
+        width:"39%",
+        display: "flex",
+        alignItems: "center",
+        gap: "7px",
+        backgroundColor: isprivate ? "#f44336" : "#4caf50", 
+        color: "#fff",
+        border: "none",
+        borderRadius: "19px",
+        padding: "10px 20px",
+        cursor: "pointer",
+        fontSize: "16px",
+      }}
+    >
+      {isprivate ? <FaLock /> : <FaUnlock />}
+      {isprivate ? "Private" : "Public"}
+    </button>
         <ToastContainer position="top-center" newestOnTop={true}  role="alert" limit={1}/>
               
               <IconButton hidden={hidden}  onClick={()=>setprofilePopupOpen(true)} style={{position:"absolute",backgroundColor:"white",maxWidth:"40px",width:"9%",marginLeft:"12px ",height:"1%",border: "1px solid #b92d2c",borderRadius:"100px",marginTop:"-3px"}} aria-label="delete" size="large" >
