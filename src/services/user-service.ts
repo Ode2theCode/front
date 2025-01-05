@@ -74,7 +74,6 @@ class UserSerive {
     }
     
 
-
     fetchAllGroups(userToken:string,params: Record<string, any>) {
         return apiClient.get('scheduling/all-groups/', {headers:{
             Authorization: `Bearer ${userToken}` ,
