@@ -1,12 +1,11 @@
-// Dashboard.tsx
 import React, { useState } from 'react';
 import GroupsPage from '../Groups/GroupsPage';
 import Profile from '../Profile/Profile';
-import './merge.css'; // We'll create this CSS file next
+import './merge.css'; 
 import Header from '../Header/Header';
 
 const Dashboard: React.FC = () => {
-  const [showProfile, setShowProfile] = useState(false);
+  const [showProfile, setShowProfile] = useState(true);
 
   return (
     <>
