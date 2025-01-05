@@ -16,6 +16,7 @@ interface GroupType {
   id: number;
   title: string;
   description: string;
+  image:string;
   level: string;
   city: string | null;
   neighborhood: string | null;
@@ -102,6 +103,8 @@ const GroupsPage: React.FC = () => {
       }
 
       if (response.data.results) {
+        console.log("RES**********************RES");
+        console.log(response.data.results);
         const filteredResults = response.data.results.filter((group: GroupType) =>
           group.title.toLowerCase().startsWith(searchTerm.toLowerCase())
         );
@@ -358,7 +361,7 @@ const GroupsPage: React.FC = () => {
                 name={group.title}
                 lastMessage={group.description}
                 time={new Date(group.created_at).toLocaleString()}
-                avatarUrl="https://mr.assets.gameloft.com/images/hi-res/section3/minion-bob.png"
+                avatarUrl={group.image}
                 actionLabel={
                   groupOwners[group.title] === localUsername
                     ? 'Owner'
