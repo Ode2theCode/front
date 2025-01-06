@@ -98,7 +98,7 @@
 
 .emojiPicker {
   position: absolute; /* Position it relative to inputContainer */
-  bottom: 60px; /* Adjust to sit above the input field */
+  bottom: 110px; /* Adjust to sit above the input field */
   left: 0;
   z-index: 10; /* Ensure it appears above everything */
   background-color: #fff;

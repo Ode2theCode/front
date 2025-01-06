@@ -79,7 +79,7 @@ const LiveChat = () => {
     const messageData = { message: input };
 
     socketRef.current.send(JSON.stringify(messageData));
-
+    setShowEmojiPicker(false);
     setInput("");
   };
 

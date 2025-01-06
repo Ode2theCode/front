@@ -10,6 +10,17 @@ const Dashboard: React.FC = () => {
   return (
     <>
       <Header />
+      <div className='show-profile-container'>
+        <div></div>
+      {!showProfile && (
+          <button
+            className="show-profile-btn"
+            onClick={() => setShowProfile(true)}
+          >
+            Show Profile
+          </button>
+        )}
+        </div>
       <div className="dashboard-container">
         <div className={`groups-section ${showProfile ? "shrink" : ""}`}>
           <GroupsPage />
@@ -27,14 +38,7 @@ const Dashboard: React.FC = () => {
           </div>
         )}
 
-        {!showProfile && (
-          <button
-            className="toggle-profile-btn"
-            onClick={() => setShowProfile(true)}
-          >
-            Show Profile
-          </button>
-        )}
+        
       </div>
     </>
   );
