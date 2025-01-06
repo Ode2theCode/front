@@ -48,6 +48,7 @@ function Profile() {
     const[ShowConfirmpass,SetShowConfirmpass]=useState(false);
 
     const[PassPopupOpen,SetPassPopupOpen]=useState(false)
+    const[DelAccpopupOpen,SetDelAccpopupOpen]=useState(false);
 
     // const[Pass,SetPass]=useState("");
     const[NewPass,SetNewpass]=useState("");
@@ -593,12 +594,89 @@ const deleteTimeSlot = (id: number) => {
           };
         });
     };
+    const [isOpen, setIsOpen] = useState(false);
 
+    const toggleMenu = () => {
+      setIsOpen((prev) => !prev);
+    };
 
 
     return (
       <>
           <div className={styles.profileCard}>
+          <div style={{ position: 'absolute', display: 'inline-block',right:"0",top:"0" }}>
+      <button
+        onClick={toggleMenu}
+        style={{
+          background: 'none',
+          border: 'none',
+          cursor: 'pointer',
+          padding: '10px',
+          fontSize: '24px',
+        }}
+        aria-label="Toggle dropdown menu"
+      >
+        ☰ 
+      </button>
+
+      {isOpen && (
+        <div
+          style={{
+            position: 'absolute',
+            top: '78%',
+            right: '0',
+            borderRadius: '8px',
+            zIndex: 10,
+            minWidth: '150px',
+          }}
+        >
+          <button
+          className={styles.group}
+            onClick={()=>{
+              SetDelAccpopupOpen(prev=>!prev);
+            }}
+
+            style={{
+              right:"0",
+              display: 'block',
+              width: '94%',
+              padding: '10px',
+              // backgroundColor: '#6b8f93',
+              textAlign: 'center',
+              cursor: 'pointer',
+              fontSize: '16px',
+              color: "white",
+              borderRadius:"17px"
+            }}
+          >
+            Delete Account
+          </button>
+        </div>
+      )}
+    </div>
+    <Popup contentStyle={{position: "absolute",top: "50%",left: "50%",transform: "translate(-50%, -50%)",width: "300px",borderRadius: "8px",}} open={DelAccpopupOpen} onClose={() => SetDelAccpopupOpen(false)}>
+        <button  type="button" style={{lineHeight:"45px",marginLeft:"260px",display:"flex" }}  className="btn-close" aria-label="Close" onClick={() =>{ SetDelAccpopupOpen(false)}}></button>
+        <h1 style={{fontSize:"16px",alignItems:"flex-start",lineHeight:"21px"}}>Are you sure you want to delete Your Account?</h1>
+        <div style={{justifyContent:"space-evenly",display:"flex"}}>
+                      <button className={styles.button2} 
+                       onClick={()=>{
+                              apiClient.delete("/authentication/users/delete/",{
+                      headers: {
+                        "Content-Type": "multipart/form-data",
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                      }})
+                      .then(()=>
+                        {
+                          SetDelAccpopupOpen(false);
+                    }).catch((err)=>{
+                    console.log(err.message)
+                    })
+                       }}
+                        style={{alignItems:"flex-start",width:"140px",height:"40px"}}>Yes</button>
+                      <button className={styles.button1} onClick={()=>SetDelAccpopupOpen(false)} style={{alignItems:"flex-end",width:"140px",height:"40px",fontWeight:"normal"}}>No</button>
+                </div>
+        </Popup>
+  
           <IconButton onClick={()=>setprofilePopupOpen(true)} style={{position:"absolute",backgroundColor:"white",maxWidth:"40px",width:"9%",marginLeft:"12px ",height:"1%",border: "1px solid #b92d2c",borderRadius:"100px",marginTop:"-3px"}} aria-label="delete" size="large" >
                   <DeleteIcon style={{color:"#b92d2c"}} />
               </IconButton>
