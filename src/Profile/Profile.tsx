@@ -654,10 +654,12 @@ const deleteTimeSlot = (id: number) => {
         </div>
       )}
     </div>
-    <Popup contentStyle={{position: "absolute",top: "50%",left: "50%",transform: "translate(-50%, -50%)",width: "300px",borderRadius: "8px",}} open={DelAccpopupOpen} onClose={() => SetDelAccpopupOpen(false)}>
+    <Popup contentStyle={{position: "absolute",top: "50%",left: "50%",transform: "translate(-50%, -50%)",width: "300px",height:"190px",borderRadius: "8px",}} open={DelAccpopupOpen} onClose={() => SetDelAccpopupOpen(false)}>
         <button  type="button" style={{lineHeight:"45px",marginLeft:"260px",display:"flex" }}  className="btn-close" aria-label="Close" onClick={() =>{ SetDelAccpopupOpen(false)}}></button>
-        <h1 style={{fontSize:"16px",alignItems:"flex-start",lineHeight:"21px"}}>Are you sure you want to delete Your Account?</h1>
-        <div style={{justifyContent:"space-evenly",display:"flex"}}>
+        <h1 style={{fontSize:"22px",justifyContent:"center",display:"flex",alignItems:"center",lineHeight:"24px"}}>Delete Account</h1>
+        <h1 style={{fontSize:"16px",alignItems:"flex-start",lineHeight:"20px"}}>Are You Sure You Want To Delete Your</h1>
+        <h1 style={{fontSize:"16px",alignItems:"flex-start",marginLeft:"38%",lineHeight:"18px"}}>Account?</h1>
+        <div style={{justifyContent:"space-evenly",display:"flex",marginTop:"30px",gap:"4px"}}>
                       <button className={styles.button2} 
                        onClick={()=>{
                               apiClient.delete("/authentication/users/delete/",{
