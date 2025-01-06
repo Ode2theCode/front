@@ -1,6 +1,5 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import apiClient from "../services/api-client";
 
 const HeaderLanding: React.FC = () => {
   return (
@@ -85,32 +84,7 @@ const HeaderLanding: React.FC = () => {
           >
             Logout
           </Link>
-          <Link
-            onClick={()=>{
-              apiClient.delete("/authentication/users/delete/",{
-                headers: {
-                  "Content-Type": "multipart/form-data",
-                  Authorization: `Bearer ${localStorage.getItem("token")}`,
-                },
-              }).then((res)=>{
-                console.log(res.data);
-              }).catch((err)=>{
-                console.log(err.message)
-              })
-            }}
-            to="/"
-            style={{
-              textDecoration: "none",
-              color: "black",
-              fontSize: "1.2rem",
-              fontWeight: "bold",
-              padding: "0.3rem 0.8rem",
-              borderRadius: "15px",
-              border: "2px solid black",
-            }}
-          >
-            Delete Account
-          </Link>
+
         </div>
       </nav>
     </div>

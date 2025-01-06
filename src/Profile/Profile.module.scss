@@ -244,3 +244,12 @@
     // box-shadow: 13px 13px 100px #969696,
     //            -13px -13px 100px #969696;
   }
+
+
+  .group{
+    background-color: #CD5C5C; /* Red color for Leave button */
+  }
+  
+  .group:hover {
+    background-color: #c82333; /* Darker red on hover */
+  }
