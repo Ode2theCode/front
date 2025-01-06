@@ -1,93 +1,176 @@
 .chatContainer {
-  @apply p-4 mb-20 border border-gray-300;
-  width: 1150px;
-  height: 150vh;
+  width: 100%;
+  max-width: 90%; /* Default max width for larger screens */
+  height: 155vh; /* Use relative height */
   display: flex;
   flex-direction: column;
+  border: 1px solid #ccc;
   border-radius: 15px;
-  margin-top: 700px;
-}
-
-.header {
-  @apply text-center mx-5;
+  background-color: #fff;
+  margin: 16px auto;
+  padding: 16px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden; /* Prevent horizontal scrolling */
+  position: relative; /* To position the emoji picker */
 }
 
 .messageBox {
-  @apply border border-gray-300 p-4 overflow-y-auto mb-4 rounded-lg flex-grow;
+  flex-grow: 1;
+  overflow-y: auto; /* Scrollable content */
+  padding: 4%; /* Use relative padding */
+  margin: 16px 0;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 125vh; /* Prevent overflowing */
 }
 
 .message {
-  @apply mb-2  p-2 text-gray-700 rounded flex flex-col;
-
-  max-width: 50%; 
+  max-width: 50%; /* Default width for messages */
   word-wrap: break-word;
-
+  padding: 8px;
+  border-radius: 8px;
 }
 
 .otherMessage {
-  @apply bg-[rgb(235,175,141)] ;
+  background-color: #ebaf8d;
+  align-self: flex-start;
 }
 
 .myMessage {
-  @apply bg-[#6b8f93];
-  margin-left: 560px;
-}
-
-.messageInfo {
-  @apply ml-2 mr-2;
+  background-color: #6b8f93;
+  align-self: flex-end;
 }
 
 .timestamp {
-  @apply text-gray-600 mt-1 flex flex-row justify-between;
-
+  font-size: 0.75rem;
+  color: #666;
+  margin-top: 4px;
+  text-align: right;
 }
 
 .inputContainer {
-  @apply flex flex-row gap-2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap; /* Allow wrapping for smaller screens */
+  position: relative; /* For positioning emoji picker */
+  z-index: 1; /* Ensure emoji picker appears above other elements */
 }
 
 .inputField {
-  @apply flex-grow border border-gray-300 rounded-lg p-2;
+  flex: 1 1 auto; /* Flexible input field */
+  min-width: 60%; /* Prevent it from getting too narrow */
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 0.5em; /* Adjusted padding */
 }
 
 .sendButton {
-  @apply bg-[rgb(235,175,141)] text-white rounded-lg px-4 py-2 hover:bg-orange-600;
+  background-color: #ebaf8d;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: background-color 0.3s;
 }
 
-
-
+.sendButton:hover {
+  background-color: #d9947b;
+}
 
 .emojiButton {
-  @apply bg-gray-200 text-gray-700 rounded-lg px-3 py-2 hover:bg-gray-300;
+  background-color: #f0f0f0;
+  color: #555;
+  border: none;
+  border-radius: 8px;
+  padding: 8px;
   cursor: pointer;
 }
 
-
-
-.title {
-  @apply text-xl font-bold; /* Keep the title styling */
-
+.emojiButton:hover {
+  background-color: #e0e0e0;
 }
 
-.header {
-  position: relative;
-  display: flex;
-  justify-content: center; /* Center the title horizontally */
-  align-items: center; /* Center items vertically */
-  padding: 0 20px;
-  height: 60px;
-  background-color: #f8f9fa;
+.emojiPicker {
+  position: absolute; /* Position it relative to inputContainer */
+  bottom: 60px; /* Adjust to sit above the input field */
+  left: 0;
+  z-index: 10; /* Ensure it appears above everything */
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  padding: 8px;
+  overflow: auto;
 }
 
-.header h1 {
-  margin: 0;
-  flex: 1; /* Allow the title to take up available space for proper centering */
-  text-align: center; /* Ensure the title text is centered */
+.header{
+  display : flex;
+  justify-content: space-between;
 }
 
-.noticeButton {
-  position: absolute;
-  right: 20px; /* Place the notice board at the rightmost */
-  top: 50%; /* Center vertically */
-  transform: translateY(-50%);
+.noticeDelete{
+  display : flex;
+  flex: row;
+}
+
+/* Media Queries for Responsiveness */
+@media (max-width: 768px) {
+  .chatContainer {
+    height: calc(100vh - 80px); /* Adjusted height */
+    padding: 8px; /* Reduced padding */
+  }
+
+  .messageBox {
+    margin: 8px 0;
+    padding: 4px; /* Reduced padding */
+  }
+
+  .message {
+    max-width: 70%; /* Allow more room for messages */
+  }
+
+  .inputField {
+    padding: 6px; /* Adjusted padding */
+  }
+
+  .sendButton,
+  .emojiButton {
+    padding: 6px 12px;
+    font-size: 0.9rem; /* Adjusted font size */
+  }
+}
+
+@media (max-width: 480px) {
+  .chatContainer {
+    max-width: 100%; /* Full screen width for small screens */
+    border-radius: 0; /* Remove border radius for small screens */
+    box-shadow: none; /* Remove shadow for smaller screens */
+    padding: 8px; /* Adjusted padding for small screens */
+    margin: 0; /* Remove margin for full-width display */
+  }
+
+  .message {
+    max-width: 90%; /* Increase width for small screens */
+    padding: 6px;
+  }
+
+  .timestamp {
+    font-size: 0.65rem; /* Smaller font for timestamps */
+  }
+
+  .sendButton,
+  .emojiButton {
+    font-size: 0.8rem; /* Further reduced font size */
+    padding: 4px 10px; /* Adjusted padding */
+  }
+
+  .emojiPicker {
+    bottom: 80px; /* Adjusted position for small screens */
+  }
 }
