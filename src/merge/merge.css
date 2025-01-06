@@ -36,17 +36,29 @@ body {
   position: relative;
   margin-top: 0px; 
 }
+.show-profile-container{
+  display: flex;
+  justify-content: space-between;
+}
 
-.toggle-profile-btn,
-.close-profile-btn {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  padding: 10px 20px;
-  background: #007bff;
+.show-profile-btn{
+  padding: 3px 20px;
+  background: #6b8f93;
   color: white;
   border: none;
-  border-radius: 5px;
+  border-radius: 12px;
+  cursor: pointer;
+  z-index: 1000;
+}
+.close-profile-btn {
+  position: absolute;
+  top: 0px;
+  right: 25px;
+  padding: 3px 20px;
+  background: #6b8f93;
+  color: white;
+  border: none;
+  border-radius: 12px;
   cursor: pointer;
   z-index: 1000;
 }
@@ -74,8 +86,5 @@ body {
     
   }
 
-  .close-profile-btn {
-    margin-top: 20px;
-    background: #dc3545; 
-  }
+  
 }
