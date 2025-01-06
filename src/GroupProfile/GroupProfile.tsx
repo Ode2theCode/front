@@ -715,8 +715,8 @@ const deleteTimeSlot = (id: number) => {
       onClick={handleToggle}
       disabled={hidden}
       style={{
-        height:"2.5rem",
-        width:"39%",
+        height:"auto",
+        width:"30%",
         display: "flex",
         alignItems: "center",
         gap: "7px",

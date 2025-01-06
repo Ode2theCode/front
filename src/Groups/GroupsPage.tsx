@@ -103,8 +103,8 @@ const GroupsPage: React.FC = () => {
       }
 
       if (response.data.results) {
-        console.log("RES**********************RES");
-        console.log(response.data.results);
+        // console.log("RES**********************RES");
+        // console.log(response.data.results);
         const filteredResults = response.data.results.filter((group: GroupType) =>
           group.title.toLowerCase().startsWith(searchTerm.toLowerCase())
         );

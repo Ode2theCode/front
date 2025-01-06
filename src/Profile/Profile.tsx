@@ -613,6 +613,8 @@ const deleteTimeSlot = (id: number) => {
           cursor: 'pointer',
           padding: '10px',
           fontSize: '24px',
+          marginRight:"20px",
+          marginTop:"12px",
         }}
         aria-label="Toggle dropdown menu"
       >
