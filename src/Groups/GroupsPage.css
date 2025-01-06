@@ -218,6 +218,9 @@
 .circular_progress {
   padding-top: 10%;
   text-align: center;
+  display: flex;
+  justify-content: flex-start;
+  margin-left: 3rem;
 }
 
 .error {
