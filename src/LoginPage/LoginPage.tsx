@@ -109,6 +109,7 @@ const LoginPage: React.FC = () => {
             theme: "light",
           });
         // };
+        setLoading(false);
       });
   };
 
