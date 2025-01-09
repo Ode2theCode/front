@@ -1,5 +1,3 @@
-// LoginPage.tsx
-
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
@@ -16,7 +14,6 @@ import {
 } from "@mui/material";
 import { toast, ToastContainer } from "react-toastify";
 import "./LoginPage.css";
-import { AxiosError } from "axios";
 
 interface resetConfirmEmail {
   email: string;
@@ -25,10 +22,10 @@ interface resetConfirmEmail {
 const schema = z.object({
   username: z
     .string()
-    .min(3, { message: "Username must be at least 3 characters" }),
+    .min(1, { message: "Username field may not be blank" }),
   password: z
     .string()
-    .min(8, { message: "Password must be at least 8 characters for safety" }),
+    .min(1, { message: "Password field may not be blank" }),
 });
 
 const emailSchema = z.object({
@@ -100,46 +97,8 @@ const LoginPage: React.FC = () => {
         setLoading(false);
         navigate("/dashboard");
       })
-      .catch((error: AxiosError) => {
-        // if (error.response) {
-        //   const statusCode = error.response.status;
-        //   // Navigate to the appropriate error page based on status code
-        //   switch (statusCode) {
-        //     case 400:
-        //       navigate("/Error400");
-        //       break;
-        //     case 401:
-        //       navigate("/Error401");
-        //       break;
-        //     case 403:
-        //       navigate("/Error403");
-        //       break;
-        //     case 404:
-        //       navigate("/Error404");
-        //       break;
-        //     case 500:
-        //       navigate("/Error500");
-        //       break;
-        //     default:
-        //       // For other status codes, navigate to a generic error page or show a message
-        //       navigate("/Error500");
-        //       break;
-        //   }
-        // } else if (error.request) {
-        //   // The request was made but no response was received
-        //   toast.error('No response received from the server.', {
-        //     position: "top-center",
-        //     autoClose: 2000,
-        //     hideProgressBar: false,
-        //     closeOnClick: true,
-        //     pauseOnHover: true,
-        //     draggable: true,
-        //     progress: undefined,
-        //     theme: "light",
-        //   });
-        // } else {
-          // Something happened in setting up the request that triggered an Error
-          toast.error(`An unexpected error occurred: ${error.message}`, {
+      .catch((error) => {
+          toast.error(`${error.response?.data?.detail || error.response?.data||error.response?.data?.password}`, {
             position: "top-center",
             autoClose: 2000,
             hideProgressBar: false,
@@ -173,7 +132,7 @@ const LoginPage: React.FC = () => {
         startResendCooldown(); // Start cooldown timer
       })
       .catch((error) => {
-        const errorMsg = error.response?.data?.detail || "Failed to send email";
+        const errorMsg = error.response?.data || "Failed to send email";
         // if (error.response) {
         //   const statusCode = error.response.status;
         //   // Navigate to the appropriate error page based on status code
@@ -212,7 +171,7 @@ const LoginPage: React.FC = () => {
         //   });
         // } else {
           // Something happened in setting up the request that triggered an Error
-          toast.error(`An unexpected error occurred: ${errorMsg}`, {
+          toast.error(`${errorMsg}`, {
             position: "top-center",
             autoClose: 2000,
             hideProgressBar: false,
