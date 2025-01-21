@@ -6,20 +6,17 @@ import Header from '../Header/Header';
 
 const Dashboard: React.FC = () => {
   const [showProfile, setShowProfile] = useState(true);
-
   return (
     <>
       <Header />
       <div className='show-profile-container'>
         <div></div>
-      {!showProfile && (
           <button
             className="show-profile-btn"
-            onClick={() => setShowProfile(true)}
+            onClick={() => setShowProfile(prev=>!prev)}
           >
-            Show Profile
+            {showProfile==true?"Close Profile":"Show Profile"}
           </button>
-        )}
         </div>
       <div className="dashboard-container">
         <div className={`groups-section ${showProfile ? "shrink" : ""}`}>
@@ -29,12 +26,6 @@ const Dashboard: React.FC = () => {
         {showProfile && (
           <div className="profile-section">
             <Profile />
-            <button
-              className="close-profile-btn"
-              onClick={() => setShowProfile(false)}
-            >
-              Close Profile
-            </button>
           </div>
         )}
 
