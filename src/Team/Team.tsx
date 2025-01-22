@@ -19,7 +19,7 @@ const Team: React.FC = () => {
       image: "https://www.pngall.com/wp-content/uploads/16/Inside-Out-Sadness-PNG-Photo.png",
     },
     {
-      name: "AmirSaed Haftbaradaran",
+      name: "AmirSaeed Haftbaradaran",
       role: "Frontend Developer",
       description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent euism Lorem ipsum dolor sit amet.",
       linkedin: "https://linkedin.com/in/amirsaeed-haftbaradaran-290a14343",
@@ -88,9 +88,10 @@ const Team: React.FC = () => {
         ))}
       </div>
       </div>
-    <Footer />
+    
 
     </div>
+    <Footer />
   
   
   </>);
