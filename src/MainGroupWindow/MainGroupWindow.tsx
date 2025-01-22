@@ -31,6 +31,16 @@ function MainGroupWindow() {
     <>
       <Header />
       <div className={styles.wholePage}>
+        {/* Button to toggle visibility of the right side */}
+        {isMobile && (
+          <button
+            className={styles.toggleButton}
+            onClick={() => setIsRightSideVisible(!isRightSideVisible)}
+          >
+            {isRightSideVisible ? "Close Profile" : "Open Profile"}
+          </button>
+        )}
+
         {/* Live Chat component */}
         <div
           className={`${styles.liveChat} ${isRightSideVisible ? styles.hidden : ""}`}
@@ -49,16 +59,6 @@ function MainGroupWindow() {
             <GroupMembers />
           </div>
         </div>
-
-        {/* Button to toggle visibility of the right side */}
-        {isMobile && (
-          <button
-            className={styles.toggleButton}
-            onClick={() => setIsRightSideVisible(!isRightSideVisible)}
-          >
-            {isRightSideVisible ? "Close Profile" : "Open Profile"}
-          </button>
-        )}
       </div>
     </>
   );
