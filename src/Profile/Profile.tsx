@@ -171,7 +171,7 @@ const addTimeSlot = () => {
         // Navigate to the appropriate error page based on status code
         switch (statusCode) {
           case 400:
-            navigate("/Error400");
+            toast.error(error.response.data)
             break;
           case 401:
             navigate("/Error401");
@@ -830,7 +830,7 @@ const deleteTimeSlot = (id: number) => {
             style={{borderRadius: "15px",marginTop: "12px",fontWeight: "bold",width:"63%",fontSize:"1rem"}}
             className={styles.btn}
             > {BtnText}</button>
-          <ToastContainer style={{marginTop:"40px"}} limit={1} position="top-center"/>
+          <ToastContainer style={{top:"0"}} limit={1} position="top-center"/>
 
 
 <Popup
