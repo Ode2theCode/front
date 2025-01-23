@@ -117,6 +117,7 @@
 .noticeDelete{
   display : flex;
   flex: row;
+  margin-left: -40px;
 }
 
 /* Media Queries for Responsiveness */
