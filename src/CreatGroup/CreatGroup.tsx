@@ -171,8 +171,8 @@ function CreatGroup() {
     
     <div>
         <ToastContainer  position="bottom-right" newestOnTop={true} role="alert" limit={1}/>
-        <button className={styles.btn} style={{width:"120px"}} onClick={()=>setPopupOpen(true)}>Create Group </button>
-        <Popup contentStyle={{ width: '500px' ,height:"570px",marginTop:"80px",borderRadius:"30px",padding:"18px"}} position="center center" open={popupopen} onClose={() => setPopupOpen(false)}>
+        <button className={styles.btn} style={{width:"120px", margin: "0 auto", display: "block"}} onClick={()=>setPopupOpen(true)}>Create Group </button>
+        <Popup contentStyle={{width: "90%",maxWidth: "500px",height: "auto",margin: "50px auto",borderRadius:"30px",padding:"18px"}} position="center center" open={popupopen} onClose={() => setPopupOpen(false)}>
             <button style={{padding:"0px",width:"20px",height:"20px"}}  className="btn-close" aria-label="Close" onClick={() =>{ setPopupOpen(false)}}></button>
             <div className={styles.formGroup}>
                 <label htmlFor='Name' className={styles.label}>Group Name</label>
@@ -212,7 +212,7 @@ function CreatGroup() {
             <div>
                 <button onClick={
                     CreatGroup
-                } className={styles.btn} style={{marginTop:"1px",marginBottom:"25px",marginLeft:"190px",marginRight:"190px",width:"120px"}}>Creat Group</button>
+                } className={styles.btn} style={{marginTop: "20px",marginBottom: "25px",margin: "0 auto",display:"block",width: "150px",height:"2.4rem"}}>Creat Group</button>
             </div>
 
         </Popup>

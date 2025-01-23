@@ -2,14 +2,11 @@
 {
     margin-bottom: 15px;
     margin-left: 40px;
-    position:relative;
+    position: relative;
     text-align: left;
     margin-top: 9px;
     //width: 80%;
-
 }
-
-
 
 .label
 {
@@ -19,9 +16,7 @@
     margin-bottom: 5px;
     font-weight: bold;
     font-size: 17px;
-
 }
-
 
 .input
 {
@@ -34,13 +29,14 @@
     box-shadow: 0 0 3px #6b8f93;
 }
 
-
 .popup
 {
-    width: 600px;
-    height: 600px;
+    width: 100%;
+    max-width: 600px;
+    height: 100%;
+    max-height: 600px;
+    margin: 0 auto;
 }
-
 
 .btn {
     transition: all 0.3s ease-in-out;
@@ -49,10 +45,9 @@
   
   .btn {
     width: 100px;
-    height: 40px;
+    height: 2.4rem;
     border-radius: 50px;
     background-color: #6b8f93;
-    //background-image: linear-gradient(135deg, #6b8f93 0%, #2b3147 100%);
     outline: none;
     cursor: pointer;
     border: none;
@@ -69,14 +64,30 @@
     opacity: 0.5;
   }
 
-
-
  .ResetPass
  {
     cursor: pointer;
-    line-Height:45px;
-    font-Size:14px;
-    color:Grey;
-    text-decoration:underline; 
+    line-height: 45px;
+    font-size: 14px;
+    color: grey;
+    text-decoration: underline; 
  }
 
+@media (max-width: 768px) {
+    .formGroup {
+        margin-left: 2px;
+    }
+    
+    .input {
+        width: 100%;
+    }
+
+    .popup {
+        width: 90%;
+        height: auto;
+    }
+
+    .btn {
+        width: 100%;
+    }
+}
