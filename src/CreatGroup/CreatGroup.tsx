@@ -105,7 +105,14 @@ function CreatGroup() {
               // Navigate to the appropriate error page based on status code
               switch (statusCode) {
                 case 400:
-                  navigate("/Error400");
+                  const meetingUrlError = error?.response?.data?.meeting_url?.[0];
+                  const secondError = error?.response?.data?.title?.[0] || error?.response?.data;
+                  if (meetingUrlError) {
+                  toast.error(meetingUrlError, { position: "top-center" });
+                  } else if (secondError) {
+                  toast.error(secondError, { position: "top-center" });
+                  }
+                  
                   break;
                 case 401:
                   navigate("/Error401");

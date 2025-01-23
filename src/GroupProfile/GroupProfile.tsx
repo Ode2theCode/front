@@ -175,7 +175,7 @@ const addTimeSlot = () => {
         // Navigate to the appropriate error page based on status code
         switch (statusCode) {
           case 400:
-            navigate("/Error400");
+            toast.error(error.response.data)
             break;
           case 401:
             navigate("/Error401");
@@ -627,7 +627,8 @@ const deleteTimeSlot = (id: number) => {
               // Navigate to the appropriate error page based on status code
               switch (statusCode) {
                 case 400:
-                  navigate("/Error400");
+                  toast.error(error.response.data);
+                  SetButtonText("Save Changes")
                   break;
                 case 401:
                   navigate("/Error401");
