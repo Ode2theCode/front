@@ -643,7 +643,6 @@ const deleteTimeSlot = (id: number) => {
               display: 'block',
               width: '94%',
               padding: '10px',
-              // backgroundColor: '#6b8f93',
               textAlign: 'center',
               cursor: 'pointer',
               fontSize: '16px',
@@ -657,12 +656,12 @@ const deleteTimeSlot = (id: number) => {
       )}
     </div>
     <Popup contentStyle={{position: "absolute",top: "50%",left: "50%",transform: "translate(-50%, -50%)",width: "300px",height:"190px",borderRadius: "8px",}} open={DelAccpopupOpen} onClose={() => SetDelAccpopupOpen(false)}>
-        <button  type="button" style={{lineHeight:"45px",marginLeft:"260px",display:"flex" }}  className="btn-close" aria-label="Close" onClick={() =>{ SetDelAccpopupOpen(false)}}></button>
+        <button  type="button" style={{lineHeight:"45px",marginLeft:"260px",display:"flex" }}  className="btn-close" aria-label="Close" onClick={() =>{ SetDelAccpopupOpen(false);setIsOpen(false)}}></button>
         <h1 style={{fontSize:"22px",justifyContent:"center",display:"flex",alignItems:"center",lineHeight:"24px"}}>Delete Account</h1>
         <h1 style={{fontSize:"16px",alignItems:"flex-start",lineHeight:"20px"}}>Are You Sure You Want To Delete Your</h1>
         <h1 style={{fontSize:"16px",alignItems:"flex-start",marginLeft:"38%",lineHeight:"18px"}}>Account?</h1>
         <div style={{justifyContent:"space-evenly",display:"flex",marginTop:"30px",gap:"4px"}}>
-                      <button className={styles.button2} 
+                      <button className={styles.btn} 
                        onClick={()=>{
                               apiClient.delete("/authentication/users/delete/",{
                       headers: {
@@ -677,18 +676,20 @@ const deleteTimeSlot = (id: number) => {
                     })
                        }}
                         style={{alignItems:"flex-start",width:"140px",height:"40px"}}>Yes</button>
-                      <button className={styles.button1} onClick={()=>SetDelAccpopupOpen(false)} style={{alignItems:"flex-end",width:"140px",height:"40px",fontWeight:"normal"}}>No</button>
+                      <button className={styles.btn} onClick={()=>{SetDelAccpopupOpen(false);setIsOpen(false)}} style={{alignItems:"flex-end",width:"140px",height:"40px",fontWeight:"normal"}}>No</button>
                 </div>
         </Popup>
   
           <IconButton onClick={()=>setprofilePopupOpen(true)} style={{position:"absolute",backgroundColor:"white",maxWidth:"40px",width:"8%",marginLeft:"18px ",height:"3.6%",border: "1px solid #b92d2c",borderRadius:"100px",marginTop:"-3px"}} aria-label="delete" size="large" >
                   <DeleteIcon style={{color:"#b92d2c"}} />
               </IconButton>
-              <Popup contentStyle={{position:"absolute",top:"10%",marginLeft:"1220px",width:"300px"}} open={profilePopupOpen} onClose={()=>setprofilePopupOpen(false)} >
+              <Popup contentStyle={{position: "absolute",top: "50%",left: "50%",transform: "translate(-50%, -50%)",width: "300px",height:"190px",borderRadius: "8px",}} open={profilePopupOpen} onClose={()=>setprofilePopupOpen(false)} >
                 <button type="button" style={{lineHeight:"45px",marginLeft:"260px",display:"flex" }}  className="btn-close" aria-label="Close" onClick={() =>{ setprofilePopupOpen(false)}}></button>
-                <h1 style={{fontSize:"16px",alignItems:"flex-start",lineHeight:"21px"}}>Are you sure you want to delete your profile image?</h1>
-                <div style={{justifyContent:"space-evenly",display:"flex"}}>
-                      <button className={styles.button2} onClick={()=>{setUserimagefile(null);setUserimageUrl("");
+                <h1 style={{fontSize:"22px",justifyContent:"center",display:"flex",alignItems:"center",lineHeight:"24px"}}>Delete Profile image</h1>
+                <h1 style={{fontSize:"16px",alignItems:"flex-start",lineHeight:"20px"}}>Are You Sure You Want To Delete Your</h1>
+                <h1 style={{fontSize:"16px",alignItems:"flex-start",marginLeft:"33%",lineHeight:"18px"}}>Profile image?</h1>
+                <div style={{justifyContent:"space-evenly",display:"flex",marginTop:"30px",gap:"4px"}}>
+                      <button className={styles.btn} onClick={()=>{setUserimagefile(null);setUserimageUrl("");
                       const userToken=localStorage.getItem("token")??"";
                       setprofilePopupOpen(false);
                       const formData=new FormData();
@@ -766,7 +767,7 @@ const deleteTimeSlot = (id: number) => {
                               });
                               }}
                         style={{alignItems:"flex-start",width:"140px",height:"40px"}}>Yes</button>
-                      <button className={styles.button1} onClick={()=>setprofilePopupOpen(false)} style={{alignItems:"flex-end",width:"140px",height:"40px",fontWeight:"normal"}}>No</button>
+                      <button className={styles.btn} onClick={()=>setprofilePopupOpen(false)} style={{alignItems:"flex-end",width:"140px",height:"40px",fontWeight:"normal"}}>No</button>
                 </div>
               </Popup>
               <img className={styles.Profile} src={userimageUrl || user?.profile_image} />
@@ -991,16 +992,10 @@ const deleteTimeSlot = (id: number) => {
 
           <div>
               <span onClick={()=>SetPassPopupOpen(true)} className={styles.ResetPass}>Change Password</span>
-              <Popup contentStyle={{ width: '500px',height:"auto",marginTop:"80px",borderRadius:"30px",padding:"30px" }} position="center center" onClose={()=>SetPassPopupOpen(false)} open={PassPopupOpen} >
+              <Popup contentStyle={{width: "90%",maxWidth: "500px",height: "auto",borderRadius: "30px",padding: "30px", }} position="center center" onClose={()=>SetPassPopupOpen(false)} open={PassPopupOpen} >
                 <button style={{color:"black",padding:"0px",width:"20px",height:"20px"}} onClick={()=>SetPassPopupOpen(false)} className="btn-close" aria-label="Close" ></button>
                 <h1 style={{fontSize:"25px" ,marginTop:"20px",display:"flex",justifyContent:"space-evenly"}}>Change Password</h1>
-                {/* <div style={{ marginTop: "20px", position: "relative" }}>
-                      <label style={{marginTop:"40px",fontWeight:"bold",fontSize:"16px"}} className={styles.label} htmlFor="oldpass">Current Password</label>
-                      <input onChange={e=>SetPass(e.target.value)} type={Showpass?"text":"password"} id="oldpass" className={styles.input1}/>
-                      <svg onClick={()=>SetShowpass(prev=>!prev)} className={styles.Eye}>
-                          {Showpass?<RemoveRedEyeIcon className={styles.Eye}></RemoveRedEyeIcon>:<VisibilityOffIcon  className={styles.Eye}></VisibilityOffIcon>}
-                      </svg>
-                </div> */}
+
                 <div  style={{ marginTop: "20px", position: "relative" }}>
                       <label style={{marginTop:"20px",fontWeight:"bold",fontSize:"16px"}} className={styles.label} htmlFor="NewPass">New Password</label>
                       <input onChange={e=>SetNewpass(e.target.value)} type={ShowNewPass?"text":"password"} id="NewPass" className={styles.input1}/>
@@ -1019,7 +1014,7 @@ const deleteTimeSlot = (id: number) => {
                 </div>
                 <div >
 
-                      <button className={styles.btn} style={{borderRadius: "15px",width:"150px",fontWeight: "bold",marginLeft:"160px",marginTop:"27px"}}
+                      <button className={styles.btn} style={{borderRadius: "15px",margin: "20px auto",display:"block",width: "150px",}}
                       onClick={()=>{
                         if(NewPass!=ConfirmPass)
                         {
