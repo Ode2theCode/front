@@ -174,4 +174,7 @@
   .emojiPicker {
     bottom: 80px; /* Adjusted position for small screens */
   }
+  .noticeDelete {
+    margin-top: 2.5rem; 
+  }
 }
