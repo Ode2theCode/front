@@ -144,22 +144,6 @@ function CreatGroup() {
                 theme: "light",
               });
             } else if(error.response&& error.response.data){
-                 if (error.response.data["meeting_url"] && Array.isArray(error.response.data["meeting_url"]))
-                {
-                    toast.error("Invalid URL")
-                }
-                else{
-                    
-                    if (Title!="")
-                    {
-
-                        toast.error("Group Title Already exists")
-                    }
-                    else{
-                        toast.error("Name field may not be blanck.")
-                    }
-                }
-                              // Something happened in setting up the request that triggered an Error
                 toast.error(`An unexpected error occurred: ${error.message}`, {
                     position: "top-center",
                     autoClose: 2000,
