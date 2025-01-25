@@ -210,10 +210,10 @@
 }
 
 .pagination-button:disabled {
-  background-color: #e0e0e0;
+  /* background-color: #e0e0e0; */
   cursor: not-allowed;
-  color: #888;
-  border-color: #ccc;
+  /* color: #888; */
+  /* border-color: #ccc; */
 }
 
 .page-number-button {
