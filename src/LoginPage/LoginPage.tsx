@@ -297,7 +297,7 @@ const LoginPage: React.FC = () => {
   return (
     <div className="login-page">
       <div className="welcome-section"></div>
-      <div className="login-section">
+      <div className="login-section" style={{gap:"10px"}}>
         <h2 className="heading">Login</h2>
         <ToastContainer />
         <form className="login-form" onSubmit={handleSubmit(onSubmit)}>
@@ -333,7 +333,7 @@ const LoginPage: React.FC = () => {
             )}
           </div>
 
-          <p className="forgot-password">
+          <p className="forgot-password" style={{marginTop:"-1.5rem"}}>
             <span
               onClick={handleOpenDialog}
               style={{
@@ -438,7 +438,7 @@ const LoginPage: React.FC = () => {
                     style={{
                       width: "90%",
                       padding: "10px",
-                      backgroundColor: "#112D32",
+                      backgroundColor: "#2b3147",
                       color: "#fff",
                       border: "none",
                       borderRadius: "5px",
