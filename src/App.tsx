@@ -71,7 +71,11 @@ function App() {
     }, [Title]);
   
     if (isMember === null) {
-    return <CircularProgress style={{marginTop:"350px",marginLeft:"750px"}} />;
+    return<>
+    <div style={{display:"flex",justifyContent:"center",alignItems:"center",height: "100vh",width: "100vw"}}> 
+    <CircularProgress size={40}  />
+    </div>
+    </>;
     }
   
     return isMember ? <MainGroupWindow /> : <Navigate to="/Error403" />;

@@ -28,6 +28,7 @@
 .ListItem {
   @apply m-4 h-14 flex flex-row text-black font-bold text-base align-middle justify-between w-full;
   border-bottom: 0.1vw solid lightgray;
+  width: 92%;
 }
 
 .line {

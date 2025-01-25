@@ -52,26 +52,14 @@ body {
   border: none;
   border-radius: 12px;
   cursor: pointer;
-  z-index: 1000;
+  z-index: auto; 
+  position: relative;
   margin-top: 20px;
   margin-right: 20px;
   height: 2.4rem;
 }
-.close-profile-btn {
-  position: absolute;
-  top: 0px;
-  right: 25px;
-  padding: 3px 20px;
-  background: #6b8f93;
-  color: white;
-  border: none;
-  border-radius: 12px;
-  cursor: pointer;
-  z-index: 1000;
-  margin-top: 20px;
-  margin-right: 10px;
 
-}
+
 
 @media screen and (max-width: 800px) {
   .dashboard-container {
