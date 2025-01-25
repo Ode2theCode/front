@@ -66,9 +66,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.level-filter label {
+}.level-filter label {
   font-size: 16px;
   font-weight: 500;
   color: #333;
@@ -108,7 +106,6 @@
   font-weight: 500;
   color: #333;
 }
-
 .name-sort select {
   padding: 8px 12px;
   font-size: 14px;
@@ -133,8 +130,7 @@
 
 /* Tabs and Create Group */
 .tabs {
-  display: flex;
-  flex-wrap: wrap;
+  display: flex;  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 10px;
@@ -152,8 +148,7 @@
   border: none;
   border-radius: 20px;
   background-color: #ccc;
-  cursor: pointer;
-}
+  cursor: pointer;}
 
 .tab.active {
   background-color: #333;
@@ -184,34 +179,55 @@
 }
 
 /* Group List */
-.group-list {
-  display: flex;
+.group-list {  display: flex;
   flex-direction: column;
   gap: 10px;
   border-top: 1px solid #ccc;
 }
 
 /* Pagination */
+/* Pagination */
 .pagination {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: row;
   justify-content: center;
+  align-items: center;
+  gap: 5px;
   margin-top: 20px;
 }
 
 .pagination-button {
+  background-color: transparent;
   border: none;
-  background: none;
+  padding: 8px 12px;
   cursor: pointer;
-  margin: 5px;
+  margin: 0;
 }
 
-.pagination span {
-  margin: 0 15px;
-  width: 100%;
-  text-align: center;
-  margin: 10px 0;
+.ellipsis {
+  padding: 8px 12px;
+  color: #888;
+}
+
+.pagination-button:disabled {
+  background-color: #e0e0e0;
+  cursor: not-allowed;
+  color: #888;
+  border-color: #ccc;
+}
+
+.page-number-button {
+  background-color: transparent;
+  border: none;
+  padding: 8px 12px;
+  cursor: pointer;
+  color: #888;
+  font-weight: normal;
+}
+
+.page-number-button.active-page {
+  font-weight: bold;
+  color: #000;
 }
 
 /* Loading and error styles */
@@ -272,8 +288,7 @@
 
 /* Owner badge */
 .owner-badge {
-  background-color: #d3d3d3;
-  color: #555;
+  background-color: #d3d3d3;  color: #555;
   font-size: 12px;
   padding: 5px 10px;
   border-radius: 5px;

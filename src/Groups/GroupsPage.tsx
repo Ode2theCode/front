@@ -1,4 +1,3 @@
-// GroupsPage.tsx
 import React, { useState, useEffect, useCallback } from 'react';
 import Group from '../Group/Group';
 import './GroupsPage.css';
@@ -16,10 +15,9 @@ interface GroupType {
   id: number;
   title: string;
   description: string;
-  image:string;
+  image: string;
   level: string;
-  city: string | null;
-  neighborhood: string | null;
+  city: string | null;  neighborhood: string | null;
   created_at: string;
   meeting_url: string;
   private: boolean;
@@ -38,12 +36,13 @@ const GroupsPage: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [hasMoreGroups, setHasMoreGroups] = useState<boolean>(true);
+  const [totalPages, setTotalPages] = useState<number>(1);
   const [sortField, setSortField] = useState<string>('title');
   const [sortOrder, setSortOrder] = useState<string>('asc');
   const [localUsername, setLocalUsername] = useState<string>('');
   const [groupOwners, setGroupOwners] = useState<{ [key: string]: string }>({});
   const navigate = useNavigate();
+  const [pageSize] = useState<number>(4);
 
   const debouncedSearchTerm = useCallback(
     debounce((value: string) => {
@@ -55,9 +54,7 @@ const GroupsPage: React.FC = () => {
   const handleTabChange = (tab: Tab) => {
     setActiveTab(tab);
     setCurrentPage(1);
-  };
-
-  const handleGroupClick = (groupTitle: string) => {
+  };  const handleGroupClick = (groupTitle: string) => {
     navigate(`/main-group-window/${groupTitle}`);
   };
 
@@ -77,7 +74,7 @@ const GroupsPage: React.FC = () => {
       const params: Record<string, any> = {
         ordering: sortOrder === 'asc' ? sortField : `-${sortField}`,
         page: currentPage,
-        page_size: 4,
+        page_size: pageSize,
       };
 
       if (searchTerm.trim()) {
@@ -101,23 +98,19 @@ const GroupsPage: React.FC = () => {
         default:
           throw new Error('Unknown tab selected.');
       }
-
-      if (response.data.results) {
-        // console.log("RES**********************RES");
-        // console.log(response.data.results);
+      if (response.data && response.data.results) {
         const filteredResults = response.data.results.filter((group: GroupType) =>
           group.title.toLowerCase().startsWith(searchTerm.toLowerCase())
         );
         setGroups(filteredResults);
-        setHasMoreGroups(filteredResults.length > 0);
+        setTotalPages(Math.ceil(response.data.count / pageSize));
 
-        // Fetch owner usernames for each group
         filteredResults.forEach((group: { title: string }) => {
           GetGroupInfo(group.title);
         });
       } else {
         setGroups([]);
-        setHasMoreGroups(false);
+        setTotalPages(1);
       }
 
       setLoading(false);
@@ -165,14 +158,17 @@ const GroupsPage: React.FC = () => {
   useEffect(() => {
     fetchUserInfo();
     fetchGroups();
-  }, [activeTab, level, searchTerm, currentPage, sortField, sortOrder]);
+  }, [activeTab, level, searchTerm, currentPage, sortField, sortOrder, pageSize]);
+
+  const goToPage = (page: number) => {
+    setCurrentPage(page);
+  };
 
   const goToNextPage = () => {
-    if (hasMoreGroups) {
+    if (currentPage < totalPages) {
       setCurrentPage((prev) => prev + 1);
     }
   };
-
   const goToPreviousPage = () => {
     setCurrentPage((prev) => Math.max(prev - 1, 1));
   };
@@ -222,8 +218,7 @@ const GroupsPage: React.FC = () => {
           }
         }
       } else if (action === 'leave') {
-        await UserService.leaveGroup(userToken, group.title);
-      }
+        await UserService.leaveGroup(userToken, group.title);      }
 
       await fetchGroups();
 
@@ -234,6 +229,36 @@ const GroupsPage: React.FC = () => {
       setLoading(false);
     }
   };
+
+  const isNextDisabled = currentPage >= totalPages;
+  const isPrevDisabled = currentPage <= 1;
+
+  const getPaginationDisplay = () => {
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);    }
+
+    const pages = [];
+    pages.push(1);
+
+    if (currentPage <= 3) {
+      pages.push(2, 3);
+      pages.push('...');
+      pages.push(totalPages);
+    } else if (currentPage >= totalPages - 2) {
+      pages.push('...');
+      pages.push(totalPages - 2, totalPages - 1);
+      pages.push(totalPages);
+    } else {
+      pages.push('...');
+      pages.push(currentPage - 1, currentPage, currentPage + 1);
+      pages.push('...');
+      pages.push(totalPages);
+    }
+
+    return pages;
+  };
+
+  const paginationDisplay = getPaginationDisplay();
 
   return (
     <Container maxWidth="lg" className="groups-page">
@@ -389,21 +414,33 @@ const GroupsPage: React.FC = () => {
       <div className="pagination">
         <button
           onClick={goToPreviousPage}
-          disabled={currentPage === 1}
+          disabled={isPrevDisabled}
           className="pagination-button"
         >
           <ArrowBackIcon
-            style={{ fontSize: '24px', color: currentPage === 1 ? '#ccc' : '#000' }}
+            style={{ fontSize: '24px', color: isPrevDisabled ? '#ccc' : '#000' }}
           />
         </button>
-        <span>Page {currentPage}</span>
+        {paginationDisplay.map((page, index) => (
+          <React.Fragment key={index}>
+            {page === '...' ? (
+              <span className="ellipsis">...</span>
+            ) : (
+              <button
+                onClick={() => goToPage(page as number)}
+                className={`page-number-button ${currentPage === page ? 'active-page' : ''}`}
+              >                {page}
+              </button>
+            )}
+          </React.Fragment>
+        ))}
         <button
           onClick={goToNextPage}
-          disabled={!hasMoreGroups}
+          disabled={isNextDisabled}
           className="pagination-button"
         >
           <ArrowForwardIcon
-            style={{ fontSize: '24px', color: !hasMoreGroups ? '#ccc' : '#000' }}
+            style={{ fontSize: '24px', color: isNextDisabled ? '#ccc' : '#000' }}
           />
         </button>
       </div>
