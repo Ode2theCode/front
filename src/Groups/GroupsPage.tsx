@@ -10,7 +10,7 @@ import { CircularProgress, Grid, Container } from '@mui/material';
 import CreatGroup from '../CreatGroup/CreatGroup';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../services/api-client';
-
+import randomimg from '../randomm.jpg';
 interface GroupType {
   id: number;
   title: string;
@@ -386,7 +386,7 @@ const GroupsPage: React.FC = () => {
                 name={group.title}
                 lastMessage={group.description}
                 time={new Date(group.created_at).toLocaleString()}
-                avatarUrl={group.image}
+                avatarUrl={group.image || randomimg}
                 actionLabel={
                   groupOwners[group.title] === localUsername
                     ? 'Owner'

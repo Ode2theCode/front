@@ -10,7 +10,7 @@ import Popup from "reactjs-popup";
 import { toast, ToastContainer } from "react-toastify";
 import { useNavigate } from 'react-router-dom';
 import { FaLock, FaUnlock } from "react-icons/fa";
-
+import randomimg from "../randomm.jpg"
 
 interface GroupProp {
   title: string;
@@ -826,7 +826,7 @@ const deleteTimeSlot = (id: number) => {
                       <button className={styles.btn} onClick={()=>setprofilePopupOpen(false)} style={{alignItems:"flex-end",width:"140px",height:"40px",fontWeight:"normal"}}>No</button>
                 </div>
               </Popup>
-                <img className={styles.Profile} src={ProfileUrl || group?.image} />
+                <img className={styles.Profile} src={randomimg || group?.image} />
           </div>
           <div style={{ height: "8px" }}></div>
           <div>
