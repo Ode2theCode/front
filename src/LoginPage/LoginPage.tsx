@@ -14,6 +14,7 @@ import {
 } from "@mui/material";
 import { toast, ToastContainer } from "react-toastify";
 import "./LoginPage.css";
+import emailIcon from '../gif/email.png';
 
 interface resetConfirmEmail {
   email: string;
@@ -387,7 +388,7 @@ const LoginPage: React.FC = () => {
               }}
             >
               <img
-                src="src/gif/icons8-email-open-100.png" // Replace with the correct path to your email icon
+                src={emailIcon} // Replace with the correct path to your email icon
                 alt="Email Icon"
                 style={{ width: "80px", height: "80px" }}
               />
