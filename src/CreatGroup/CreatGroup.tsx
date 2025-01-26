@@ -161,7 +161,7 @@ function CreatGroup() {
   return (
     
     <div>
-        <ToastContainer  position="bottom-right" newestOnTop={true} role="alert" limit={1}/>
+        <ToastContainer  position="top-center" newestOnTop={true} role="alert" limit={1}/>
         <button className={styles.btn} style={{width:"120px", margin: "0 auto", display: "block"}} onClick={()=>setPopupOpen(true)}>Create Group </button>
         <Popup contentStyle={{width: "90%",maxWidth: "500px",height: "auto",margin: "50px auto",borderRadius:"30px",padding:"18px"}} position="center center" open={popupopen} onClose={() => setPopupOpen(false)}>
             <button style={{padding:"0px",width:"20px",height:"20px"}}  className="btn-close" aria-label="Close" onClick={() =>{ setPopupOpen(false)}}></button>

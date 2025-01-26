@@ -41,6 +41,7 @@
 
 .HandleButtonContainer {
   @apply flex flex-col h-full;
+  gap: 4px;
 }
 
 .HandleButton {
@@ -84,11 +85,11 @@
 }
 
 .confirmModalContent {
-  background: rgb(43, 49, 71);
+  background: white;
   padding: 20px;
   border-radius: 8px;
   text-align: center;
-  @apply text-white;
+  @apply text-black;
   max-width: 500px;
   width: 90%;
   box-sizing: border-box;
@@ -107,7 +108,8 @@
 }
 
 .confirmModalButtons button {
-  @apply bg-[rgb(235,175,141)] hover:bg-[rgb(198,111,92)] text-black font-bold py-2 px-4 rounded-full m-2;
+  @apply  text-white font-bold py-2 px-4 rounded-full m-2;
+  background-color: #6b8f93;
 }
 
 @media (max-width: 768px) {
@@ -182,7 +184,7 @@
 
   .HandleButtonContainer {
     margin-top: 10px;
-    
+
 
   }
 }
