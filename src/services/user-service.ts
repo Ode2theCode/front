@@ -81,11 +81,12 @@ class UserSerive {
         params,});
       }
 
-    fetchAllSuggestionsGroups(userToken:string) {
+    fetchAllSuggestionsGroups(userToken:string,params: Record<string, any>) {
         return apiClient.get('/scheduling/suggestions/', {
             headers:{
                 Authorization: `Bearer ${userToken}` ,
             },
+            params,
         });
     }
 
