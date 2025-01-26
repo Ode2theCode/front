@@ -23,7 +23,7 @@ const HeaderLanding: React.FC = () => {
       >
         <span style={{ fontSize: "1.5rem", color: "black" }}>💬</span>
         <h1 style={{ fontSize: "1.4rem", color: "black", margin: 0 }}>
-          App Name
+        freediscussion
         </h1>
       </div>
 

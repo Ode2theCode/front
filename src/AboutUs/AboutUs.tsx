@@ -8,7 +8,7 @@ interface AboutUsProp {
 }
 
 let Txt =
-  "Welcome to [AppName], a free discussion platform dedicated to helping Iranians learn and practice English in a supportive community. Our goal is to make language learning accessible and enjoyable for everyone, considering their background and level. Here, you can connect with fellow learners, engage in lively discussions, and receive guidance from experienced English speakers. We believe that conversation is the key to fluency, and our platform offers a safe space to build confidence in speaking and comprehension. Join us on this journey to improve your language skills and make new friends along the way!";
+  "Welcome to freediscussion, a platform dedicated to helping Iranians learn and practice English in a supportive community. Our goal is to make language learning accessible and enjoyable for everyone, considering their background and level. Here, you can connect with fellow learners, engage in lively discussions, and receive guidance from experienced English speakers. We believe that conversation is the key to fluency, and our platform offers a safe space to build confidence in speaking and comprehension. Join us on this journey to improve your language skills and make new friends along the way!";
 
 function AboutUs(props: AboutUsProp) {
   return (
@@ -25,7 +25,7 @@ function AboutUs(props: AboutUsProp) {
       </div>
 
       <div className={styles.Topic2}>
-        <p>Why [App Name]?</p>
+        <p>Why freediscussion?</p>
       </div>
 
       <div className={styles.item__row}>
