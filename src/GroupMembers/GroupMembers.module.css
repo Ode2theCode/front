@@ -80,6 +80,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  padding: 10px;
 }
 
 .confirmModalContent {
@@ -88,12 +89,48 @@
   border-radius: 8px;
   text-align: center;
   @apply text-white;
+  max-width: 500px;
+  width: 90%;
+  box-sizing: border-box;
+  overflow-y: auto;
+  max-height: 90vh;
+}
+
+.confirmModalContent p {
+  font-size: 1.2rem;
+}
+
+.confirmModalButtons {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
 }
 
 .confirmModalButtons button {
   @apply bg-[rgb(235,175,141)] hover:bg-[rgb(198,111,92)] text-black font-bold py-2 px-4 rounded-full m-2;
 }
 
+@media (max-width: 768px) {
+  .confirmModal {
+    height: 205vh;
+  }
+  .confirmModalContent p {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .confirmModal {
+    height: 205vh;
+  }
+  .confirmModalContent p {
+    font-size: 0.9rem;
+  }
+
+  .confirmModalButtons {
+    flex-direction: column;
+  }
+}
 /* Media Queries */
 @media (max-width: 768px) {
   /* For smaller devices like tablets */
