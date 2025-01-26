@@ -165,7 +165,7 @@ const SignUpPage = () => {
           theme: "light",
           });
         closeModal();
-        navigate("/success");
+        navigate("/dashboard");
       })
       .catch((error) => {
         // if (error.response) {
