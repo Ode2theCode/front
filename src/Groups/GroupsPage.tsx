@@ -90,7 +90,7 @@ const GroupsPage: React.FC = () => {
           response = await UserService.fetchAllGroups(userToken, params);
           break;
         case 'suggestions':
-          response = await UserService.fetchAllSuggestionsGroups(userToken);
+          response = await UserService.fetchAllSuggestionsGroups(userToken,params);
           break;
         case 'myGroups':
           response = await UserService.fetchMyGroups(userToken, params);
